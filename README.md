@@ -11,6 +11,8 @@
   <img src="https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E6%97%A0-176a72" alt="依赖：无">
 </p>
 
+<p align="center"><a href="https://eanwey.github.io/qianqiu-atlas/"><b>打开网站</b></a></p>
+
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
 <p align="center">
@@ -39,11 +41,13 @@
 - **疆域**：东汉各州的大致范围，以及和今天走向不同的黄河下游。
 - **搜索**：古名、今名都可以，例如“江州”“昆明”“贵州”。
 - **图层**：疆域、山河名、今天的城市可以分别开关。
-- **链接**：每个郡国有自己的网址，例如 `index.html#ba` 是巴郡。
+- **链接**：每个郡国有自己的网址，例如 [eanwey.github.io/qianqiu-atlas/#ba](https://eanwey.github.io/qianqiu-atlas/#ba) 是巴郡。
 
 ## 打开
 
-不用安装，也不用编译。下载仓库，双击 `index.html`：
+在线看：<https://eanwey.github.io/qianqiu-atlas/>
+
+也可以下载到电脑上看，不用安装，也不用编译。下载仓库，双击 `index.html`：
 
 ```powershell
 git clone https://github.com/eanwey/qianqiu-atlas.git

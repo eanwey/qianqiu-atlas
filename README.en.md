@@ -11,6 +11,8 @@
   <img src="https://img.shields.io/badge/dependencies-none-176a72" alt="Dependencies: none">
 </p>
 
+<p align="center"><a href="https://eanwey.github.io/qianqiu-atlas/"><b>Open the site</b></a></p>
+
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
 <p align="center">
@@ -41,11 +43,13 @@ The site itself is in Simplified Chinese only.
 - **Territory**: the approximate extent of the Eastern Han provinces, and the lower Yellow River, which ran a different course.
 - **Search**: by old or modern name.
 - **Layers**: territory, names of rivers and mountains, and modern cities can be switched on and off.
-- **Links**: each commandery has its own address; `index.html#ba` is Ba commandery.
+- **Links**: each commandery has its own address; [eanwey.github.io/qianqiu-atlas/#ba](https://eanwey.github.io/qianqiu-atlas/#ba) is Ba commandery.
 
 ## Open it
 
-There is nothing to install or build. Download the repository and double-click `index.html`:
+Online: <https://eanwey.github.io/qianqiu-atlas/>
+
+It also runs from your own computer, with nothing to install or build. Download the repository and double-click `index.html`:
 
 ```powershell
 git clone https://github.com/eanwey/qianqiu-atlas.git
