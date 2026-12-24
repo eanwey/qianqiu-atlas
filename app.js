@@ -5,8 +5,7 @@ const num = n => n.toLocaleString('zh-CN');
 const pairs = [...SIMPLE], toSimple = new Map(pairs.filter((_, i) => i % 2 === 0).map((c, i) => [c, pairs[i * 2 + 1]]));
 const simple = s => [...s].map(c => toSimple.get(c) || c).join('');
 const isYi = u => u.now.grade === '异说';
-// 位置的把握：有争议 yi、初查 cha（今地还没有细核）、其余是一致
-const state = u => isYi(u) ? 'yi' : u.draft ? 'cha' : '';
+const state = u => isYi(u) ? 'yi' : '';
 const zhouOf = name => PROVINCES.find(p => p.name === name);
 const unitsOf = p => UNITS.filter(u => u.zhou === p.name);
 const ROAD = { 东: '以东', 西: '以西', 南: '以南', 北: '以北' };
@@ -31,11 +30,11 @@ function apart(u) {
 }
 
 const about = () => `<details><summary>资料说明</summary>
-  <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>益州的今地查得较细；其余各州只是初查，标成蓝灰色。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。古文已转成简体，标点为本站所加。</p>
+  <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。古文已转成简体，标点为本站所加。</p>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(SHARED).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
   <p class="why">${realm ? `史书没有画过疆界。图上的疆域和州界${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里；郡界没有画。江苏和渤海西岸的虚线是图集画的东汉海岸，比今天靠内。西域只画到图集的边框为止，不是到此为界。` : '史书没有画过疆界，所以图上没有画疆域。'}</p>
-  <p class="note">对照图集：${ATLAS}${realm ? '疆域、州界和东汉黄河照它描绘，只作示意，图集的版权属于原作者。' : ''}郡国治所的位置没有从图上读，只用它说明支持哪一说。</p>
+  <p class="note">对照图集：${ATLAS}${realm ? '疆域、州界和东汉黄河照它描绘，只作示意，图集的版权属于原作者。' : ''}郡国治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
 
@@ -64,7 +63,7 @@ function unitView(u) {
   <h3>治所</h3><p class="fact"><strong>${seat.name}</strong>${badge('推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
   <p class="why">${now.why}${apart(u)}</p>
-  <p class="note">对照图集：${now.atlas}${u.draft ? '今地只初查过，还没有细核。' : ''}</p>
+  <p class="note">对照图集：${now.atlas}</p>
   <h3>史书原文</h3>
   <p class="text">${esc(u.text)}</p>
   <p class="note"><a href="${SOURCES[u.src].site}${SOURCES[u.src].rev}" target="_blank" rel="noopener">${SOURCES[u.src].title}</a>。已转成简体，标点为本站所加${u.text.includes('……') ? '，“……”略去原书夹注' : ''}。${u.textNote || ''}</p>
@@ -232,7 +231,7 @@ function drawMarks() {
     // 手机上图例在地图外面
     if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
   }
-  taken.push([left, H - 40, left + 170, H]);
+  taken.push([left, H - 40, left + 230, H]);
   const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked));
   const far = k < .42;
   // 州名：字随州的大小变，太小或放得太大就不写

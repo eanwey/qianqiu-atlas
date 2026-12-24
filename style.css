@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --ink: #1d2b30; --soft: #566970; --line: #dbe4e3; --teal: #0e4a55; --teal2: #176a72; --amber: #a9480f; --slate: #4a5f8a; --wash: #eef5f2;
+  --ink: #1d2b30; --soft: #566970; --line: #dbe4e3; --teal: #0e4a55; --teal2: #176a72; --amber: #a9480f; --wash: #eef5f2;
   --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Noto Serif CJK SC", SimSun, serif;
   --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -30,7 +30,6 @@ h1 { margin: 0; font: 700 30px/1.2 var(--serif); letter-spacing: .06em; }
 .rows a:hover { background: var(--wash); }
 .rows i { width: 12px; height: 12px; margin-top: 7px; border-radius: 50%; background: var(--teal); }
 .rows i.yi { background: var(--amber); }
-.rows i.cha { background: var(--slate); }
 .rows.zhou i { border-radius: 3px; border: 1px solid rgba(0, 0, 0, .25); }
 .rows b { font-size: 17px; line-height: 1.5; }
 .rows span { grid-column: 2; font-size: 14px; color: var(--soft); line-height: 1.55; }
@@ -73,7 +72,6 @@ summary { cursor: pointer; color: var(--teal2); font-weight: 700; }
 .key span:last-of-type { margin-right: 0; }
 .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--teal); }
 .key i.yi { background: var(--amber); }
-.key i.cha { background: var(--slate); }
 .key p { margin: 0; color: var(--soft); }
 
 svg text { font-family: var(--sans); pointer-events: none; }
@@ -89,7 +87,6 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .pill { fill: var(--teal); stroke: #fff; stroke-width: 1.6; }
 .dot { fill: var(--teal); stroke: #fff; stroke-width: 2.4; }
 .yi .pill, .yi .dot { fill: var(--amber); }
-.cha .pill, .cha .dot { fill: var(--slate); }
 .far .dot { stroke-width: 1.5; }
 .far .dot.maybe { stroke-width: 2; }
 .dot.maybe { fill: #fff; stroke: var(--amber); stroke-width: 3; }

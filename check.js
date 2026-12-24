@@ -89,21 +89,21 @@ async function api(host, params) {
 
 async function online() {
   const text = {};
-  const siku = Object.entries(SOURCES).filter(([k]) => k.startsWith('siku')).map(([, s]) => s);
+  const scans = Object.entries(SOURCES).filter(([k]) => /^(siku|jijie)/.test(k)).map(([, s]) => s);
   const load = async (host, prefix) => {
-    const revs = Object.values(SOURCES).filter(s => s.site.includes(host) && !siku.includes(s)).map(s => s.rev);
-    for (let i = 0; i < revs.length; i += 20) {
-      const j = await api(host, { action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', revids: revs.slice(i, i + 20).join('|') });
+    const revs = Object.values(SOURCES).filter(s => s.site.includes(host) && !scans.includes(s)).map(s => s.rev);
+    for (let i = 0; i < revs.length; i += 50) {
+      const j = await api(host, { action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', revids: revs.slice(i, i + 50).join('|') });
       for (const p of j.query.pages) for (const r of p.revisions) text[r.revid] = plain(r.slots.main.content);
     }
   };
-  // 四库本由扫描单页拼成，要取拼好的正文
-  const loadSiku = async () => {
-    for (const s of siku) {
-      const j = await api('zh.wikisource.org', { action: 'parse', prop: 'text', oldid: s.rev });
-      text[s.rev] = hanOnly(j.parse.text.replace(/<style[\s\S]*?<\/style>|<[^>]+>|&#\d+;/g, ''));
+  // 四库本和《集解》由扫描单页拼成，要取拼好的正文
+  const loadScans = () => Promise.all([0, 1, 2].map(async lane => {   // 分三路同时取，再多容易被限流
+    for (let i = lane; i < scans.length; i += 3) {
+      const j = await api('zh.wikisource.org', { action: 'parse', prop: 'text', oldid: scans[i].rev });
+      text[scans[i].rev] = hanOnly(j.parse.text.replace(/<style[\s\S]*?<\/style>|<[^>]+>|&#\d+;/g, ''));
     }
-  };
+  }));
   const spots = [SHARED.capital.spot, ...UNITS.flatMap(u => u.now.spots)].filter(s => s.wd);
   const coords = async () => {
     const entities = {}, ids = [...new Set(spots.map(s => s.wd))];
@@ -113,7 +113,7 @@ async function online() {
       need(c && Math.abs(c.latitude - s.lat) < 0.001 && Math.abs(c.longitude - s.lon) < 0.001, `${s.place}：坐标和维基数据不符`);
     }
   };
-  await Promise.all([load('zh.wikisource.org'), load('zh.wikipedia.org'), loadSiku(), coords()]);
+  await Promise.all([load('zh.wikisource.org'), load('zh.wikipedia.org'), loadScans(), coords()]);
   for (const { where, src, quote } of quotes) {
     const page = text[SOURCES[src].rev];
     if (!page) { need(false, `${where}：取不到 ${SOURCES[src].title}`); continue; }
