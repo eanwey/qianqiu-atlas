@@ -83,7 +83,8 @@ for f in sorted(rd('ne_10m_populated_places_simple')['features'],key=lambda f:f[
 print('no city',set(cn)-got,'| rivers named',len(names),set(RN.values())-set(names),'| lakes',len(lakes),[l[0] for l in lakes if l[0]],'| relief',len(relief))
 for n,p in names.items():print(n,' '.join('%.1f,%.1f'%tuple(float(v) for v in inv(a,b)) for a,b,_ in p[::max(1,len(p)//4)]),end=' | ')
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
-open(OUT,'w',encoding='utf8',newline='\n').write('''// 底图数据，都是今天的山川。单位：公里（亚尔勃斯投影，标准纬线 25 和 47，中央经线 105，原点在北纬 30）。
+open(OUT,'w',encoding='utf8',newline='\n').write('''// 第三方数据，不在本项目的许可范围内，见 NOTICE.txt。
+// 底图数据，都是今天的山川。单位：公里（亚尔勃斯投影，标准纬线 25 和 47，中央经线 105，原点在北纬 30）。
 // RIVERS [宽度等级 0-5, [起点x, 起点y, dx, dy, …]]，单位 0.1 公里：HydroRIVERS v1.0（HydroSHEDS）
 // LAKES [名字, 同上]：Natural Earth（公有领域），云南和四川的湖取自 OpenStreetMap（ODbL）；没有收水库
 // RIVER_NAMES {河名: [[x, y, 倾角], …]}、RELIEF [名字, 类别, x, y, 倾角, 最小和最大缩放]、CITIES [名字, x, y, 级别]：Natural Earth 和维基数据（CC0）

@@ -96,11 +96,17 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | 今地考证的部分引文 | [维基百科](https://zh.wikipedia.org/) | CC BY-SA 4.0 |
 | 坐标、部分山名 | [维基数据](https://www.wikidata.org/) | CC0 |
 | 地形 | [Mapzen / AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供） | 见链接 |
-| 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可 |
+| 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可，不能当成单独的数据再分发 |
 | 湖泊、山名、城市 | [Natural Earth](https://www.naturalearthdata.com/) | 公有领域 |
 | 云南和四川的湖 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) | ODbL |
 | 疆域、州界、东汉黄河 | 照现代图集《東漢疆域圖》描绘 | 图集的版权属于原作者 |
 
 ## 许可
 
-本项目的代码和整理的数据还没有选定许可证。第三方数据按上表各自的许可使用。
+| 范围 | 许可 |
+| --- | --- |
+| 代码：`index.html`、`check.js`、`tools/` | [MIT](LICENSE) |
+| 整理的资料和说明：`data.js`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
+| 第三方数据：`basemap.js`、`terrain/`、`realm.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
+
+疆域、州界和东汉黄河（`realm.js`）照现代图集描绘，本项目不对它授予任何许可。

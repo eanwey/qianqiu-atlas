@@ -1,0 +1,71 @@
+﻿千秋舆图 Qianqiu Atlas：第三方数据声明 / Third-party notices
+
+basemap.js、terrain/、realm.js 和 docs/images/ 含有第三方数据，不在本项目的
+MIT 和 CC BY-SA 4.0 许可范围内，按下面各自的条件使用。
+basemap.js, terrain/, realm.js and docs/images/ contain third-party material.
+They are not covered by this project's MIT and CC BY-SA 4.0 licences and stay
+under the terms below.
+
+
+1. 河流 / Rivers (basemap.js: RIVERS)
+
+HydroRIVERS v1.0, simplified and reprojected. It may be used as part of this
+map. It may not be distributed as a stand-alone product.
+
+This product Qianqiu Atlas incorporates data from the HydroSHEDS version 1
+database which is © World Wildlife Fund, Inc. (2006-2022) and has been used
+herein under license. WWF has not evaluated the data as altered and
+incorporated within Qianqiu Atlas, and therefore gives no warranty regarding
+its accuracy, completeness, currency or suitability for any particular
+purpose. Portions of the HydroSHEDS v1 database incorporate data which are the
+intellectual property rights of © USGS (2006-2008), NASA (2000-2005), ESRI
+(1992-1998), CIAT (2004-2006), UNEP-WCMC (1993), WWF (2004), Commonwealth of
+Australia (2007), and Her Royal Majesty and the British Crown and are used
+under license. The HydroSHEDS v1 database and more information are available at
+https://www.hydrosheds.org.
+
+Lehner, B., Verdin, K., Jarvis, A. (2008): New global hydrography derived from
+spaceborne elevation data. Eos, Transactions, AGU, 89(10): 93-94.
+Lehner, B., Grill, G. (2013): Global river hydrography and network routing:
+baseline data and new approaches to study the world's large river systems.
+Hydrological Processes, 27(15): 2171-2186.
+License agreement: HydroSHEDS Technical Documentation v1.4,
+https://data.hydrosheds.org/file/technical-documentation/HydroSHEDS_TechDoc_v1_4.pdf
+
+
+2. 云南和四川的湖 / Lakes in Yunnan and Sichuan (basemap.js: LAKES)
+
+滇池、洱海、抚仙湖、泸沽湖、邛海、程海、阳宗海、杞麓湖、星云湖、异龙湖
+© OpenStreetMap contributors, Open Database License (ODbL) 1.0
+https://www.openstreetmap.org/copyright
+
+
+3. 其他湖泊、河名、山名、城市 / Other lakes, names of rivers and mountains, cities
+
+Natural Earth, public domain. https://www.naturalearthdata.com/
+部分山名的坐标 / Some mountain coordinates: Wikidata, CC0.
+
+
+4. 地形 / Relief (terrain/)
+
+Rendered from Mapzen Terrain Tiles on AWS. SRTM and GMTED2010 terrain data
+courtesy of the U.S. Geological Survey. ETOPO1 terrain data: U.S. National
+Oceanic and Atmospheric Administration.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+
+5. 疆域、州界、东汉黄河 / Territory, provincial borders, Han Yellow River (realm.js)
+
+照一本现代图集的《東漢疆域圖》描绘，图集的版权属于原作者。
+本项目不对这一部分授予任何许可。
+Drawn after a map in a modern atlas, whose copyright remains with its authors.
+This project grants no licence for this part.
+
+
+6. 引文 / Quotations (data.js)
+
+史书原文是公有领域。维基文库的整理和维基百科的引文按 CC BY-SA 4.0 使用，
+每一句的来源和固定版本都写在 data.js 里。
+The old histories are in the public domain. Editing by Chinese Wikisource and
+quotations from Chinese Wikipedia are used under CC BY-SA 4.0; data.js names
+the source and the fixed revision of each.

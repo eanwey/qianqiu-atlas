@@ -1,3 +1,4 @@
+// 第三方数据，不在本项目的许可范围内，见 NOTICE.txt。
 // 底图数据，都是今天的山川。单位：公里（亚尔勃斯投影，标准纬线 25 和 47，中央经线 105，原点在北纬 30）。
 // RIVERS [宽度等级 0-5, [起点x, 起点y, dx, dy, …]]，单位 0.1 公里：HydroRIVERS v1.0（HydroSHEDS）
 // LAKES [名字, 同上]：Natural Earth（公有领域），云南和四川的湖取自 OpenStreetMap（ODbL）；没有收水库

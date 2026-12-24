@@ -98,11 +98,17 @@ node check.js --online   # also: each quotation is in the cited revision, coordi
 | Some quotations on modern locations | [Chinese Wikipedia](https://zh.wikipedia.org/) | CC BY-SA 4.0 |
 | Coordinates, some mountain names | [Wikidata](https://www.wikidata.org/) | CC0 |
 | Relief | [Mapzen / AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 from NOAA) | See the link |
-| Rivers | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers) (Lehner and Grill, 2013) | HydroSHEDS licence |
+| Rivers | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers) (Lehner and Grill, 2013) | HydroSHEDS licence; not to be distributed as a stand-alone data set |
 | Lakes, mountain names, cities | [Natural Earth](https://www.naturalearthdata.com/) | Public domain |
 | Lakes in Yunnan and Sichuan | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | ODbL |
 | Territory, provincial borders, Han Yellow River | Drawn after the map 《東漢疆域圖》 in a modern atlas | Copyright of the atlas remains with its authors |
 
 ## Licence
 
-No licence has been chosen yet for the code and the compiled data of this project. Third-party data is used under the licences above.
+| Covers | Licence |
+| --- | --- |
+| Code: `index.html`, `check.js`, `tools/` | [MIT](LICENSE) |
+| Compiled material and text: `data.js`, README | [CC BY-SA 4.0](LICENSE-DATA); credit "Qianqiu Atlas" with a link to this repository |
+| Third-party data: `basemap.js`, `terrain/`, `realm.js`, `docs/images/` | Not covered by either licence, see [NOTICE.txt](NOTICE.txt) |
+
+The territory, provincial borders and Han Yellow River (`realm.js`) were drawn after a modern atlas; this project grants no licence for them.
