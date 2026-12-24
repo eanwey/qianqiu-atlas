@@ -35,6 +35,7 @@ const about = () => `<details><summary>资料说明</summary>
   ${Object.entries(SHARED).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
   <p class="why">${realm ? `史书没有画过疆界。图上的疆域和州界${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里；郡界没有画。江苏和渤海西岸的虚线是图集画的东汉海岸，比今天靠内。西域只画到图集的边框为止，不是到此为界。` : '史书没有画过疆界，所以图上没有画疆域。'}</p>
   <p class="note">对照图集：${ATLAS}${realm ? '疆域、州界和东汉黄河照它描绘，只作示意，图集的版权属于原作者。' : ''}郡国治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。</p>
+  <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
 
@@ -143,8 +144,9 @@ const show = { realm: true, nature: true, city: true };
 let W = 1, H = 1, view = { x: 0, y: 0, k: 1 }, home, picked = '', zhou = '', matches = null;   // picked 是郡国，zhou 是州
 
 const at = ([x, y]) => [(x - view.x) * view.k + W / 2, (y - view.y) * view.k + H / 2];
-// 卡片盖住的左边不算可用画面
+// 资料栏盖住的左边、时间轴盖住的底边，都不算可用画面
 const cover = () => innerWidth > 860 ? $('panel').getBoundingClientRect().right : 0;
+const base = () => innerWidth > 860 ? $('time').getBoundingClientRect().top : H;
 
 // 不让画面跑到地形图外面
 function clamp(v) {
@@ -152,19 +154,19 @@ function clamp(v) {
   return { k, x: Math.min(x + w - W / 2 / k, Math.max(x + W / 2 / k, v.x)), y: Math.min(y + h - H / 2 / k, Math.max(y + H / 2 / k, v.y)) };
 }
 function fit(pts, minSpan) {
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), left = cover();
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), left = cover(), low = base();
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const sx = Math.min(110, (W - left) * .13), sy = Math.min(120, H * .14);   // 上面要让开右上角的按钮
-  const k = Math.min((W - left - 2 * sx) / Math.max(x1 - x0, minSpan), (H - 2 * sy) / Math.max(y1 - y0, minSpan));
-  return { k, x: (x0 + x1) / 2 - left / 2 / k, y: (y0 + y1) / 2 };
+  const sx = Math.min(110, (W - left) * .13), sy = Math.min(120, low * .14);   // 上面要让开右上角的按钮
+  const k = Math.min((W - left - 2 * sx) / Math.max(x1 - x0, minSpan), (low - 2 * sy) / Math.max(y1 - y0, minSpan));
+  return { k, x: (x0 + x1) / 2 - left / 2 / k, y: (y0 + y1) / 2 + (H - low) / 2 / k };
 }
 // 看一个郡国：先看周围 320 公里；候选点挨得太近，就再放大到分得开
 function focus(u) {
   if (!u.pts.length) return focusZhou(zhouOf(u.zhou));   // 今地不详的，看它所在的州
   const pts = u.pts.map(s => s.p), wide = fit(pts, 320), tight = fit(pts, 1);
   const gaps = pts.flatMap((a, i) => pts.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1])));
-  const k = Math.min(tight.k, Math.max(wide.k, 34 / Math.min(...gaps))), left = cover();
-  return { k, x: wide.x + left / 2 / wide.k - left / 2 / k, y: wide.y };
+  const k = Math.min(tight.k, Math.max(wide.k, 34 / Math.min(...gaps))), shift = 1 / wide.k - 1 / k;
+  return { k, x: wide.x + cover() / 2 * shift, y: wide.y - (H - base()) / 2 * shift };
 }
 
 // 放得越大，色块越淡：图集比例小，边界误差有十几公里
@@ -185,7 +187,7 @@ function drawRealm(k) {
 }
 
 const focusZhou = p => fit(units.filter(u => u.zhou === p.name).flatMap(u => u.pts.map(s => s.p)), 300);
-const whole = () => ({ x: -cover() / 2 / Math.max(W / CHINA.box[2], H / CHINA.box[3]), y: -300, k: 0 });
+const whole = () => { const k = Math.max(W / CHINA.box[2], H / CHINA.box[3]); return { x: -cover() / 2 / k, y: -300 + (H - base()) / 2 / k, k: 0 }; };
 
 function drawLand() {
   const dpr = Math.min(2, devicePixelRatio || 1), { k } = view;
@@ -223,15 +225,15 @@ function drawLand() {
 
 const LABEL = { e: [13, 0, 0], w: [-13, 0, -1], n: [0, -24, -.5], s: [0, 24, -.5], ne: [9, -20, 0], se: [9, 20, 0], nw: [-9, -20, -1], sw: [-9, 20, -1] };
 function drawMarks() {
-  const { k } = view, out = [], taken = [], left = cover(), box = svg.getBoundingClientRect();
-  const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < H - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
+  const { k } = view, out = [], taken = [], left = cover(), low = base(), box = svg.getBoundingClientRect();
+  const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const claim = b => free(b) && taken.push(b);
-  for (const el of document.querySelectorAll('.tools > div, .key')) {
+  for (const el of document.querySelectorAll('.tools > div, .key, #fold')) {
     const r = el.getBoundingClientRect();
     // 手机上图例在地图外面
     if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
   }
-  taken.push([left, H - 40, left + 230, H]);
+  taken.push([left, low - 40, left + 230, low]);
   const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked));
   const far = k < .42;
   // 州名：字随州的大小变，太小或放得太大就不写
@@ -319,7 +321,7 @@ function drawMarks() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // 重画会丢掉键盘焦点，记下来再还回去
   const focused = svg.contains(document.activeElement) && document.activeElement.getAttribute('href');
-  svg.innerHTML = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${H - 18})"><path d="M0-6V0H${span * k}V-6"/><text class="place halo" x="${span * k + 8}" y="3">${span} 公里</text></g>`;
+  svg.innerHTML = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${low - 18})"><path d="M0-6V0H${span * k}V-6"/><text class="place halo" x="${span * k + 8}" y="3">${span} 公里</text></g>`;
   if (focused) svg.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
 }
 function draw() { drawLand(); drawMarks(); }
@@ -338,7 +340,7 @@ function go(to) {
   });
 }
 // 绕画面上一点缩放
-function zoomed(f, px = cover() / 2 + W / 2, py = H / 2) {
+function zoomed(f, px = cover() / 2 + W / 2, py = base() / 2) {
   const k = clamp({ ...view, k: view.k * f }).k, x = view.x + (px - W / 2) / view.k, y = view.y + (py - H / 2) / view.k;
   return clamp({ k, x: x - (px - W / 2) / k, y: y - (py - H / 2) / k });
 }
@@ -347,11 +349,21 @@ function target() {
   const u = units.find(u => u.id === picked), p = PROVINCES.find(p => p.id === zhou);
   return u ? focus(u) : p ? focusZhou(p) : home;
 }
+let roamed = false;   // 自己拖过或缩放过，就不再替人重新取景
 function resize() {
   ({ clientWidth: W, clientHeight: H } = $('map'));
   home = whole();
-  view = clamp(target());
+  cancelAnimationFrame(anim);
+  view = clamp(roamed ? view : target());
   draw();
+}
+function fold(yes) {
+  if (yes === document.body.classList.contains('folded')) return;
+  document.body.classList.toggle('folded', yes);
+  $('fold').textContent = yes ? '展开资料' : '收起';
+  $('fold').setAttribute('aria-expanded', !yes);
+  home = whole();
+  if (roamed) draw(); else go(target());
 }
 function pick() {
   const u = units.find(u => '#' + u.id === location.hash), p = PROVINCES.find(p => '#' + p.id === location.hash);
@@ -361,16 +373,31 @@ function pick() {
   showPanel();
   $('body').scrollTop = 0;
   if (innerWidth <= 860) scrollTo(0, zhou ? $('body').getBoundingClientRect().top + scrollY - $('map').offsetHeight : 0);
+  roamed = false;
   go(target());
 }
 function clearPick() { history.replaceState(null, '', location.pathname + location.search); pick(); }
 
-$('in').onclick = () => go(zoomed(1.6));
-$('out').onclick = () => go(zoomed(1 / 1.6));
-$('china').onclick = clearPick;
+$('in').onclick = () => { roamed = true; go(zoomed(1.6)); };
+$('out').onclick = () => { roamed = true; go(zoomed(1 / 1.6)); };
+$('fold').onclick = () => fold(!document.body.classList.contains('folded'));
+// 全屏：先收起资料栏，让地图铺满窗口；浏览器允许的话再真正全屏。退出后恢复原来的样子
+let wide = false, before = false;
+function full(on) {
+  if (on === wide) return;
+  if (on) before = document.body.classList.contains('folded');
+  wide = on;
+  $('full').textContent = on ? '退出全屏' : '全屏';
+  fold(on || before);
+}
+$('full').onclick = () => {
+  if (wide) { if (document.fullscreenElement) document.exitFullscreen(); full(false); }
+  else { full(true); document.documentElement.requestFullscreen?.().catch(() => {}); }
+};
+addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) full(false); });
 for (const [id, key] of [['tRealm', 'realm'], ['tNature', 'nature'], ['tCity', 'city']]) if ($(id)) $(id).onclick = e => { show[key] = !show[key]; e.currentTarget.setAttribute('aria-pressed', show[key]); draw(); };
 svg.addEventListener('wheel', e => {
-  e.preventDefault(); cancelAnimationFrame(anim);
+  e.preventDefault(); cancelAnimationFrame(anim); roamed = true;
   const r = svg.getBoundingClientRect();
   view = zoomed(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); draw();
 }, { passive: false });
@@ -384,7 +411,7 @@ addEventListener('pointermove', e => {
   if (!was) return;
   const now = [e.clientX, e.clientY], other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
   if (!moved && !other && Math.hypot(now[0] - was[0], now[1] - was[1]) < 5) return;
-  moved = true;
+  moved = roamed = true;
   fingers.set(e.pointerId, now);
   if (other) {
     const r = svg.getBoundingClientRect(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -394,7 +421,21 @@ addEventListener('pointermove', e => {
 });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => fingers.delete(e.pointerId));
 svg.addEventListener('dragstart', e => e.preventDefault());
-svg.addEventListener('click', e => { if (moved) e.preventDefault(); }, true);
+svg.addEventListener('click', e => {
+  if (moved) return e.preventDefault();
+  // 点了郡国或州就是想看资料：收起的资料栏要打开。等链接先生效，再重画
+  const a = e.target.closest('a');
+  if (a) setTimeout(() => { fold(false); if (roamed && a.getAttribute('href') === location.hash) pick(); });
+}, true);
+
+/* ---------- 时间轴 ---------- */
+// 现在只有东汉有资料；别的朝代先排好位置，点了只说明还没有
+const year = y => y < 0 ? `前${-y}` : y, ready = PERIODS.find(p => p.at);
+$('time').innerHTML = `<p id="when" role="status"></p><div class="ages">${PERIODS.map(p => `<button style="flex-grow:${p.to - p.from}" title="${p.name}，${year(p.from)}—${year(p.to)}年"${p.at ? ' aria-current="true"' : ''}>${p.name}<small>${year(p.from)}</small>${p.at ? `<i style="left:${(p.at - p.from) / (p.to - p.from) * 100}%"></i>` : ''}</button>`).join('')}</div>`;
+const now = `<b>${ready.name}，约公元 ${ready.at} 年</b>`;
+const tell = p => { $('when').innerHTML = p.at ? `${now}。其他朝代还没有资料` : `${p.name}（${year(p.from)}—${year(p.to)}年）还没有资料，地图上仍是${now}`; };
+[...$('time').querySelectorAll('button')].forEach((b, i) => { b.onclick = () => tell(PERIODS[i]); });
+tell(ready);
 
 /* ---------- 搜索 ---------- */
 const index = new Map(UNITS.map(u => [u.id, [u.name, u.zhou, u.trad, simple(u.trad), u.seat.name, u.seat.trad, u.now.say, u.find, ...u.now.spots.map(s => s.place)].join(' ')]));

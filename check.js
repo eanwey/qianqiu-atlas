@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 和网页一样，先读 common.js，再读各州
 const files = ['common.js', ...fs.readdirSync(path.join(__dirname, 'data')).filter(f => f !== 'common.js')];
-const { SIMPLE, SOURCES, SHARED, PROVINCES, UNITS } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, SHARED, PROVINCES, UNITS };')();
+const { SIMPLE, SOURCES, SHARED, PERIODS, PROVINCES, UNITS } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, SHARED, PERIODS, PROVINCES, UNITS };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -36,6 +36,11 @@ const addEvidence = (where, ev) => {
 for (const [key, s] of Object.entries(SHARED)) {
   need(GRADES.includes(s.grade), `${key}：等级不对`);
   addEvidence(key, s.ev);
+}
+for (const p of PERIODS) {
+  quotes.push({ where: `时间轴 ${p.name}`, src: 'wDynasty', quote: p.ev });
+  const years = [...p.ev.matchAll(/公元(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
+  need(String(years) === String([p.from, p.to]), `时间轴 ${p.name}：起止年和引文不符`);
 }
 for (const u of UNITS) {
   const { now } = u;

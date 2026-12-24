@@ -13,7 +13,7 @@
 </div>
 
 <div class="tools">
-  <div><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china">全国</button></div>
+  <div><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china">全国</button><button id="full">全屏</button></div>
   <div><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button></div>
 </div>
 
@@ -29,8 +29,13 @@
   </div>
 </main>
 
+<button id="fold" aria-controls="panel" aria-expanded="true">收起</button>
+
+<div class="time" id="time"></div>
+
 <div class="key">
-  <span><i></i>位置一致</span><span><i class="yi"></i>有争议</span>
+  <span><i></i>位置一致</span><span><svg width="38" height="14" aria-hidden="true"><path class="link" d="M7 7H31"/><circle class="dot maybe" cx="7" cy="7" r="5"/><circle class="dot maybe" cx="31" cy="7" r="5"/></svg>同一个郡国的几种说法</span>
+  <p>实心橙点是对照图集支持的一说</p>
   <p id="keyRealm">疆域、州界和东汉黄河是大致位置，据现代图集</p>
   <p>山川是今天的地形和水系，用今名</p>
 </div>
