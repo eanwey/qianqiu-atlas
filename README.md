@@ -13,8 +13,6 @@
 
 <p align="center"><a href="https://eanwey.github.io/qianqiu-atlas/"><b>打开网站</b></a></p>
 
-<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
-
 <p align="center">
   <img src="docs/images/china.jpg" width="820" alt="千秋舆图：东汉各州疆域和益州十二郡国">
 </p>
