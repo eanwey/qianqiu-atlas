@@ -62,10 +62,10 @@ Drawn after a map in a modern atlas, whose copyright remains with its authors.
 This project grants no licence for this part.
 
 
-6. 引文 / Quotations (data.js)
+6. 引文 / Quotations (data/)
 
 史书原文是公有领域。维基文库的整理和维基百科的引文按 CC BY-SA 4.0 使用，
-每一句的来源和固定版本都写在 data.js 里。
+每一句的来源和固定版本都写在 data/ 里。
 The old histories are in the public domain. Editing by Chinese Wikisource and
-quotations from Chinese Wikipedia are used under CC BY-SA 4.0; data.js names
+quotations from Chinese Wikipedia are used under CC BY-SA 4.0; data/ names
 the source and the fixed revision of each.

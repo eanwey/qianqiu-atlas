@@ -14,7 +14,10 @@ c=(Q>=12)|(UP>=1500);ix=np.nonzero(c)[0]
 box=np.array([np.frombuffer(s,'<f8',4,sx[i]+12) for i in ix])
 big=(Q[ix]>=120)|(UP[ix]>=30000)
 inC=(box[:,0]<142)&(box[:,2]>66)&(box[:,1]<57)&(box[:,3]>12)
-inD=(box[:,0]<114.8)&(box[:,2]>94.2)&(box[:,1]<37)&(box[:,3]>19)
+sw=(box[:,0]<114.8)&(box[:,2]>94.2)&(box[:,1]<37)&(box[:,3]>19)
+# 东汉疆域一带收支流；西南山地水多，再收细一级
+han=(box[:,0]<129.5)&(box[:,2]>92)&(box[:,1]<43.5)&(box[:,3]>15)&((Q[ix]>=20)|(UP[ix]>=2500))
+inD=sw|han
 ix=ix[(inC&big)|inD]
 def geo(i):
     a=sx[i]+8;np_,npt=struct.unpack_from('<ii',s,a+36);p=np.frombuffer(s,'<f8',npt*2,a+44+4*np_).reshape(-1,2);return np.stack(fwd(p[:,0],p[:,1]),-1)
@@ -40,7 +43,7 @@ for i in heads:
     if cur is not None and i is None:out.append((kk,cur))
 res=[]
 for w,p in out:
-    d_=np.array(p);inside=((d_[:,0]>-920)&(d_[:,0]<900)&(d_[:,1]>-710)&(d_[:,1]<1140)).any()
+    d_=np.array(p);inside=((d_[:,0]>-1300)&(d_[:,0]<2050)&(d_[:,1]>-1450)&(d_[:,1]<1650)).any()
     # 去掉网格锯齿
     if len(d_)>4:
         m=d_.copy();m[1:-1]=(d_[:-2]+2*d_[1:-1]+d_[2:])/4;d_=m

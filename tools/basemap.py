@@ -80,6 +80,10 @@ for f in sorted(rd('ne_10m_populated_places_simple')['features'],key=lambda f:f[
     p=f['properties'];n=p['name']
     if n in cn and n not in got and p['adm0name'] in('China','Taiwan','Vietnam','Hong Kong S.A.R.') and not(n=='Fuzhou' and p['latitude']>27) and not (n=='Suining' and p['longitude']>110):
         got.add(n);x,y=P(p['longitude'],p['latitude']);r=p['scalerank'];cities.append([cn[n],x,y,0 if r<=1 else 1 if r<=2 else 2 if r<=4 else 3])
+BIG={'徐州','青岛','大连','包头','大同','苏州','宁波','厦门','石家庄','唐山','平壤','敦煌','酒泉','榆林','赣州','荆州','南阳'}
+for nm,lo,la in json.load(open(S+'/w/cities.json',encoding='utf8')):
+    if nm not in {c[0] for c in cities}:
+        x,y=P(lo,la);cities.append([nm,x,y,2 if nm in BIG else 3])
 print('no city',set(cn)-got,'| rivers named',len(names),set(RN.values())-set(names),'| lakes',len(lakes),[l[0] for l in lakes if l[0]],'| relief',len(relief))
 for n,p in names.items():print(n,' '.join('%.1f,%.1f'%tuple(float(v) for v in inv(a,b)) for a,b,_ in p[::max(1,len(p)//4)]),end=' | ')
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))

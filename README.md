@@ -14,32 +14,32 @@
 <p align="center"><a href="https://eanwey.github.io/qianqiu-atlas/"><b>打开网站</b></a></p>
 
 <p align="center">
-  <img src="docs/images/china.jpg" width="820" alt="千秋舆图：东汉各州疆域和益州十二郡国">
+  <img src="docs/images/china.jpg" width="820" alt="千秋舆图：东汉十三州和一百零五个郡国">
 </p>
 
 <table align="center">
   <tr>
+    <th>点开一个州</th>
     <th>点开一个郡国</th>
-    <th>手机</th>
   </tr>
   <tr>
-    <td><img src="docs/images/commandery.jpg" height="340" alt="巴郡：治所、户口、今地的两种说法和史书原文"></td>
-    <td><img src="docs/images/phone.jpg" height="340" alt="手机上的千秋舆图"></td>
+    <td><img src="docs/images/province.jpg" width="400" alt="扬州：六个郡国的治所和今天的位置"></td>
+    <td><img src="docs/images/commandery.jpg" width="400" alt="渔阳郡：户口、今地的两种说法和史书原文"></td>
   </tr>
 </table>
 
-> **试做版。** 内容由 AI 整理，还没有人工核对。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。请不要当作权威资料引用。
+> **试做版。** 内容由 AI 整理，还没有人工核对。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。益州的今地查得较细，其余十二州只是初查，地图上标成蓝灰色。请不要当作权威资料引用。
 
 ## 功能
 
-- **东汉益州**：十二个郡国，约公元 140 年，每个都有治所、城数、户口、今天的位置和史书原文。
+- **东汉十三州**：一百零五个郡国，约公元 140 年，每个都有治所、城数、户口、今天的位置和史书原文。每州的郡国数和城数，都和原书自己写的总数一致。
 - **出处**：每条说法都附原文和链接，并标明等级（见下）。
 - **争议**：一个治所有几种说法时，能定位的都画在图上，定不了的写明原因。
 - **地形和水系**：彩色地形、河流、湖泊和山名，都是今天的。
 - **疆域**：东汉各州的大致范围，以及和今天走向不同的黄河下游。
-- **搜索**：古名、今名都可以，例如“江州”“昆明”“贵州”。
+- **搜索**：古名、今名都可以，例如“江州”“昆明”“河南”。
 - **图层**：疆域、山河名、今天的城市可以分别开关。
-- **链接**：每个郡国有自己的网址，例如 [eanwey.github.io/qianqiu-atlas/#ba](https://eanwey.github.io/qianqiu-atlas/#ba) 是巴郡。
+- **链接**：每个州和郡国有自己的网址，例如 [eanwey.github.io/qianqiu-atlas/#ba](https://eanwey.github.io/qianqiu-atlas/#ba) 是巴郡。
 
 ## 打开
 
@@ -67,15 +67,17 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 
 - 疆域、州界和东汉黄河照一本现代图集描绘，只作示意，误差可能有十几公里。史书没有画过疆界。
 - 西域只画到图集的边框为止，不是到此为界。
-- 只收了益州的郡国和治所，没有收下面的县，也没有画郡界。
+- 只收了郡国和它们的治所，没有收下面的县，也没有画郡界。
+- 三个治所还没有查到今天的确切位置：金城郡允吾、日南郡西卷、张掖属国候官。
+- 页面先照电脑屏幕做，手机上能看，但没有细调。
 - 除了东汉黄河下游，山川都是今天的样子。
 
 ## 文件
 
 | 文件 | 内容 |
 | --- | --- |
-| `index.html` | 页面、地图和搜索 |
-| `data.js` | 十二个郡国、引文和出处 |
+| `index.html`、`style.css`、`app.js` | 页面结构、样式、地图和搜索 |
+| `data/` | 郡国、引文和出处，每州一个文件；公用的在 `common.js` |
 | `basemap.js`、`terrain/` | 河流、湖泊、山名、城市和地形图 |
 | `realm.js` | 东汉疆域、州界和黄河下游；删掉它，页面会自动不显示疆域 |
 | `check.js` | 检查数据 |
@@ -83,10 +85,10 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 
 ## 改数据
 
-改完 `data.js` 后运行检查，需要 Node.js 18 或更新的版本：
+改完 `data/` 里的文件后运行检查，需要 Node.js 18 或更新的版本：
 
 ```powershell
-node check.js            # 出处是否齐全，数字是否和原文一致
+node check.js            # 出处是否齐全，数字是否和原文、和原书总数一致
 node check.js --online   # 再联网核对：引文是否真在所注的版本里，坐标是否和维基数据一致
 ```
 
@@ -107,8 +109,8 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 
 | 范围 | 许可 |
 | --- | --- |
-| 代码：`index.html`、`check.js`、`tools/` | [MIT](LICENSE) |
-| 整理的资料和说明：`data.js`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
+| 代码：`index.html`、`style.css`、`app.js`、`check.js`、`tools/` | [MIT](LICENSE) |
+| 整理的资料和说明：`data/`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
 | 第三方数据：`basemap.js`、`terrain/`、`realm.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
 
 疆域、州界和东汉黄河（`realm.js`）照现代图集描绘，本项目不对它授予任何许可。

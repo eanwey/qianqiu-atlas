@@ -3,7 +3,7 @@ out=sys.argv[1]
 def rng(z,w,s,e,n):
     N=2**z; y=lambda la:(1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*N
     return [(z,x,yy) for x in range(int((w+180)/360*N),int((e+180)/360*N)+1) for yy in range(int(y(n)),int(y(s))+1)]
-T=rng(6,64,10,144,58)+rng(8,94.5,19.5,114.5,36.5)
+T=rng(6,64,10,144,58)+rng(8,89,14.5,129.5,44.5)
 def get(t):
     f=f"{out}/{t[0]}_{t[1]}_{t[2]}.png"
     if os.path.exists(f): return 0

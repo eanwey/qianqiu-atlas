@@ -1,100 +1,7 @@
-// 东汉益州十二郡国。改完请运行：node check.js --online
+// 东汉益州。改完请运行：node check.js --online
 // 许可：CC BY-SA 4.0，见 LICENSE-DATA。
-// 引文在这里照录固定版本的用字（多为繁体），好让 check.js 核对；页面上用 SIMPLE 转成简体显示。
-// 标点为本站所加；“……”表示略去原书夹注。
 
-// 繁体字和简体字成对排列
-const SIMPLE = '後后漢汉書书華华陽阳國国縣县圖图讀读輿舆紀纪東东歷历廣广為为屬属順顺萬万鄭郑爲为舊旧時时溫温風风傳传張张儀仪築筑於于髙高來来餘余離离劉刘緊紧蘭兰義义沖冲廢废開开號号雲云韋韦領领陰阴靑青敘叙發发數数與与吳吴滎荥';
-
-const WS = 'https://zh.wikisource.org/w/index.php?oldid=';
-const WP = 'https://zh.wikipedia.org/w/index.php?oldid=';
-
-const SOURCES = {
-  siku33: { by: '晋·司马彪志，梁·刘昭注', title: '《後漢書》（四库全书本）卷三十三·郡国志五', site: WS, rev: 14154442 },
-  zhi1: { by: '晋·司马彪', title: '《後漢書》卷109·郡国志一', site: WS, rev: 14157965 },
-  zhi5: { by: '晋·司马彪', title: '《後漢書》卷113·郡国志五', site: WS, rev: 14157997 },
-  hhs76: { by: '南朝宋·范晔', title: '《後漢書》卷76·循吏列传（王景传）', site: WS, rev: 14158258 },
-  hhs86: { by: '南朝宋·范晔', title: '《後漢書》卷86·南蛮西南夷列传', site: WS, rev: 14158290 },
-  hanshu: { by: '汉·班固', title: '《漢書》颜师古注·地理志', site: WS, rev: 2687363 },
-  hy1: { by: '晋·常璩', title: '《華陽國志》卷一', site: WS, rev: 2271910 },
-  hy2: { by: '晋·常璩', title: '《華陽國志》卷二', site: WS, rev: 1490707 },
-  hy3: { by: '晋·常璩', title: '《華陽國志》卷三', site: WS, rev: 2073584 },
-  hy4: { by: '晋·常璩', title: '《華陽國志》卷四', site: WS, rev: 2327414 },
-  yh22: { by: '唐·李吉甫', title: '《元和郡縣圖志》卷22', site: WS, rev: 1409531 },
-  yh31: { by: '唐·李吉甫', title: '《元和郡縣圖志》卷31', site: WS, rev: 2605055 },
-  yh32: { by: '唐·李吉甫', title: '《元和郡縣圖志》卷32', site: WS, rev: 1525985 },
-  fy2: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷二', site: WS, rev: 1480786 },
-  fy56: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷五十六', site: WS, rev: 8730832 },
-  fy59: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷五十九', site: WS, rev: 7902260 },
-  fy67: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷六十七', site: WS, rev: 2055889 },
-  fy69: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷六十九', site: WS, rev: 2005159 },
-  fy70: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷七十', site: WS, rev: 2005020 },
-  fy71: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷七十一', site: WS, rev: 2004872 },
-  fy72: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷七十二', site: WS, rev: 2004953 },
-  fy74: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷七十四', site: WS, rev: 2335710 },
-  fy114: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷一百十四', site: WS, rev: 2025305 },
-  fy118: { by: '清·顾祖禹', title: '《讀史方輿紀要》卷一百十八', site: WS, rev: 2107771 },
-  wHanzhong: { by: '今人', title: '维基百科“汉中府”', site: WP, rev: 93494349 },
-  wBaxian: { by: '今人', title: '维基百科“巴县”', site: WP, rev: 95076507 },
-  wJiangbei: { by: '今人', title: '维基百科“江北区（重庆市）”', site: WP, rev: 96159799 },
-  wGuanghan: { by: '今人', title: '维基百科“广汉市”', site: WP, rev: 94804103 },
-  wChengdu: { by: '今人', title: '维基百科“成都府”', site: WP, rev: 95661176 },
-  wPengshan: { by: '今人', title: '维基百科“彭山区”', site: WP, rev: 96134859 },
-  wQielan: { by: '今人', title: '维基百科“且兰”', site: WP, rev: 92826329 },
-  wFuquan: { by: '今人', title: '维基百科“福泉市”', site: WP, rev: 96086025 },
-  wZunyi: { by: '今人', title: '维基百科“遵义府”', site: WP, rev: 93493206 },
-  wQiongdu: { by: '今人', title: '维基百科“邛都”', site: WP, rev: 81799073 },
-  wJinning: { by: '今人', title: '维基百科“晋宁区”', site: WP, rev: 95864622 },
-  wDianchi: { by: '今人', title: '维基百科“滇池县”', site: WP, rev: 90895640 },
-  wBuwei: { by: '今人', title: '维基百科“不韦县”', site: WP, rev: 89502031 },
-  wLongyang: { by: '今人', title: '维基百科“隆阳区”', site: WP, rev: 94315945 },
-  wWenxian: { by: '今人', title: '维基百科“文县”', site: WP, rev: 94984490 },
-  wHanjia: { by: '今人', title: '维基百科“汉嘉郡”', site: WP, rev: 93486221 },
-  wXuzhou: { by: '今人', title: '维基百科“叙州府”', site: WP, rev: 93492066 },
-  wLuoyang: { by: '今人', title: '维基百科“汉魏洛阳故城”', site: WP, rev: 94070069 },
-  wZhuti: { by: '今人', title: '维基百科“朱提故城遗址”', site: WP, rev: 95939958 },
-};
-
-// 对照用的今人图集：只用文字说明它支持哪一说，不从图上读坐标，不收图像。
-const ATLAS = '《東漢疆域圖》第 21–22 页，比例 1:12,500,000。很可能出自程光裕、徐圣谟主编《中國歷史地圖》上册（台湾，1980），文件里没有书名页，待确认。';
-
-// 全州共用的三条
-const SHARED = {
-  province: {
-    grade: '有载',
-    say: '这十二个郡国属于益州。',
-    ev: [
-      ['siku33', '益州：漢中、巴郡、廣漢、蜀郡、犍為、牂牁、越嶲、益州、永昌、廣漢屬國、蜀郡屬國、犍為屬國。'],
-      ['siku33', '右益州刺史部，郡國十二，縣、道一百一十八。'],
-    ],
-  },
-  seat: {
-    grade: '推定',
-    say: '名册没有直接写郡治在哪。司马彪的凡例说，排在第一的县就是郡治，所以取每郡的第一个县。属国不是郡，照样套用是本站推的。',
-    ev: [['zhi1', '凡縣名先書者，郡所治也。']],
-  },
-  capital: {
-    grade: '推定', say: '名册里的里数都是到京城雒阳的距离。雒阳在今河南洛阳市区以东约 15 公里。',
-    spot: { place: '汉魏洛阳故城', lon: 112.6183, lat: 34.71948, wd: 'Q11133430' },
-    ev: [['wLuoyang', '位于今中华人民共和国河南省洛阳市市区以东15公里，曾是东汉、曹魏、西晋、北魏的国都所在地']],
-  },
-  river: {
-    grade: '推定', say: '东汉的黄河下游和今天不同。汉明帝时王景修渠筑堤，从荥阳往东到千乘的海口入海。史书只写了起点和终点，图上的走向照对照图集描绘。',
-    ev: [['hhs76', '遂發卒數十萬，遣景與王吳修渠築堤，自滎陽東至千乘海口千餘里。']],
-  },
-  year: {
-    grade: '推定',
-    say: '名册只说写到汉顺帝时（125–144 年在位）。“永和五年”（公元 140 年）只在河南尹的户口数上出现过一次，把它当成全国的年份是推定。',
-    ev: [
-      ['zhi5', '至于孝順，凡郡、國百五'],
-      ['zhi1', '永和五年户二十万八千四百八十六'],
-    ],
-  },
-};
-
-// n: [到雒阳里数, 城, 户, 口]，没有记里数的写 null
-// label: 地图上郡名相对圆点的位置
-const UNITS = [
+addProvince('益州', [
   {
     id: 'hanzhong', name: '汉中郡', trad: '漢中郡', origin: '秦朝设置。', n: [1990, 9, 57344, 267402], label: 'n',
     text: '秦置。雒陽西千九百九十里。九城，户五萬七千三百四十四，口二十六萬七千四百二。',
@@ -272,6 +179,4 @@ const UNITS = [
     },
     find: '云南 四川 昭阳',
   },
-];
-
-if (typeof module === 'object') module.exports = { SIMPLE, SOURCES, ATLAS, SHARED, UNITS };
+]);
