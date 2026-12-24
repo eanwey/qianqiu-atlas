@@ -1,0 +1,106 @@
+<h1 align="center">千秋舆图</h1>
+
+<p align="center">
+  Qianqiu Atlas：网页版中国历史地图。<br>
+  每个郡国的位置和年份都能点开看出处，有争议的都列出来。
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-%E7%BD%91%E9%A1%B5-0e4a55" alt="平台：网页">
+  <img src="https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E8%AF%95%E5%81%9A%E7%89%88-orange" alt="状态：试做版">
+  <img src="https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E6%97%A0-176a72" alt="依赖：无">
+</p>
+
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+
+<p align="center">
+  <img src="docs/images/china.jpg" width="820" alt="千秋舆图：东汉各州疆域和益州十二郡国">
+</p>
+
+<table align="center">
+  <tr>
+    <th>点开一个郡国</th>
+    <th>手机</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/commandery.jpg" height="340" alt="巴郡：治所、户口、今地的两种说法和史书原文"></td>
+    <td><img src="docs/images/phone.jpg" height="340" alt="手机上的千秋舆图"></td>
+  </tr>
+</table>
+
+> **试做版。** 内容由 AI 整理，还没有人工核对。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。请不要当作权威资料引用。
+
+## 功能
+
+- **东汉益州**：十二个郡国，约公元 140 年，每个都有治所、城数、户口、今天的位置和史书原文。
+- **出处**：每条说法都附原文和链接，并标明等级（见下）。
+- **争议**：一个治所有几种说法时，能定位的都画在图上，定不了的写明原因。
+- **地形和水系**：彩色地形、河流、湖泊和山名，都是今天的。
+- **疆域**：东汉各州的大致范围，以及和今天走向不同的黄河下游。
+- **搜索**：古名、今名都可以，例如“江州”“昆明”“贵州”。
+- **图层**：疆域、山河名、今天的城市可以分别开关。
+- **链接**：每个郡国有自己的网址，例如 `index.html#ba` 是巴郡。
+
+## 打开
+
+不用安装，也不用编译。下载仓库，双击 `index.html`：
+
+```powershell
+git clone https://github.com/eanwey/qianqiu-atlas.git
+```
+
+所有数据和图片都在仓库里，断网也能用。只有出处链接需要联网。
+
+## 出处怎么分级
+
+| 等级 | 意思 |
+| --- | --- |
+| **有载** | 单看所引的那句古书就能得出 |
+| **推定** | 要多走一步或几步，每一步都写明 |
+| **异说** | 有两种以上带出处的说法，都列出来，不替读者选 |
+
+“约公元 140 年”本身也是推定：《续汉书·郡国志》只写到汉顺帝时，“永和五年”只出现在河南尹的户口数上。
+
+## 已知的不足
+
+- 疆域、州界和东汉黄河照一本现代图集描绘，只作示意，误差可能有十几公里。史书没有画过疆界。
+- 西域只画到图集的边框为止，不是到此为界。
+- 只收了益州的郡国和治所，没有收下面的县，也没有画郡界。
+- 除了东汉黄河下游，山川都是今天的样子。
+
+## 文件
+
+| 文件 | 内容 |
+| --- | --- |
+| `index.html` | 页面、地图和搜索 |
+| `data.js` | 十二个郡国、引文和出处 |
+| `basemap.js`、`terrain/` | 河流、湖泊、山名、城市和地形图 |
+| `realm.js` | 东汉疆域、州界和黄河下游；删掉它，页面会自动不显示疆域 |
+| `check.js` | 检查数据 |
+| `tools/` | 生成地形和水系的脚本，步骤写在 `tools/proj.py` 开头 |
+
+## 改数据
+
+改完 `data.js` 后运行检查，需要 Node.js 18 或更新的版本：
+
+```powershell
+node check.js            # 出处是否齐全，数字是否和原文一致
+node check.js --online   # 再联网核对：引文是否真在所注的版本里，坐标是否和维基数据一致
+```
+
+## 数据来源
+
+| 内容 | 来源 | 许可 |
+| --- | --- | --- |
+| 史书原文 | [维基文库](https://zh.wikisource.org/) | 原文是公有领域，整理部分 CC BY-SA 4.0 |
+| 今地考证的部分引文 | [维基百科](https://zh.wikipedia.org/) | CC BY-SA 4.0 |
+| 坐标、部分山名 | [维基数据](https://www.wikidata.org/) | CC0 |
+| 地形 | [Mapzen / AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供） | 见链接 |
+| 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可 |
+| 湖泊、山名、城市 | [Natural Earth](https://www.naturalearthdata.com/) | 公有领域 |
+| 云南和四川的湖 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) | ODbL |
+| 疆域、州界、东汉黄河 | 照现代图集《東漢疆域圖》描绘 | 图集的版权属于原作者 |
+
+## 许可
+
+本项目的代码和整理的数据还没有选定许可证。第三方数据按上表各自的许可使用。
