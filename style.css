@@ -86,9 +86,8 @@ summary { cursor: pointer; color: var(--teal2); font-weight: 700; }
 .key { position: fixed; z-index: 1; right: 16px; bottom: 106px; padding: 8px 14px; background: rgba(255, 255, 255, .95); border-radius: 10px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px rgba(9, 45, 56, .22); }
 .key span { margin-right: 12px; white-space: nowrap; }
 .key span:last-of-type { margin-right: 0; }
-.key .link { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 4 3; }
 .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--teal); }
-.key svg { vertical-align: -2px; margin-right: 5px; }
+.key i.yi { background: var(--amber); }
 .key p { margin: 0; color: var(--soft); }
 
 svg text { font-family: var(--sans); pointer-events: none; }
@@ -109,8 +108,6 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .dot.maybe { fill: #fff; stroke: var(--amber); stroke-width: 3; }
 .hit { fill: transparent; }
 .pname { fill: #fff; font-weight: 700; }
-.link { stroke: #fff; stroke-width: 4; }
-.link + .link { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 4; }
 .on .pill { stroke: #ffc74a; stroke-width: 3; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
 .on .dot.maybe { stroke: var(--amber); }

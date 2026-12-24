@@ -34,7 +34,7 @@ const about = () => `<details><summary>资料说明</summary>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(SHARED).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
   <p class="why">${realm ? `史书没有画过疆界。图上的疆域和州界${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里；郡界没有画。江苏和渤海西岸的虚线是图集画的东汉海岸，比今天靠内。西域只画到图集的边框为止，不是到此为界。` : '史书没有画过疆界，所以图上没有画疆域。'}</p>
-  <p class="note">对照图集：${ATLAS}${realm ? '疆域、州界和东汉黄河照它描绘，只作示意，图集的版权属于原作者。' : ''}郡国治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。</p>
+  <p class="note">对照图集：${ATLAS}${realm ? '疆域、州界和东汉黄河照它描绘，只作示意，图集的版权属于原作者。' : ''}郡国治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的郡国，平时只画对照图集支持的一说，图集没有表示的画列在最前的一说；点开后都画出来。</p>
   <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
@@ -137,7 +137,8 @@ const realm = typeof REALM === 'undefined' ? null : (() => {
 })();
 if (!realm) { $('tRealm').remove(); $('keyRealm').remove(); }
 
-const units = UNITS.map(u => ({ ...u, pts: plotted(u).map(s => ({ ...s, p: project(s) })) }));
+// main 是平时画的那一点：对照图集支持的一说，没有就用列在最前的一说
+const units = UNITS.map(u => { const pts = plotted(u).map(s => ({ ...s, p: project(s) })); return { ...u, pts, main: pts.find(s => s.atlas) || pts[0] }; });
 const capital = project(SHARED.capital.spot);
 const svg = $('svg'), canvas = $('land'), ctx = canvas.getContext('2d');
 const show = { realm: true, nature: true, city: true };
@@ -245,22 +246,20 @@ function drawMarks() {
     out.push(p ? `<a href="#${p.id}" aria-label="${p.name}，${p.count} 个郡国"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
   } };
   if (far) nameStates();
-  for (const u of units) for (const s of u.pts) { const [x, y] = at(s.p); const r = far ? 5 : 8; taken.push([x - r, y - r, x + r, y + r]); }
-  // 虚线经过的地方也不放字
-  for (const u of units) { const [a, ...rest] = u.pts.map(s => at(s.p)); for (const b of rest) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12); for (let i = 1; i < n && n < 200; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; taken.push([x - 3, y - 3, x + 3, y + 3]); } } }
+  const spots = u => u.id === picked ? u.pts : u.main ? [u.main] : [];   // 点开了才画出各种说法
+  for (const u of units) for (const s of spots(u)) { const [x, y] = at(s.p); const r = far ? 5 : 8; taken.push([x - r, y - r, x + r, y + r]); }
 
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
   const named = u => u.id === picked || matches?.has(u.id) || (!matches && (zhou ? zhouOf(u.zhou).id === zhou : !far));
   const marks = sorted.filter(u => u.pts.length).map(u => {
-    const on = u.id === picked, pts = u.pts.map(s => at(s.p)), xs = pts.map(p => p[0]), main = pts.length === 1;
+    const on = u.id === picked, seen = spots(u), pts = seen.map(s => at(s.p)), xs = pts.map(p => p[0]), main = pts.length === 1;
     const cls = [state(u), far ? 'far' : '', on ? 'on' : matches && !matches.has(u.id) ? 'dim' : ''].join(' ');
-    const lines = pts.slice(1).map(p => { const c = `x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${p[0]}" y2="${p[1]}"`; return `<g><line class="link" ${c}/><line class="link" ${c}/></g>`; }).join('');
-    // 实心：没有争议，或对照图集支持的一说；空心：其他说法
-    const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/><circle class="dot ${main || u.pts[i].atlas ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${on ? 8 : far ? 4 : 6.5}"/>`).join('');
+    // 实心：平时画的那一点；空心：其他说法
+    const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/><circle class="dot ${seen[i] === u.main ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${on ? 8 : far ? 4 : 6.5}"/>`).join('');
     let places = '';
     if (on) places = pts.map(([x, y], i) => {
-      const text = (/^原/.test(u.pts[i].place) ? '' : '今') + u.pts[i].place, w = text.length * 14;
+      const text = (main ? '' : '一说') + (/^原/.test(seen[i].place) ? '' : '今') + seen[i].place, w = text.length * 14;
       let side = main ? 0 : x === Math.min(...xs) ? -1 : x === Math.max(...xs) ? 1 : 0;
       if (side < 0 ? x - 14 - w < left + 4 : x + 14 + w > W - 4) side = 0;
       const tx = side ? x + side * 14 : Math.min(W - 4 - w / 2, Math.max(left + 4 + w / 2, x)), ty = y + (side ? 5 : 27);
@@ -269,7 +268,7 @@ function drawMarks() {
       return `<text class="place halo" text-anchor="${['end', 'middle', 'start'][side + 1]}" x="${tx}" y="${ty}">${text}</text>`;
     }).join('');
     const size = on ? 16 : fs, w = u.name.length * size + 16, h = size + 9;
-    const from = on ? pts.reduce((a, b) => b[1] < a[1] ? b : a) : u.label === 'w' ? pts.reduce((a, b) => b[0] < a[0] ? b : a) : pts[0];
+    const from = at(u.main.p);
     let label = '';
     const sides = on ? ['n', 'nw', 'ne', 'w', 'e', 'n'] : [u.label, ...Object.keys(LABEL)];
     if (named(u)) for (const [i, side] of sides.entries()) {
@@ -280,7 +279,7 @@ function drawMarks() {
       label = `<rect class="pill" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/><text class="pname" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${u.name}</text>`;
       break;
     }
-    return `<a href="#${u.id}" class="${cls}" aria-label="${u.name}，治所${u.seat.name}，${u.now.say}">${lines}${dots}${label}${places}</a>`;
+    return `<a href="#${u.id}" class="${cls}" aria-label="${u.name}，治所${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
   }).reverse().join('');
 
   if (!far) nameStates();
