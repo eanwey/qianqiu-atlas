@@ -3,7 +3,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 // 名字上面注汉语拼音；整个名字一块、整串拼音一块，转繁体时名字还是连着的
 const named = s => PINYIN[s] ? `<ruby>${s}<rt>${PINYIN[s]}</rt></ruby>` : s;
 // 读音的依据：有古注的列出来，没有查实的说明没有注音
-const sound = s => { const w = Object.keys(PINYIN_EV).find(w => s.includes(w)); return w ? evidence(`读音：${w} ${PINYIN[w] || PINYIN[s]}`, [PINYIN_EV[w]]) : PINYIN_UNSURE.includes(s) ? `<p class="note">“${s}”的读音还没有查到可靠的依据，没有注音。</p>` : ''; };
+const sound = s => { const w = Object.keys(PINYIN_EV).find(w => s.includes(w)); return w ? evidence(`读音：${w} ${PINYIN_EV[w][3]}`, [PINYIN_EV[w]]) : PINYIN_UNSURE.includes(s) ? `<p class="note">“${s}”的读音还没有查到可靠的依据，没有注音。</p>` : ''; };
 const badge = g => `<span class="grade ${g}">${g}</span>`;
 const num = n => n.toLocaleString('zh-CN');
 const pairs = [...SIMPLE], toSimple = new Map(pairs.filter((_, i) => i % 2 === 0).map((c, i) => [c, pairs[i * 2 + 1]]));

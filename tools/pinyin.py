@@ -62,7 +62,7 @@ for n in names:
     out[n] = ' '.join(syl)
 used = [w for w in list(EV) + list(FIX) + UNSURE if not any(w in n for n in names)]
 assert not used, f'表里有用不到的词：{used}'
-ev = {k: [v[1], v[2], v[3]] for k, v in EV.items()}
+ev = {k: [v[1], v[2], v[3], v[0]] for k, v in EV.items()}   # 出处、引文、说明、读音
 js = ('// 名字的汉语拼音，用 tools/pinyin.py 生成，不要手改。PINYIN_EV 是有古注可引的读法，PINYIN_UNSURE 是读法没有查实、所以不注音的名字\n'
       f'const PINYIN = {json.dumps(out, ensure_ascii=False)};\n'
       f'const PINYIN_EV = {json.dumps(ev, ensure_ascii=False)};\n'
