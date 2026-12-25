@@ -15,7 +15,7 @@ Object.assign(SOURCES, {
 
 addEra('chuhan', {
   name: '楚汉', at: -206, when: '前 206 年', intro: '项羽和他分封的十八个王，前 206 年',
-  top: '楚汉', unit: '王国', city: '县', flat: true,
+  top: '楚汉', unit: '王国', seat: '都城', city: '县', flat: true,
   atlas: '没有合适的图。图集的《楚漢紛爭圖》只有西半边，画的是进军路线和诸王都城，没有疆域。',
   around: [['匈奴', 108.8, 42], ['东胡', 118.5, 43.5], ['月氏', 100.9, 38.3], ['羌', 101.7, 35.3]],
   shared: {

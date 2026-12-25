@@ -53,15 +53,16 @@ const about = () => `<details><summary>资料说明</summary>
   <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。${hant ? '古文照原书的繁体字，标点' : '古文已转成简体，标点'}为本站所加。</p>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(era.shared).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
-  ${realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? '和州界' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里；郡界没有画。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
+  ${realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : '和州界' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
   <p class="note">对照图集：${era.atlas}${realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画对照图集支持的一说，图集没有表示的画列在最前的一说；点开后都画出来。</p>
   <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>${['wChunqiu', 'wZhanguo', 'wXichu'].map(k => `、<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`).join('')}。夏、商、西周的年份是夏商周断代工程推算的，学界还有争论。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：NASA Blue Marble，取自 GIBS（公有领域）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
 
-const seatWord = () => units.some(u => u.king) ? '都城' : '治所';
+const seatWord = () => era.seat || '治所';
 const title = u => u.king ? `${u.name === '西楚' ? '西楚霸王' : u.name + '王'} ${u.king}` : u.name;
-const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"></i><b>${title(u)}</b><span>${seatWord()}${u.seat.name}，${u.now.say}</span></a></li>`).join('')}</ul>`;
+const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i><b>${title(u)}</b><span>${seatWord()}${u.seat.name}，${u.now.say}</span></a></li>`).join('')}</ul>`;
+const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
 const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--teal)';
 function listView() {
   if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${Object.entries(ERAS).sort((a, b) => a[1].at - b[1].at).map(([id, e]) => `<li><a href="#${id}"><i></i><b>${e.name}</b><span>${e.intro}</span></a></li>`).join('')}</ul>`;
@@ -157,6 +158,7 @@ const REALMS = {
   donghan: typeof REALM === 'undefined' ? null : REALM,
   xihan: typeof REALM_XIHAN === 'undefined' ? null : REALM_XIHAN,
   qin: typeof REALM_QIN === 'undefined' ? null : REALM_QIN,
+  zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
 };
 function buildRealm(R) {
   if (!R) return null;
@@ -290,18 +292,24 @@ function drawMarks() {
   taken.push([left, low - 40, left + 230, low]);
   const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked) || (b.early || 0) - (a.early || 0));
   const far = k < .42;
+  const written = new Set();
   // 州名：字随州的大小变，太小或放得太大就不写
   const nameStates = () => { if (realm && show.realm && k < 1.6) for (const s of realm.states) {
-    const room = s.r * k * .55, px = Math.min(realm.states.length > 1 ? 34 : 76, Math.max(12, room)), [x, y] = at(s.at);
-    const p = zhouOf(s.name), w = px * (s.name.length + .5), h = px * 1.35;
-    if (room < 6 || !claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
+    const room = s.r * k * .55, px = Math.min(realm.states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const p = zhouOf(s.name) || units.find(u => u.name === s.name), w = px * (s.name.length + .5), h = px * 1.35;
+    // 战国、春秋的国名要让开都城的圆点，在疆域里挪一挪
+    const spot = room < 6 ? null : (era.flat ? [[0, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]] : [[0, 0]]).map(([a, b]) => [x0 + a * s.r * k, y0 + b * s.r * k]).find(([x, y]) => claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2]));
+    if (!spot) continue;
+    const [x, y] = spot;
+    written.add(s.name);
     const text = `<text class="halo t州" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${s.name}</text>`;
-    out.push(p ? `<a href="#${p.id}" aria-label="${p.name}，${p.count} 个${era.unit}"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
+    out.push(p ? `<a href="#${p.id}" aria-label="${p.name}${p.count ? `，${p.count} 个${era.unit}` : ''}"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
   } };
-  if (far) nameStates();
+  if (far && !era?.flat) nameStates();
   const spots = u => u.id === picked ? u.pts : u.main ? [u.main] : [];   // 点开了才画出各种说法
   for (const u of units) for (const s of spots(u)) { const [x, y] = at(s.p); const r = far ? 5 : 8; taken.push([x - r, y - r, x + r, y + r]); }
 
+  if (era?.flat) nameStates();
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
   const named = u => u.id === picked || matches?.has(u.id) || (!matches && (era.flat || (zhou ? zhouOf(u.zhou).id === zhou : !far)));
@@ -323,8 +331,8 @@ function drawMarks() {
     const size = on ? 16 : era.flat && far ? 14 : fs, h = size + 9, from = at(u.main.p);
     let label = '';
     const sides = on ? ['n', 'nw', 'ne', 'w', 'e', 'n'] : [u.label, ...Object.keys(LABEL)];
-    // 国名后面带王的名字；放不下就只写国名
-    const names = u.king ? [`${u.name} ${u.king}`, u.name] : [u.name];
+    // 国名后面带王的名字或都城；放不下就只写国名。国名已经写在疆域里的，圆点旁只写都城
+    const names = u.king ? [`${u.name} ${u.king}`, u.name] : written.has(u.name) ? [u.seat.name] : era.flat && u.seat.name !== u.name ? [`${u.name} ${u.seat.name}`, u.name] : [u.name];
     if (named(u)) place: for (const name of names) for (const [i, side] of sides.entries()) {
       const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 16;
       const [dx, dy, ax] = LABEL[side], x = from[0] + dx + ax * w, y = from[1] + dy - h / 2;
@@ -337,7 +345,7 @@ function drawMarks() {
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u)}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
   }).reverse().join('');
 
-  if (!far) nameStates();
+  if (!far && !era?.flat) nameStates();
   if (era && show.realm && k < 1.3) for (const [name, p] of era.around) {
     const [x, y] = at(p), px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1;
     if (claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) out.push(`<text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${name}</text>`);
@@ -602,7 +610,7 @@ $('q').addEventListener('input', () => {
   const typedWords = $('q').value.trim().split(/\s+/).filter(Boolean).map(w => w.length > 2 ? w.replace(/[市省县縣]$/, '') : w).map(plainOf);
   matches = typedWords.length ? new Set(units.filter(u => typedWords.every(w => plainOf(words0(u)).includes(w))).map(u => u.id)) : null;
   write('found', !matches ? '' : !era ? '这一段还没有资料，先在时间轴上换到有资料的时期。' : matches.size ? `找到 ${matches.size} 个${era.unit}`
-    : `${era.name}没有找到“${$('q').value.trim()}”。这里只收了${era.unit}和它们的${seatWord()}，没有收下面的县。`);
+    : `${era.name}没有找到“${$('q').value.trim()}”。这里只收了${era.unit}和它们的${seatWord()}${era.city ? '，没有收下面的县' : ''}。`);
   if (zhou) clearPick(); else { showPanel(); draw(); }
   if (!matches) $('found').textContent = '';
 });

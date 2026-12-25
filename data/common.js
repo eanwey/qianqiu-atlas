@@ -27,9 +27,39 @@ const SOURCES = {
   han28a: { by: '汉·班固，唐·颜师古注', title: '《前漢書》（四库全书本）卷二十八上·地理志', site: WS, rev: 14155091 },
   han28b: { by: '汉·班固，唐·颜师古注', title: '《前漢書》（四库全书本）卷二十八下·地理志', site: WS, rev: 14155095 },
   han19: { by: '汉·班固', title: '《漢書》（维基文库点校本）卷19·百官公卿表', site: WS, rev: 14153986 },
+  sj2: { by: '汉·司马迁', title: '《史記》卷2·夏本纪', site: WS, rev: 13508752 },
+  sj3: { by: '汉·司马迁', title: '《史記》卷3·殷本纪', site: WS, rev: 14097074 },
+  sj4: { by: '汉·司马迁', title: '《史記》卷4·周本纪', site: WS, rev: 14097075 },
+  sj5: { by: '汉·司马迁', title: '《史記》卷5·秦本纪', site: WS, rev: 14097076 },
   sj6: { by: '汉·司马迁', title: '《史記》卷6·秦始皇本纪', site: WS, rev: 14097077 },
   sj7: { by: '汉·司马迁', title: '《史記》卷7·项羽本纪', site: WS, rev: 14097046 },
+  sj14: { by: '汉·司马迁', title: '《史記》卷14·十二诸侯年表', site: WS, rev: 14097078 },
+  sj31: { by: '汉·司马迁', title: '《史記》卷31·吴太伯世家', site: WS, rev: 14097059 },
+  sj32: { by: '汉·司马迁', title: '《史記》卷32·齐太公世家', site: WS, rev: 14097060 },
+  sj33: { by: '汉·司马迁', title: '《史記》卷33·鲁周公世家', site: WS, rev: 14097061 },
+  sj34: { by: '汉·司马迁', title: '《史記》卷34·燕召公世家', site: WS, rev: 14097062 },
+  sj35: { by: '汉·司马迁', title: '《史記》卷35·管蔡世家', site: WS, rev: 14097063 },
+  sj36: { by: '汉·司马迁', title: '《史記》卷36·陈杞世家', site: WS, rev: 13509036 },
+  sj37: { by: '汉·司马迁', title: '《史記》卷37·卫康叔世家', site: WS, rev: 13509039 },
+  sj38: { by: '汉·司马迁', title: '《史記》卷38·宋微子世家', site: WS, rev: 14097064 },
+  sj39: { by: '汉·司马迁', title: '《史記》卷39·晋世家', site: WS, rev: 14097065 },
+  sj40: { by: '汉·司马迁', title: '《史記》卷40·楚世家', site: WS, rev: 14097066 },
+  sj41: { by: '汉·司马迁', title: '《史記》卷41·越王勾践世家', site: WS, rev: 14097067 },
+  sj42: { by: '汉·司马迁', title: '《史記》卷42·郑世家', site: WS, rev: 14097068 },
+  sj43: { by: '汉·司马迁', title: '《史記》卷43·赵世家', site: WS, rev: 14097069 },
+  sj44: { by: '汉·司马迁', title: '《史記》卷44·魏世家', site: WS, rev: 14097081 },
+  sj45: { by: '汉·司马迁', title: '《史記》卷45·韩世家', site: WS, rev: 14097080 },
+  sj46: { by: '汉·司马迁', title: '《史記》卷46·田敬仲完世家', site: WS, rev: 14097070 },
+  sj110: { by: '汉·司马迁', title: '《史記》卷110·匈奴列传', site: WS, rev: 14097130 },
   sj114: { by: '汉·司马迁', title: '《史記》卷114·东越列传', site: WS, rev: 13509717 },
+  zuoYin: { by: '旧题左丘明', title: '《春秋左氏傳》隱公', site: WS, rev: 2675995 },
+  zuoXi: { by: '旧题左丘明', title: '《春秋左氏傳》僖公', site: WS, rev: 12913623 },
+  zuoWen: { by: '旧题左丘明', title: '《春秋左氏傳》文公', site: WS, rev: 8993813 },
+  zuoCheng: { by: '旧题左丘明', title: '《春秋左氏傳》成公', site: WS, rev: 8764928 },
+  zuoZhao: { by: '旧题左丘明', title: '《春秋左氏傳》昭公', site: WS, rev: 12657085 },
+  zuoDing: { by: '旧题左丘明', title: '《春秋左氏傳》定公', site: WS, rev: 2371915 },
+  zuoAi: { by: '旧题左丘明', title: '《春秋左氏傳》哀公', site: WS, rev: 7908334 },
+  mengLiang: { by: '战国·孟子', title: '《孟子》梁惠王下', site: WS, rev: 2636980 },
   sanjia6: { by: '汉·司马迁，三家注', title: '《史記三家註》卷6·秦始皇本纪', site: WS, rev: 2514684 },
   sanjia7: { by: '汉·司马迁，三家注', title: '《史記三家註》卷7·项羽本纪', site: WS, rev: 2514685 },
   hanshu28: { by: '汉·班固', title: '《漢書》（维基文库点校本）卷28·地理志', site: WS, rev: 14154011 },
@@ -78,7 +108,7 @@ const SOURCES = {
 };
 
 // 对照用的今人图集：只用文字说明它支持哪一说，不从图上读坐标，不收图像。
-const atlasOf = (title, pages) => `${title}${pages}，比例 1:12,500,000。很可能出自程光裕、徐圣谟主编《中國歷史地圖》上册（台湾，1980），文件里没有书名页，待确认。`;
+const atlasOf = (title, pages, scale = '1:12,500,000') => `${title}${pages}，比例 ${scale}。很可能出自程光裕、徐圣谟主编《中國歷史地圖》上册（台湾，1980），文件里没有书名页，待确认。`;
 
 // 时间轴。era 是已经做好的时期，没有 era 的还没做；ev 是出处里的那一行（不写 src 就是 wDynasty），起止年要和它一致。
 const PERIODS = [
@@ -86,7 +116,7 @@ const PERIODS = [
   { name: '商', from: -1600, to: -1046, ev: '商朝，子，華夏，公元前1600年……公元前1046年' },
   { name: '西周', from: -1046, to: -771, ev: '西周與東周統稱為周朝，姬，華夏，公元前1046年……公元前771年' },
   { name: '春秋', from: -770, to: -476, src: 'wChunqiu', ev: '春秋時期，公元前770年，公元前476年' },
-  { name: '战国', from: -475, to: -221, src: 'wZhanguo', ev: '戰國時期，前475年……前221年' },
+  { name: '战国', from: -475, to: -221, era: 'zhanguo', src: 'wZhanguo', ev: '戰國時期，前475年……前221年' },
   { name: '秦', from: -221, to: -207, era: 'qin', ev: '秦朝……公元前221年，公元前207年' },
   { name: '楚汉', from: -206, to: -202, era: 'chuhan', src: 'wXichu', ev: '西楚（前206年，前202年）為秦朝滅亡至漢朝建立之前的政權' },
   { name: '西汉', from: -202, to: 9, era: 'xihan', ev: '西漢與東漢統稱為漢朝……公元前202年……公元9年，初始元年' },
@@ -169,7 +199,8 @@ const ERAS = {
     around: [['北匈奴', 104.1, 44], ['鲜卑', 118, 45.5], ['乌桓', 118.2, 41.9], ['夫余', 124.6, 44], ['挹娄', 130.3, 44.5], ['北沃沮', 129.9, 42.5], ['高句丽', 127.8, 41.4], ['东沃沮', 127.9, 40.3], ['濊', 127.3, 39], ['小月氏', 95.8, 38.5], ['羌', 100, 35.8], ['马韩', 127.1, 35.8], ['辰韩', 128.2, 37.6], ['倭', 129.8, 33.2]],
   },
 };
-const addEra = (id, era) => { ERAS[id] = era; };
+// n 不写就是没有留下数字
+const addEra = (id, era) => { ERAS[id] = { ...era, units: era.units.map(u => ({ n: [null, null, null, null], ...u })) }; };
 // 治所和别的时期是同一座城：沿用那边的今地和依据，只写自己的说明。atlas 是和本时期图集对照的结果
 const sameAs = (id, why, atlas) => {
   const { grade, say, spots, ev } = Object.values(ERAS).flatMap(e => e.units).find(u => u.id === id).now;
