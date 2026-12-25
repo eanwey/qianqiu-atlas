@@ -13,8 +13,9 @@
 </div>
 
 <div class="tools">
-  <div><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china">全国</button><button id="full">全屏</button></div>
-  <div><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button><button id="tRelief" aria-pressed="false">彩色地形</button></div>
+  <div><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china">全国</button><button id="full">全屏</button><button id="zi">繁體</button></div>
+  <div><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button></div>
+  <div id="bases" role="group" aria-label="底图"><button data-base="flat">素色</button><button data-base="plain">起伏</button><button data-base="color">地形</button><button data-base="sat">卫星</button></div>
 </div>
 
 <main class="panel" id="panel">
@@ -45,6 +46,7 @@
   <p>山川是今天的地形和水系，用今名</p>
 </div>
 
+<script src="data/fanti.js"></script>
 <script src="data/common.js"></script>
 <script src="data/sili.js"></script>
 <script src="data/yuzhou.js"></script>

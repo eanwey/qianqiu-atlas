@@ -4,6 +4,24 @@ const badge = g => `<span class="grade ${g}">${g}</span>`;
 const num = n => n.toLocaleString('zh-CN');
 const pairs = [...SIMPLE], toSimple = new Map(pairs.filter((_, i) => i % 2 === 0).map((c, i) => [c, pairs[i * 2 + 1]]));
 const simple = s => [...s].map(c => toSimple.get(c) || c).join('');
+// 简体和繁体。资料写的是简体，繁体按 FANTI 换；古书引文（class="old"）存的就是原字，繁体下照原样显示
+let hant = false;
+try { hant = localStorage.getItem('zi') === '繁'; } catch { /* 有的浏览器不让网页存东西，那就每次从简体开始 */ }
+const words = new Map(FANTI.words.split(' ').map(w => [w.slice(0, w.length / 2), w.slice(w.length / 2)]));
+const inWords = new RegExp([...words.keys()].sort((a, b) => b.length - a.length).join('|'), 'g');
+const toHant = new Map([...FANTI.chars].map((c, i, all) => [c, all[i + 1]]).filter((_, i) => i % 2 === 0));
+const chars = s => [...s].map(c => toHant.get(c) || c).join('');
+function say(s) {
+  if (!hant) return simple(s);
+  let out = '', at = 0;
+  for (const m of s.matchAll(inWords)) { out += chars(s.slice(at, m.index)) + words.get(m[0]); at = m.index + m[0].length; }
+  return out + chars(s.slice(at));
+}
+function speak(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const n = walk.currentNode; n.data = n.parentElement.closest('.old') ? hant ? n.data : simple(n.data) : say(n.data); }
+}
+const write = (id, html) => { $(id).innerHTML = html; speak($(id)); };
 const isYi = u => u.now.grade === '异说';
 const state = u => isYi(u) ? 'yi' : '';
 // 现在看的时期：era 是 ERAS 里的一项（没有资料的朝代是 null），其余是它的郡国、州和疆域，由 setEra 换
@@ -15,7 +33,7 @@ const ROAD = { 东: '以东', 西: '以西', 南: '以南', 北: '以北' };
 /* ---------- 左侧资料 ---------- */
 const evidence = (title, ev) => `<div class="ev">${title ? `<b>${title}</b>` : ''}<ul>${ev.map(([src, quote, note]) => {
   const s = SOURCES[src];
-  return `<li><q>${esc(quote)}</q><small>${s.by}，<a href="${s.site}${s.rev}" target="_blank" rel="noopener">${esc(s.title)}</a>${note ? '。' + note : ''}</small></li>`;
+  return `<li><q${src.startsWith('w') ? '' : ' class="old"'}>${esc(quote)}</q><small>${s.by}，<a href="${s.site}${s.rev}" target="_blank" rel="noopener">${esc(s.title)}</a>${note ? '。' + note : ''}</small></li>`;
 }).join('')}</ul></div>`;
 
 const EARTH = 6371, rad = Math.PI / 180;
@@ -32,13 +50,13 @@ function apart(u) {
 }
 
 const about = () => `<details><summary>资料说明</summary>
-  <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。古文已转成简体，标点为本站所加。</p>
+  <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。${hant ? '古文照原书的繁体字，标点' : '古文已转成简体，标点'}为本站所加。</p>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(era.shared).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
   ${realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? '和州界' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里；郡界没有画。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
   <p class="note">对照图集：${era.atlas}${realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画对照图集支持的一说，图集没有表示的画列在最前的一说；点开后都画出来。</p>
-  <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>。</p>
-  <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
+  <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>${['wChunqiu', 'wZhanguo', 'wXichu'].map(k => `、<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`).join('')}。夏、商、西周的年份是夏商周断代工程推算的，学界还有争论。</p>
+  <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：NASA Blue Marble，取自 GIBS（公有领域）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
 
 const seatWord = () => units.some(u => u.king) ? '都城' : '治所';
@@ -59,7 +77,7 @@ function zhouView(p) {
   ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
   ${rows(list)}
-  ${p.text ? `<p class="text">${esc(p.text)}</p>
+  ${p.text ? `<p class="text old">${esc(p.text)}</p>
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。原书在每州末尾自己写的总数，和各郡国相加一致。</p>` : ''}`;
 }
 function unitView(u) {
@@ -73,8 +91,8 @@ function unitView(u) {
   <p class="why">${now.why}${apart(u)}</p>
   <p class="note">对照图集：${now.atlas}</p>
   <h3>${u.src.startsWith('w') ? '今人的说法' : '史书原文'}</h3>
-  <p class="text">${esc(u.text)}</p>
-  <p class="note"><a href="${SOURCES[u.src].site}${SOURCES[u.src].rev}" target="_blank" rel="noopener">${SOURCES[u.src].title}</a>。已转成简体，标点为本站所加${u.text.includes('……') ? '，“……”是略去的文字' : ''}。${u.textNote || ''}</p>
+  <p class="text${u.src.startsWith('w') ? '' : ' old'}">${esc(u.text)}</p>
+  <p class="note"><a href="${SOURCES[u.src].site}${SOURCES[u.src].rev}" target="_blank" rel="noopener">${SOURCES[u.src].title}</a>。${hant ? '' : '已转成简体，'}标点为本站所加${u.text.includes('……') ? '，“……”是略去的文字' : ''}。${u.textNote || ''}</p>
   <details><summary>全部依据</summary>
     ${now.spots.map(s => evidence(`今地：${s.place}`, s.ev) + (s.note ? `<p class="note">${s.note}</p>` : '')).join('')}
     ${now.ev ? evidence('今地', now.ev) : ''}
@@ -84,7 +102,7 @@ function unitView(u) {
 }
 function showPanel() {
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou);
-  $('view').innerHTML = simple(u ? unitView(u) : p ? zhouView(p) : listView());
+  write('view', u ? unitView(u) : p ? zhouView(p) : listView());
   if (u && !era.flat) $('back').onclick = () => { location.hash = zhouOf(u.zhou).id; };
   else if (u || p) $('back').onclick = clearPick;
 }
@@ -99,8 +117,9 @@ const project = ({ lon, lat }) => { const a = cone * (lon - 105) * rad, r = rho(
 // 地形图覆盖的范围：x, y, 宽, 高（公里）
 const picture = (src, box) => { const img = new Image(); img.onload = () => draw(); img.src = src; return { img, box }; };
 const BOX = [-2650, -2300, 5300, 3950], bases = {};
-// 两套底图：素（灰白起伏，突出疆域）和彩（彩色地形）。用到哪套才载入哪套
-const folder = () => show.relief ? 'terrain/' : 'terrain/plain/';
+// 四套底图：素色、起伏、地形、卫星。用到哪套才载入哪套
+const folder = () => ({ flat: 'terrain/flat/', plain: 'terrain/plain/', color: 'terrain/', sat: 'terrain/sat/' })[show.base];
+const pale = () => show.base === 'flat' || show.base === 'plain';   // 浅底图：疆域用实色
 const base0 = () => bases[folder()] ??= picture(folder() + 'china.webp', BOX);
 // 近看用的分块地形，看到哪里才载入哪里。由 tools/relief.py 生成，格子要一致
 const TILES = { x: -1500, y: -1450, size: 580, have: ['0_0', '1_0', '1_1', '1_2', '1_3', '1_4', '2_0', '2_1', '2_2', '2_3', '2_4', '2_5', '3_0', '3_1', '3_2', '3_3', '3_4', '3_5', '4_0', '4_1', '4_2', '4_3', '4_4', '5_0', '5_1', '5_2', '5_3'] };
@@ -164,7 +183,7 @@ function prepare(id) {
   };
 }
 const svg = $('svg'), canvas = $('land'), ctx = canvas.getContext('2d');
-const show = { realm: true, nature: true, city: true, relief: false };
+const show = { realm: true, nature: true, city: true, base: 'flat' };
 let W = 1, H = 1, view = { x: 0, y: 0, k: 1 }, home, picked = '', zhou = '', matches = null;   // picked 是郡国，zhou 是州
 
 const at = ([x, y]) => [(x - view.x) * view.k + W / 2, (y - view.y) * view.k + H / 2];
@@ -200,13 +219,14 @@ function drawRealm(k) {
   const strong = Math.min(1, Math.max(.35, 1.35 - k * .6));
   for (const s of realm.states) {
     ctx.fillStyle = s.color;
-    if (!show.relief) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55 + .4 * strong; ctx.fill(s.path, 'evenodd'); ctx.globalCompositeOperation = 'source-over'; continue; }
+    if (pale()) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55 + .4 * strong; ctx.fill(s.path, 'evenodd'); ctx.globalCompositeOperation = 'source-over'; continue; }
+    if (show.base === 'sat') { ctx.globalAlpha = .12 + .36 * strong; ctx.fill(s.path, 'evenodd'); continue; }
     ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .55 * strong; ctx.fill(s.path, 'evenodd');
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
   }
   ctx.globalAlpha = 1;
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
-  if (!show.relief) {
+  if (pale()) {
     line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('古岸', 'rgba(60,100,150,.55)', 1.1);
     ctx.setLineDash([]);
     return;
@@ -245,15 +265,15 @@ function drawLand() {
   riverPaths.forEach((p, w) => {
     if (k < from[w]) return;
     ctx.lineWidth = width[w] * grow / k;
-    ctx.strokeStyle = show.relief ? w < 2 ? '#4f9bc4' : '#2580b3' : w < 2 ? 'rgba(150,200,240,.8)' : '#9dcbf2';
+    ctx.strokeStyle = !pale() ? w < 2 ? '#4f9bc4' : '#2580b3' : w < 2 ? 'rgba(150,200,240,.8)' : '#9dcbf2';
     ctx.stroke(p);
   });
   if (realm && show.realm) for (const r of realm.rivers) {
-    if (show.relief) { ctx.lineWidth = 6.4 * grow / k; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(r.path); }
-    ctx.lineWidth = 3.4 * grow / k; ctx.strokeStyle = show.relief ? '#0a3f86' : '#4f93d6'; ctx.stroke(r.path);
+    if (!pale()) { ctx.lineWidth = 6.4 * grow / k; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(r.path); }
+    ctx.lineWidth = 3.4 * grow / k; ctx.strokeStyle = !pale() ? '#0a3f86' : '#4f93d6'; ctx.stroke(r.path);
   }
-  ctx.fillStyle = show.relief ? '#6db4d6' : '#a8cfee'; ctx.fill(lakePath);
-  ctx.lineWidth = .9 / k; ctx.strokeStyle = show.relief ? '#2580b3' : '#7fb4e2'; ctx.stroke(lakePath);
+  ctx.fillStyle = !pale() ? '#6db4d6' : '#a8cfee'; ctx.fill(lakePath);
+  ctx.lineWidth = .9 / k; ctx.strokeStyle = !pale() ? '#2580b3' : '#7fb4e2'; ctx.stroke(lakePath);
   ctx.restore();
 }
 
@@ -268,7 +288,7 @@ function drawMarks() {
     if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
   }
   taken.push([left, low - 40, left + 230, low]);
-  const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked));
+  const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked) || (b.early || 0) - (a.early || 0));
   const far = k < .42;
   // 州名：字随州的大小变，太小或放得太大就不写
   const nameStates = () => { if (realm && show.realm && k < 1.6) for (const s of realm.states) {
@@ -359,7 +379,8 @@ function drawMarks() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // 重画会丢掉键盘焦点，记下来再还回去
   const focused = svg.contains(document.activeElement) && document.activeElement.getAttribute('href');
-  svg.innerHTML = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${low - 18})"><path d="M0-6V0H${span * k}V-6"/><text class="place halo" x="${span * k + 8}" y="3">${span} 公里</text></g>`;
+  const all = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${low - 18})"><path d="M0-6V0H${span * k}V-6"/><text class="place halo" x="${span * k + 8}" y="3">${span} 公里</text></g>`;
+  svg.innerHTML = hant ? all.replace(/(>|aria-label=")([^<>"]+)/g, (_, a, b) => a + say(b)) : all;
   if (focused) svg.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
 }
 function draw() { drawLand(); drawMarks(); }
@@ -398,7 +419,7 @@ function resize() {
 function fold(yes) {
   if (yes === document.body.classList.contains('folded')) return;
   document.body.classList.toggle('folded', yes);
-  $('fold').textContent = yes ? '展开资料' : '收起';
+  caption();
   $('fold').setAttribute('aria-expanded', !yes);
   home = whole();
   if (roamed) draw(); else go(target());
@@ -432,7 +453,7 @@ function full(on) {
   if (on === wide) return;
   if (on) before = document.body.classList.contains('folded');
   wide = on;
-  $('full').textContent = on ? '退出全屏' : '全屏';
+  caption();
   fold(on || before);
 }
 $('full').onclick = () => {
@@ -440,9 +461,15 @@ $('full').onclick = () => {
   else { full(true); document.documentElement.requestFullscreen?.().catch(() => {}); }
 };
 addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) full(false); });
-for (const [id, key] of [['tRealm', 'realm'], ['tNature', 'nature'], ['tCity', 'city'], ['tRelief', 'relief']]) if ($(id)) $(id).onclick = e => { show[key] = !show[key]; e.currentTarget.setAttribute('aria-pressed', show[key]); dress(); draw(); };
-function dress() { document.body.classList.toggle('plain', !show.relief); }
-dress();
+for (const [id, key] of [['tRealm', 'realm'], ['tNature', 'nature'], ['tCity', 'city']]) if ($(id)) $(id).onclick = e => { show[key] = !show[key]; e.currentTarget.setAttribute('aria-pressed', show[key]); draw(); };
+const bases0 = [...$('bases').querySelectorAll('button')];
+function choose(name) {
+  show.base = name;
+  for (const b of bases0) b.setAttribute('aria-pressed', b.dataset.base === name);
+  document.body.classList.toggle('pale', pale()); document.body.classList.toggle('sat', name === 'sat');
+}
+for (const b of bases0) b.onclick = () => { choose(b.dataset.base); draw(); };
+choose(show.base);
 svg.addEventListener('wheel', e => {
   e.preventDefault(); cancelAnimationFrame(anim); roamed = true;
   const r = svg.getBoundingClientRect();
@@ -480,7 +507,7 @@ const FIRST = PERIODS[0].from, LAST = PERIODS[PERIODS.length - 1].to;
 const said = y => y < 0 ? `前 ${-y} 年` : `公元 ${y} 年`, brief = y => y < 0 ? `前${-y}` : y;
 let year = ERAS.donghan.at;
 const periodOf = y => PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代
-$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${p.to - p.from}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}</small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
+$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}</small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
 const cells = [...$('ages').querySelectorAll('button')], knob = $('knob');
 const lastOf = i => PERIODS[i + 1] ? PERIODS[i + 1].from - 1 : PERIODS[i].to;
 const step = (y, d) => { const n = Math.min(LAST, Math.max(FIRST, y + d)); return n || Math.sign(d) || 1; };   // 没有公元 0 年
@@ -498,19 +525,25 @@ function mark(y) {
   const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1];
   cells.forEach((c, i) => PERIODS[i] === p ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'));
   knob.style.left = placeOf(y) + 'px';
-  for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, v);
-  $('year').value = said(y);
+  for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
+  $('year').value = say(said(y));
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  $('tell').innerHTML = p.era ? `<b>${where}</b>。${y === ERAS[p.era].at ? '' : '地图画的是'}${ERAS[p.era].when}${y === ERAS[p.era].at ? '' : '的样子'}` : `<b>${where}</b>。还没有资料，只显示今天的山川`;
+  write('tell', p.era ? `<b>${where}</b>。${y === ERAS[p.era].at ? '' : '地图画的是'}${ERAS[p.era].when}${y === ERAS[p.era].at ? '' : '的样子'}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
 }
 function setEra(id) {
   era = id ? prepare(id) : null;
   ({ units, groups, realm } = era || { units: [], groups: [], realm: null });
   picked = zhou = ''; matches = null; $('q').value = ''; $('found').textContent = '';
-  $('intro').textContent = era ? era.intro : '这一段还没有资料';
-  $('keyRealm').textContent = realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '';
+  caption();
+}
+// 随时期、简繁和按钮状态变的几处文字
+function caption() {
+  write('intro', era ? era.intro : '这一段还没有资料');
+  write('keyRealm', realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
   $('keyDots').hidden = !era;
-  document.title = `千秋舆图 · ${era ? era.name : periodOf(year).name}`;
+  $('fold').textContent = say(document.body.classList.contains('folded') ? '展开资料' : '收起');
+  $('full').textContent = say(wide ? '退出全屏' : '全屏');
+  document.title = say(`千秋舆图 · ${era ? era.name : periodOf(year).name}`);
 }
 // 拖动时停下来再改网址：改得太密，浏览器会拦下来
 let later;
@@ -520,7 +553,7 @@ function setYear(y) {
   y = step(y, 0); mark(y);
   const id = periodOf(y).era || null;
   if (!id) address('#y' + y);
-  if ($('intro').textContent && (era?.id || null) === id) { if (!id) document.title = `千秋舆图 · ${periodOf(y).name}`; return; }
+  if ($('intro').textContent && (era?.id || null) === id) { if (!id) caption(); return; }
   setEra(id);
   if (id) address(home0());
   showPanel(); $('body').scrollTop = 0;
@@ -554,25 +587,47 @@ $('next').onclick = () => setYear(step(year, 1));
 function typed() {
   const s = $('year').value, m = s.replace(/[０-９]/g, c => '０１２３４５６７８９'.indexOf(c)).match(/\d+/);
   if (m) setYear(Math.min(LAST, Math.max(FIRST, (/前|[-−–]|bc/i.test(s) ? -1 : 1) * m[0])));
-  $('year').value = said(year);
+  $('year').value = say(said(year));
 }
 $('year').onfocus = () => $('year').select();
-$('year').onblur = () => { $('year').value = said(year); };
+$('year').onblur = () => { $('year').value = say(said(year)); };
 $('year').onkeydown = e => { if (e.key === 'Enter') { typed(); $('year').select(); } };
 $('year').onchange = typed;
 
 /* ---------- 搜索 ---------- */
+// 简体繁体都能查：先都化成简体再比
+const toPlain = new Map([...toHant].map(([a, b]) => [b, a])), plainOf = s => [...s].map(c => toSimple.get(c) || toPlain.get(c) || c).join('');
 const words0 = u => [u.name, u.king, u.zhou, u.trad, simple(u.trad), u.seat.name, u.seat.trad, u.now.say, u.find, ...u.now.spots.map(s => s.place)].join(' ');
 $('q').addEventListener('input', () => {
-  const words = $('q').value.trim().split(/\s+/).filter(Boolean).map(w => w.length > 2 ? w.replace(/[市省县]$/, '') : w);
-  matches = words.length ? new Set(units.filter(u => words.every(w => words0(u).includes(w))).map(u => u.id)) : null;
-  $('found').textContent = !matches ? '' : !era ? '这一段还没有资料，先在时间轴上换到有资料的时期。' : matches.size ? `找到 ${matches.size} 个${era.unit}`
-    : `${era.name}没有找到“${$('q').value.trim()}”。这里只收了${era.unit}和它们的${seatWord()}，没有收下面的县。`;
+  const typedWords = $('q').value.trim().split(/\s+/).filter(Boolean).map(w => w.length > 2 ? w.replace(/[市省县縣]$/, '') : w).map(plainOf);
+  matches = typedWords.length ? new Set(units.filter(u => typedWords.every(w => plainOf(words0(u)).includes(w))).map(u => u.id)) : null;
+  write('found', !matches ? '' : !era ? '这一段还没有资料，先在时间轴上换到有资料的时期。' : matches.size ? `找到 ${matches.size} 个${era.unit}`
+    : `${era.name}没有找到“${$('q').value.trim()}”。这里只收了${era.unit}和它们的${seatWord()}，没有收下面的县。`);
   if (zhou) clearPick(); else { showPanel(); draw(); }
   if (!matches) $('found').textContent = '';
 });
 
 addEventListener('hashchange', pick);
+// 页面上写死的字：记住简体原文，切换时重写
+const fixed = [];
+{
+  const skip = '#view, #tell, #found, #intro, #keyRealm, #svg, #fold, #full, #zi, script';
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const n = walk.currentNode, raw = n.data; if (raw.trim() && !n.parentElement.closest(skip)) fixed.push(() => { n.data = say(raw); }); }
+  for (const a of ['aria-label', 'placeholder', 'title']) for (const el of document.querySelectorAll(`[${a}]`)) { const raw = el.getAttribute(a); if (!el.parentElement.closest('#svg')) fixed.push(() => el.setAttribute(a, say(raw))); }
+}
+function language() {
+  document.documentElement.lang = hant ? 'zh-Hant' : 'zh-Hans';
+  $('zi').textContent = hant ? '简体' : '繁體';
+  for (const f of fixed) f();
+}
+$('zi').onclick = () => {
+  hant = !hant;
+  try { localStorage.setItem('zi', hant ? '繁' : '简'); } catch { /* 存不了就算了 */ }
+  language(); caption(); mark(year); showPanel(); draw();
+};
+language();
+
 ({ clientWidth: W, clientHeight: H } = $('map'));
 home = whole();
 mark(year);

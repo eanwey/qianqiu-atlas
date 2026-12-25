@@ -79,12 +79,12 @@ summary { cursor: pointer; color: var(--teal2); font-weight: 700; }
 .when input { width: 118px; height: 28px; padding: 0 6px; border: 1px solid #b9c9c9; border-radius: 6px; font: 700 15px var(--sans); color: var(--ink); text-align: center; }
 .when p { margin: 0 0 0 8px; font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .when b { color: var(--ink); }
-.ages { position: relative; display: flex; gap: 2px; margin-top: 3px; padding-top: 19px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
-.ages button { flex: 1 0 44px; padding: 3px 0; border: 0; border-radius: 5px; background: #eef1f1; color: #6b7a80; font-size: 14px; line-height: 1.3; }
+.ages { position: relative; display: flex; gap: 1px; margin-top: 3px; padding-top: 19px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ages button { flex: 1 0 auto; min-width: 34px; padding: 3px 2px; border: 0; border-radius: 5px; background: #eef1f1; color: #6b7a80; font-size: 13px; line-height: 1.35; white-space: nowrap; }
 .ages .has { background: #cfe3e1; color: var(--teal); font-weight: 700; }
 .ages button:hover { filter: brightness(.96); }
 .ages button:focus-visible { outline-offset: -3px; }
-.ages small { display: block; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ages small { display: block; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .ages [aria-current] { background: #8b989d; color: #fff; }
 .ages .has[aria-current] { background: var(--teal); }
 /* 滑块：在朝代名上面走，不盖住字 */
@@ -128,10 +128,15 @@ svg a:focus { outline: none; }
 svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
 .bar path { fill: none; stroke: #1d2b30; stroke-width: 2; }
 
-/* 素底图：灰白地形，疆域用实色 */
-.plain { background: #a8cfee; }
-.plain .t州 { fill: #221c18; stroke: rgba(255, 255, 255, .6); font-weight: 600; }
-.plain .t山, .plain .t地 { fill: #5d5a55; stroke: rgba(255, 255, 255, .6); font-weight: 500; }
-.plain .t河 { fill: #1f5fa8; stroke: rgba(255, 255, 255, .65); }
-.plain .t湖 { fill: #1f5fa8; }
+/* 浅底图（素色、起伏）：疆域用实色 */
+.pale { background: #a8cfee; }
+.pale .t州 { fill: #221c18; stroke: rgba(255, 255, 255, .6); font-weight: 600; }
+.pale .t山, .pale .t地 { fill: #5d5a55; stroke: rgba(255, 255, 255, .6); font-weight: 500; }
+.pale .t河 { fill: #1f5fa8; stroke: rgba(255, 255, 255, .65); }
+.pale .t湖 { fill: #1f5fa8; }
 .t邻 { fill: #7a4a3a; stroke: rgba(255, 255, 255, .6); font-family: var(--serif); font-weight: 600; letter-spacing: .4em; }
+/* 卫星图底色深，字反白 */
+.sat { background: #2f669f; }
+.sat .halo { fill: #fff; stroke: rgba(10, 20, 25, .7); }
+.sat .sq { stroke: #1d2b30; }
+.sat .bar path { stroke: #fff; }

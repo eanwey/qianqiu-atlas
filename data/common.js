@@ -71,6 +71,8 @@ const SOURCES = {
   wXuzhou: { by: '今人', title: '维基百科“叙州府”', site: WP, rev: 93492066 },
   wLuoyang: { by: '今人', title: '维基百科“汉魏洛阳故城”', site: WP, rev: 94070069 },
   wDynasty: { by: '今人', title: '维基百科“中国朝代”', site: WP, rev: 95361746 },
+  wChunqiu: { by: '今人', title: '维基百科“春秋时期”', site: WP, rev: 96127669 },
+  wZhanguo: { by: '今人', title: '维基百科“战国时期”', site: WP, rev: 96024484 },
   wXichu: { by: '今人', title: '维基百科“西楚”', site: WP, rev: 94348939 },
   wZhuti: { by: '今人', title: '维基百科“朱提故城遗址”', site: WP, rev: 95939958 },
 };
@@ -80,6 +82,11 @@ const atlasOf = (title, pages) => `${title}${pages}，比例 1:12,500,000。很�
 
 // 时间轴。era 是已经做好的时期，没有 era 的还没做；ev 是出处里的那一行（不写 src 就是 wDynasty），起止年要和它一致。
 const PERIODS = [
+  { name: '夏', from: -2070, to: -1600, ev: '夏朝……公元前2070年……公元前1600年' },
+  { name: '商', from: -1600, to: -1046, ev: '商朝，子，華夏，公元前1600年……公元前1046年' },
+  { name: '西周', from: -1046, to: -771, ev: '西周與東周統稱為周朝，姬，華夏，公元前1046年……公元前771年' },
+  { name: '春秋', from: -770, to: -476, src: 'wChunqiu', ev: '春秋時期，公元前770年，公元前476年' },
+  { name: '战国', from: -475, to: -221, src: 'wZhanguo', ev: '戰國時期，前475年……前221年' },
   { name: '秦', from: -221, to: -207, era: 'qin', ev: '秦朝……公元前221年，公元前207年' },
   { name: '楚汉', from: -206, to: -202, era: 'chuhan', src: 'wXichu', ev: '西楚（前206年，前202年）為秦朝滅亡至漢朝建立之前的政權' },
   { name: '西汉', from: -202, to: 9, era: 'xihan', ev: '西漢與東漢統稱為漢朝……公元前202年……公元9年，初始元年' },

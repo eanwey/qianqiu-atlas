@@ -53,6 +53,11 @@ courtesy of the U.S. Geological Survey. ETOPO1 terrain data: U.S. National
 Oceanic and Atmospheric Administration.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 
+卫星图 / Satellite (terrain/sat/)：NASA Blue Marble Next Generation, public domain.
+We acknowledge the use of imagery provided by services from NASA's Global
+Imagery Browse Services (GIBS), part of NASA's Earth Observing System Data and
+Information System (EOSDIS).
+
 
 5. 疆域、州界、东汉黄河 / Territory, provincial borders, Han Yellow River (realm*.js)
 

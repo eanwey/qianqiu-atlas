@@ -34,6 +34,12 @@
     <td><img src="docs/images/province.jpg" width="400" alt="西汉扬州：六个郡国的治所和今天的位置"></td>
     <td><img src="docs/images/commandery.jpg" width="400" alt="东汉渔阳郡：户口、今地的两种说法和史书原文"></td>
   </tr>
+  <tr>
+    <th colspan="2">四种底图：素色、起伏、地形、卫星</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/bases.jpg" width="800" alt="同一张西汉地图配四种底图"></td>
+  </tr>
 </table>
 
 > **试做版。** 内容由 AI 整理，还没有人工核对。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。请不要当作权威资料引用。
@@ -45,11 +51,12 @@
   - 楚汉：项羽和他分封的十八个王，前 206 年。
   - 西汉：十三州，一百零三个郡国，公元 2 年。
   - 东汉：十三州，一百零五个郡国，约公元 140 年。
-- **时间轴**：可以拖动，也可以直接输入年份，例如“前206”“140”。每个时期只画一个年份的样子，页面会写明是哪一年。还没有资料的朝代，只显示今天的山川。
+- **时间轴**：可以拖动，也可以直接输入年份，例如“前206”“140”。每个时期只画一个年份的样子，页面会写明是哪一年。从夏到清都可以选，还没有资料的只显示今天的山川。
 - **每个郡国**：治所、县数、户口、今天的位置和史书原文。秦和楚汉没有留下户口。
 - **出处**：每条说法都附原文和链接，并标明等级（见下）。
 - **争议**：一个治所有几种说法时，平时只画一个橙点，点开后能定位的都画出来；定不了的写明原因。
-- **两种底图**：灰白起伏的底图突出疆域，也可以换成彩色地形。河流、湖泊和山名都是今天的。
+- **四种底图**：素色（没有地形，默认）、灰白起伏、彩色地形、卫星图。河流、湖泊和山名都是今天的。
+- **简体和繁体**：默认简体，右上角可以换成繁体，下次打开会记住。繁体下，古书引文显示原书的字。
 - **疆域**：秦、西汉、东汉的大致范围，东汉另有和今天走向不同的黄河下游。楚汉没有可靠的疆界，所以没有画。
 - **搜索**：古名、今名都可以，例如“江州”“昆明”“河南”。只搜正在看的时期。
 - **图层**：疆域、山河名、今天的城市可以分别开关。
@@ -96,11 +103,11 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | 文件 | 内容 |
 | --- | --- |
 | `index.html`、`style.css`、`app.js` | 页面结构、样式、地图和搜索 |
-| `data/` | 郡国、引文和出处。东汉每州一个文件，西汉、秦、楚汉各一个；公用的在 `common.js` |
-| `basemap.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；`terrain/plain/` 是灰白的一套 |
+| `data/` | 郡国、引文和出处。东汉每州一个文件，西汉、秦、楚汉各一个；公用的在 `common.js`，简繁对照在 `fanti.js` |
+| `basemap.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；里面的 `flat/`、`plain/`、`sat/` 是素色、起伏、卫星三套 |
 | `realm.js`、`realm-xihan.js`、`realm-qin.js` | 东汉、西汉、秦的疆域；删掉哪个，页面就不显示哪个时期的疆域 |
 | `check.js` | 检查数据 |
-| `tools/` | 生成地形和水系的脚本，步骤写在 `tools/proj.py` 开头 |
+| `tools/` | 生成底图、水系和简繁对照的脚本，用法写在各文件开头 |
 
 ## 改数据
 
@@ -119,6 +126,8 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | 今地考证的部分引文 | [维基百科](https://zh.wikipedia.org/) | CC BY-SA 4.0 |
 | 坐标、部分山名 | [维基数据](https://www.wikidata.org/) | CC0 |
 | 地形 | [Mapzen / AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供） | 见链接 |
+| 卫星图 | NASA Blue Marble，取自 [GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) | 公有领域 |
+| 简繁对照 | 用 [OpenCC](https://github.com/BYVoid/OpenCC) 生成后核对 | Apache-2.0 |
 | 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可，不能当成单独的数据再分发 |
 | 湖泊、山名、城市 | [Natural Earth](https://www.naturalearthdata.com/) | 公有领域 |
 | 云南和四川的湖 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) | ODbL |

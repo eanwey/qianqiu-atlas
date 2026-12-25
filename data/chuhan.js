@@ -1,5 +1,6 @@
 // 楚汉之际：前 206 年项羽分封的十八个王，加上项羽自己的西楚。改完请运行：node check.js --online
 // 许可：CC BY-SA 4.0，见 LICENSE-DATA。
+// early 的先写名字：四周太挤，排在后面会写不下
 // king 是封王的人；seat.sure 表示都城在原文里直接写明
 
 Object.assign(SOURCES, {
@@ -115,7 +116,7 @@ addEra('chuhan', {
       find: '山西临汾市 魏豹',
     },
     {
-      id: 'ch-henan', zhou: '十八王', name: '河南', trad: '河南', king: '申阳', src: 'sj7', origin: '他先平定河南，迎接楚军。', n: [null, null, null, null],
+      id: 'ch-henan', early: 1, zhou: '十八王', name: '河南', trad: '河南', king: '申阳', src: 'sj7', origin: '他先平定河南，迎接楚军。', n: [null, null, null, null],
       text: '故立申陽為河南王，都雒陽。',
       seat: { name: '雒阳', trad: '雒陽', sure: true, ev: [['sj7', '都雒陽', '原文直接写明。']] },
       now: sameAs('henan', '和东汉河南尹的治所是同一座城，今地的依据也相同。', '图集里没有画到这里的图。'),
@@ -213,7 +214,7 @@ addEra('chuhan', {
       find: '山东淄博市临淄区 田都',
     },
     {
-      id: 'ch-jibei', zhou: '十八王', name: '济北', trad: '濟北', king: '田安', src: 'sj7', origin: '他带兵投降项羽。', n: [null, null, null, null],
+      id: 'ch-jibei', early: 1, zhou: '十八王', name: '济北', trad: '濟北', king: '田安', src: 'sj7', origin: '他带兵投降项羽。', n: [null, null, null, null],
       text: '故立安為濟北王，都博陽。',
       seat: { name: '博阳', trad: '博陽', sure: true, ev: [['sj7', '都博陽', '原文直接写明。'], ['sanjia7', '在濟北', '张守节《正义》']] },
       now: sameAs('qin-taishan', '和秦泰山郡的治所是同一座城，今地的依据也相同。', '图集里没有画到这里的图。'),
