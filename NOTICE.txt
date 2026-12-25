@@ -61,7 +61,7 @@ Information System (EOSDIS).
 
 5. 疆域、州界、东汉黄河 / Territory, provincial borders, Han Yellow River (realm*.js)
 
-照一本现代图集的《秦代統一圖》《西漢疆域圖》《東漢疆域圖》描绘，图集的版权属于原作者。
+照一本现代图集的《春秋列國圖》《戰國七雄圖》《秦代統一圖》《西漢疆域圖》《東漢疆域圖》描绘，图集的版权属于原作者。
 本项目不对这一部分授予任何许可。
 Drawn after a map in a modern atlas, whose copyright remains with its authors.
 This project grants no licence for this part.
