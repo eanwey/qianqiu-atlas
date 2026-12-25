@@ -2,7 +2,8 @@
 两份名单都取维基百科的固定版本（版本号写在 data/common.js 的 wNianhao、wJunzhu 里）：
   pip install opencc-python-reimplemented
   先把两个版本的源码各存成一个文本文件（action=query&revids=版本号&prop=revisions&rvprop=content）
-  python tools/nianhao.py 年号列表.txt 君主列表.txt > data/nianhao.js
+  python tools/nianhao.py 年号列表.txt 君主列表.txt 诸侯国君主列表.txt > data/nianhao.js
+（第三份是“周朝诸侯国君主列表”，版本号在 wZhuhou 里；不给就不收春秋的诸侯国）
 只照抄表里的一行：名字、起止年都从那一行里来，那一行就是引文。表里没有的不补，读不出年份的不收。
 """
 import json
@@ -226,6 +227,48 @@ for name, kings in MORE.items():
     assert all(found(jz_plain, q) for _, q in kings), name
     at = next(i for i, r in enumerate(regimes) if r['name'] == name)
     regimes.insert(at + 1, {'name': name, 'src': 'wJunzhu', 'rulers': [[k, *years(q), q] for k, q in kings], 'eras': []})
+# ---------- 周朝诸侯国君主列表：春秋图上的二十个诸侯国 ----------
+# 只收在位到前 770 年以后、起止年都写明的；七雄称王以后的君主上面那份名单已经有了，不重复收
+STATES = '魯國 鲁|齐国 齐|晋国 晋|秦国 秦国|楚国 楚|宋國 宋|衛國 卫|陳國 陈|蔡國 蔡|曹國 曹|鄭國 郑|燕国 燕|吴国 吴|許國 许|莒国 莒|越国 越|邾国 邾|滕国 滕|薛国 薛|杞国 杞'
+DASH = '－─—–-'
+if len(sys.argv) > 3:
+    zh = open(sys.argv[3], encoding='utf8').read()
+    zh_plain = plain(zh)
+    after = next(i for i, r in enumerate(regimes) if r['name'] == '周') + 1
+    for pair in STATES.split('|'):
+        head, name = pair.split(' ')
+        m = re.search(r'^===\s*\[\[(?:[^\]|]*\|)?%s\]\].*$' % head, zh, re.M)
+        body = zh[m.end():]
+        body = body[:re.search(r'^==', body, re.M).start()]
+        old = [i for i, r in enumerate(regimes) if r['name'] == name and r['rulers'] and r['rulers'][0][1] < 0]   # 后世同名的（刘宋、南齐）不算
+        before = min(k[1] for i in old for k in regimes[i]['rulers']) if old else 9999
+        r = {'name': name, 'src': 'wZhuhou', 'rulers': [], 'eras': []}
+        for kind, cells in rows(body):
+            if kind != 'row':
+                continue
+            span = next((c for c in cells if re.search(r'前\d+年', c)), '')
+            # 一格里写了两种年份的（“舊誤作”“《年表》作”），年份取前一种，整格都引，读的人看得到另一种
+            first = re.split(r'舊|《|前\d+年改元', span)[0]
+            n = len(YEAR.findall(first))
+            whole = n == 2 and '？' not in first and '?' not in first and '前年' not in first or n == 1 and re.fullmatch(r'約?前\d+年(\d+月[%s]\d+月)?' % DASH, span)
+            title = next((c for c in cells if c and not c.isdigit()), '')
+            if not span or title == span:
+                continue
+            king = re.split(r'[（(《，,、 ]|或|一作|舊', title)[0]
+            ys = years(first)
+            if not whole or not king:
+                skipped.append((name, king, span))
+                continue
+            if ys[1] < -770 or ys[0] >= before:
+                continue
+            q = quote_of(zh_plain, [title, span])
+            assert q, (name, title, span)
+            r['rulers'].append([simp(king), ys[0], ys[1], q] + (['约'] if re.search('約|约|左右', first) else []))
+        # 楚国那一节只有一个模板，没有表；楚武王以后上面那份名单有
+        assert r['rulers'] or name == '楚', name
+        if r['rulers']:
+            regimes.insert(old[0] if old else after, r)
+            after += not old
 regimes = [r for r in regimes if r['rulers'] or r['eras']]
 # 有的年号比它名下那位君主的在位年份长（出处自己对不上）：这样的年号后面记下它列在谁的名下、那一行标题
 for r in regimes:

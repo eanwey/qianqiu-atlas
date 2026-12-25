@@ -52,7 +52,7 @@ for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年
   quotes.push({ where, src: r.src, quote });
   need(SOURCES[r.src] && name && from <= to && ys.some((y, i) => y === from && (ys[i + 1] ?? y) === to), `${where}：起止年和引文不符`);
   need(kind === '君主' || (from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4))), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
-  need(kind === '年号' || !more || /约|約/.test(quote), `${where}：标了“约”，引文里没有`);
+  need(kind === '年号' || !more || /约|約|左右/.test(quote), `${where}：标了“约”，引文里没有`);
 }
 // 国和州的更多情况：名字要在那几个时期里有，每句话后面要有引文
 for (const n of MORE.years) { need(n.y >= PERIODS[0].from && n.short && n.say, `年份 ${n.y} 的说明不全`); addEvidence(`年份 ${n.y}`, n.ev); }
