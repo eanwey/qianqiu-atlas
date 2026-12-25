@@ -153,7 +153,7 @@ function trace(path, deltas, close) {
   if (close) path.closePath();
 }
 const riverPaths = Array.from({ length: 6 }, () => new Path2D());
-for (const [w, d] of RIVERS) trace(riverPaths[w], d);
+for (const [w, d] of RIVERS) trace(riverPaths[w], d);   // 最细的两级在 basemap-near.js，近看才画，后载入
 const lakePath = new Path2D(), lakeNames = [];
 for (const [name, d] of LAKES) {
   trace(lakePath, d, true);
@@ -169,7 +169,7 @@ function asOne(R, name, color) {
   return { ...R, edges: R.edges.map(([kind, d], i) => [kind === '州' ? keep.has(i) ? '界' : '' : kind, d]), states: [...west, { name, color, at: [640, -250], r: 700, rings: R.states.filter(s => s.name !== '西域').flatMap(s => s.rings) }] };
 }
 // 疆域：哪个时期的 realm 文件不在，就不画哪个
-const REALMS = {
+const REALMS = () => ({
   donghan: typeof REALM === 'undefined' ? null : REALM,
   xihan: typeof REALM_XIHAN === 'undefined' ? null : REALM_XIHAN,
   xin: typeof REALM_XIHAN === 'undefined' ? null : asOne(REALM_XIHAN, '新', '#8fb86a'),
@@ -178,7 +178,7 @@ const REALMS = {
   xijin: typeof REALM_XIJIN === 'undefined' ? null : REALM_XIJIN,
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
-};
+});
 function buildRealm(R) {
   if (!R) return null;
   const line = d => { const p = []; for (let i = 0, x = 0, y = 0; i < d.length; i += 2) p.push([(x += d[i]) / 10, (y += d[i + 1]) / 10]); return p; };
@@ -197,7 +197,7 @@ function buildRealm(R) {
 const eras = {};
 function prepare(id) {
   return eras[id] ??= {
-    ...ERAS[id], id, realm: buildRealm(REALMS[id]),
+    ...ERAS[id], id, realm: buildRealm(REALMS()[id]),
     capital: ERAS[id].capital && { ...ERAS[id].capital, p: project(ERAS[id].capital) },
     around: (ERAS[id].around || []).map(([name, lon, lat]) => [name, project({ lon, lat })]),
     units: ERAS[id].units.map(u => { const pts = plotted(u).map(s => ({ ...s, p: project(s) })); return { label: 'e', ...u, pts, main: pts.find(s => s.atlas) || pts[0] }; }),
@@ -205,6 +205,7 @@ function prepare(id) {
 }
 const svg = $('svg'), canvas = $('land'), ctx = canvas.getContext('2d');
 const show = { realm: true, nature: true, city: true, base: 'flat' };
+let loaded = false, wait = null;   // 其余的资料到齐了没有；没到齐时想做的事，到齐了再做
 let W = 1, H = 1, view = { x: 0, y: 0, k: 1 }, home, picked = '', zhou = '', matches = null;   // picked 是郡国，zhou 是州
 
 const at = ([x, y]) => [(x - view.x) * view.k + W / 2, (y - view.y) * view.k + H / 2];
@@ -483,10 +484,11 @@ function fold(yes) {
 }
 // 网址 # 后面可以是郡国、州、时期，或 y 加年份（没有资料的朝代），例如 #ba、#xihan、#y618
 function pick() {
-  clearTimeout(later);
+  clearTimeout(later); wait = null;
   const hash = decodeURIComponent(location.hash.slice(1)), y = hash.match(/^y(-?\d+)$/);
   const id = Object.keys(ERAS).find(id => id === hash || ERAS[id].units.some(u => u.id === hash) || ERAS[id].groups.some(p => p.id === hash));
   if (y) { setYear(+y[1]); return; }
+  if (hash && !id && !loaded) { wait = pick; return; }   // 也许是还没载入的时期
   if (hash && !id) history.replaceState(null, '', location.pathname + location.search);
   const want = id || 'donghan';
   if (era?.id !== want) { setEra(want); if (periodOf(year)?.era !== want) mark(ERAS[want].at); }
@@ -587,7 +589,7 @@ function mark(y) {
   for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
   $('year').value = say(said(y));
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  write('tell', p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === ERAS[p.era].at ? ERAS[p.era].when : `地图画的是${ERAS[p.era].when}的样子`}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === ERAS[p.era].at ? ERAS[p.era].when : `地图画的是${ERAS[p.era].when}的样子`}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
   showYear();
 }
 function setEra(id) {
@@ -609,7 +611,7 @@ function caption() {
 // 名单在 data/nianhao.js：每个政权的君主和年号各一行，起止是公历年。同一年里换了人、换了年号的，几个都列出来
 const DIGIT = '零一二三四五六七八九';
 const nth = n => n === 1 ? '元' : (n > 19 ? DIGIT[Math.floor(n / 10)] : '') + (n > 9 ? '十' : '') + (n % 10 ? DIGIT[n % 10] : '');
-const FIRST_ERA_YEAR = Math.min(...REGIMES.flatMap(r => r.eras.map(e => e[1])));
+let FIRST_ERA_YEAR;   // 最早的年号是哪一年，名单载入以后才知道
 // 一行里只写得下三个，主要朝代排在前面
 const MAIN = '商 周 秦 西汉 新朝 更始 东汉 曹魏 蜀汉 孙吴 西晋 东晋 宋 齐 梁 陈 北魏 东魏 西魏 北齐 北周 隋朝 唐朝 武周 后梁 后唐 后晋 后汉 后周 北宋 南宋 辽朝 西夏 金朝 元朝 明朝 清朝'.split(' ');
 function reigning(y) {
@@ -648,6 +650,7 @@ function yearBox(y) {
   ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, [...r.rulers, ...r.eras].map(k => [k.src, k.x[3]]))).join('')}</details>` : ''}`;
 }
 function showYear() {
+  if (!loaded || typeof REGIMES === 'undefined') return;   // 年号名单还没到
   write('reign', reignLine(year));
   if ($('yearbox').hidden) return;
   write('yearbox', yearBox(year));
@@ -665,8 +668,9 @@ let later;
 const address = to => { clearTimeout(later); later = setTimeout(() => history.replaceState(null, '', to), 250); };
 // 换年份：跨到别的时期就换地图和名册
 function setYear(y) {
-  y = step(y, 0); mark(y);
+  y = step(y, 0); mark(y); wait = null;
   const id = periodOf(y).era || null;
+  if (id && !ERAS[id]) { wait = () => setYear(y); return; }   // 这个时期还没载入，到了再换
   if (!id) address('#y' + y);
   if ($('intro').textContent && (era?.id || null) === id) { if (!id) caption(); return; }
   setEra(id);
@@ -674,7 +678,7 @@ function setYear(y) {
   showPanel(); $('body').scrollTop = 0;
   if (roamed) draw(); else go(target());
 }
-const jump = i => setYear(PERIODS[i].era ? ERAS[PERIODS[i].era].at : PERIODS[i].from);
+const jump = i => { setYear(ERAS[PERIODS[i].era]?.at ?? PERIODS[i].from); if (wait) wait = () => jump(i); };
 cells.forEach((c, i) => { c.onclick = e => { if (!e.detail) jump(i); }; });   // 键盘按下；鼠标和手指在下面处理
 let grip = null;
 $('ages').addEventListener('pointerdown', e => {
@@ -756,3 +760,20 @@ new ResizeObserver(() => { if ($('map').clientWidth !== W || $('map').clientHeig
 // 手机先按 1280 宽排好再缩小，缩放比例定下来以后照新的像素数重画
 let zoomedPage;
 window.visualViewport?.addEventListener('resize', () => { clearTimeout(zoomedPage); zoomedPage = setTimeout(draw, 200); });
+
+// 第一幅图的底图到了，再载入其余的资料（index.html 里的 LATER）：一起下载，按次序执行，都到了就补上
+function arrived() {
+  loaded = true;
+  if (typeof REGIMES !== 'undefined') FIRST_ERA_YEAR = Math.min(...REGIMES.flatMap(r => r.eras.map(e => e[1])));
+  if (typeof RIVERS_NEAR !== 'undefined') for (const [w, d] of RIVERS_NEAR) trace(riverPaths[w], d);
+  showYear();
+  const then = wait; wait = null;
+  if (then) return then();
+  if (!era) showPanel();
+  if (view.k >= .85) drawLand();   // 细河流近看才画
+}
+base0().img.decode().catch(() => {}).then(() => {
+  let left = LATER.length;
+  if (!left) arrived();
+  for (const src of LATER) { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = s.onerror = () => { if (!--left) arrived(); }; document.head.append(s); }
+});

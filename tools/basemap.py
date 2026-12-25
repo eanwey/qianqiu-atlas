@@ -89,8 +89,12 @@ for n,p in names.items():print(n,' '.join('%.1f,%.1f'%tuple(float(v) for v in in
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 open(OUT,'w',encoding='utf8',newline='\n').write('''// 第三方数据，不在本项目的许可范围内，见 NOTICE.txt。
 // 底图数据，都是今天的山川。单位：公里（亚尔勃斯投影，标准纬线 25 和 47，中央经线 105，原点在北纬 30）。
-// RIVERS [宽度等级 0-5, [起点x, 起点y, dx, dy, …]]，单位 0.1 公里：HydroRIVERS v1.0（HydroSHEDS）
+// RIVERS [宽度等级 2-5（最细的 0 和 1 在 basemap-near.js）, [起点x, 起点y, dx, dy, …]]，单位 0.1 公里：HydroRIVERS v1.0（HydroSHEDS）
 // LAKES [名字, 同上]：Natural Earth（公有领域），云南和四川的湖取自 OpenStreetMap（ODbL）；没有收水库
 // RIVER_NAMES {河名: [[x, y, 倾角], …]}、RELIEF [名字, 类别, x, y, 倾角, 最小和最大缩放]、CITIES [名字, x, y, 级别]：Natural Earth 和维基数据（CC0）
-'''+'const RIVERS = '+j(riv)+';\nconst LAKES = '+j(lakes)+';\nconst RIVER_NAMES = '+j(names)+';\nconst RELIEF = '+j(relief)+';\nconst CITIES = '+j(cities)+';\n')
+'''+'const RIVERS = '+j([r for r in riv if r[0]>1])+';\nconst LAKES = '+j(lakes)+';\nconst RIVER_NAMES = '+j(names)+';\nconst RELIEF = '+j(relief)+';\nconst CITIES = '+j(cities)+';\n')
+# 最细的两级河流近看才画，单放一个文件，网页画出第一幅图以后才载入
+open(OUT.replace('basemap.js','basemap-near.js'),'w',encoding='utf8',newline='\n').write('''// 第三方数据，不在本项目的许可范围内，见 NOTICE.txt。
+// 最细的两级河流（宽度等级 0 和 1），近看才画，所以在第一幅图画出来以后才载入。格式同 basemap.js 的 RIVERS：HydroRIVERS v1.0（HydroSHEDS）
+'''+'const RIVERS_NEAR = '+j([r for r in riv if r[0]<2])+';\n')
 import os;print(os.path.getsize(OUT)//1024,'KB')

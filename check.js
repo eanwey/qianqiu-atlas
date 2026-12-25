@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
-const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/src="data\/([^"]+)"/g)].map(m => m[1]);
+const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
 const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA } = new Function(
   files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA };')();
 
