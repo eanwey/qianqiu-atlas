@@ -111,6 +111,7 @@ function unitView(u) {
   </details>`;
 }
 function showPanel() {
+  stale = true;
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou);
   write('view', u ? unitView(u) : p ? zhouView(p) : listView());
   if (u && !era.flat) $('back').onclick = () => { location.hash = zhouOf(u.zhou).id; };
@@ -300,11 +301,12 @@ function drawLand() {
   ctx.fillStyle = !pale() ? '#6db4d6' : '#a8cfee'; ctx.fill(lakePath);
   ctx.lineWidth = .9 / k; ctx.strokeStyle = !pale() ? '#2580b3' : '#7fb4e2'; ctx.stroke(lakePath);
   ctx.restore();
+  landAt = view; canvas.style.transform = '';
 }
 
 const LABEL = { e: [13, 0, 0], w: [-13, 0, -1], n: [0, -24, -.5], s: [0, 24, -.5], ne: [9, -20, 0], se: [9, 20, 0], nw: [-9, -20, -1], sw: [-9, 20, -1] };
 function drawMarks() {
-  const { k } = view, out = [], taken = [], left = cover(), low = base(), box = svg.getBoundingClientRect();
+  const { k } = view, out = [], taken = [], left = cover(), low = base(), box = $('map').getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const claim = b => free(b) && taken.push(b);
   for (const el of document.querySelectorAll('.tools .grp, .key, #fold')) {
@@ -418,19 +420,36 @@ function drawMarks() {
   const all = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${low - 18})"><path d="M0-6V0H${span * k}V-6"/><text class="place halo" x="${span * k + 8}" y="3">${span} 公里</text></g>`;
   svg.innerHTML = hant ? all.replace(/(>|aria-label=")([^<>"]+)/g, (_, a, b) => a + say(b)) : all;
   if (focused) svg.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
+  marksAt = view; svg.style.transform = ''; stale = false;
 }
 function draw() { drawLand(); drawMarks(); }
+// 每帧最多重画一次：手指、鼠标和滚轮的事件比屏幕刷新密
+let due = 0;
+const soon = () => { due ||= requestAnimationFrame(t => { due = 0; if (coarse && fingers.size) glide(t); else draw(); }); };
+// 手机来不及每帧重写名字：画面在动的时候，把写好的名字整层挪动、缩放，停下来再重写。
+// 底图照样每帧重画；接连两帧都超过 50 毫秒，就连底图也整层挪动
+const coarse = matchMedia('(pointer: coarse)').matches;
+let landAt, marksAt, slow = 0, last = 0, stale = false;   // stale：资料栏换了内容，地图上的名字还是旧的
+const shift = (el, was) => { el.style.transform = `translate(${(was.x - view.x) * view.k}px,${(was.y - view.y) * view.k}px) scale(${view.k / was.k})`; };
+function glide(t) {
+  shift(svg, marksAt);
+  if (slow > 1) return shift(canvas, landAt);
+  slow = last && t - last > 50 ? slow + 1 : 0; last = t;
+  drawLand();
+}
 
 let anim;
 function go(to) {
   to = clamp(to);
   cancelAnimationFrame(anim);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) { view = to; draw(); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden || (to.k === view.k && to.x === view.x && to.y === view.y)) { view = to; draw(); return; }
+  if (coarse && stale) draw();   // 换了时期或选了别的郡国：先照新的内容画一遍，再挪动
   const from = view, t0 = performance.now();
+  last = 0;
   anim = requestAnimationFrame(function step(t) {
     const f = Math.min(1, Math.max(0, (t - t0) / 450)), e = 1 - (1 - f) ** 3, k = from.k * (to.k / from.k) ** e;
     view = f === 1 ? to : { k, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
-    draw();
+    if (coarse && f < 1) glide(t); else draw();
     if (f < 1) anim = requestAnimationFrame(step);
   });
 }
@@ -511,14 +530,14 @@ for (const b of bases0) b.onclick = () => { choose(b.dataset.base); draw(); };
 choose(show.base);
 svg.addEventListener('wheel', e => {
   e.preventDefault(); cancelAnimationFrame(anim); roamed = true;
-  const r = svg.getBoundingClientRect();
-  view = zoomed(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); draw();
+  const r = $('map').getBoundingClientRect();
+  view = zoomed(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); soon();
 }, { passive: false });
 
 // 一指或鼠标拖动，两指缩放
 const fingers = new Map();
 let moved = false;
-svg.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); if (!fingers.size) moved = false; fingers.set(e.pointerId, [e.clientX, e.clientY]); });
+svg.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); if (!fingers.size) { moved = false; last = 0; } fingers.set(e.pointerId, [e.clientX, e.clientY]); });
 addEventListener('pointermove', e => {
   const was = fingers.get(e.pointerId);
   if (!was) return;
@@ -527,12 +546,13 @@ addEventListener('pointermove', e => {
   moved = roamed = true;
   fingers.set(e.pointerId, now);
   if (other) {
-    const r = svg.getBoundingClientRect(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const r = $('map').getBoundingClientRect(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     view = zoomed(d(now, other) / Math.max(1, d(was, other)), (now[0] + other[0]) / 2 - r.left, (now[1] + other[1]) / 2 - r.top);
   } else view = clamp({ ...view, x: view.x - (now[0] - was[0]) / view.k, y: view.y - (now[1] - was[1]) / view.k });
-  draw();
+  soon();
 });
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => fingers.delete(e.pointerId));
+// 松手：挪动过的两层重画一遍
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (fingers.delete(e.pointerId) && !fingers.size && svg.style.transform) soon(); });
 svg.addEventListener('dragstart', e => e.preventDefault());
 svg.addEventListener('click', e => {
   if (moved) return e.preventDefault();
@@ -665,11 +685,15 @@ $('ages').addEventListener('pointerdown', e => {
 });
 $('ages').addEventListener('pointermove', e => {
   if (!grip || (!grip.moved && Math.abs(e.clientX - grip.x) < 4)) return;
-  grip.moved = true;
-  const y = yearAt(e.clientX - $('ages').getBoundingClientRect().left + $('ages').scrollLeft);
-  if (y !== year) setYear(y);
+  grip.moved = true; grip.to = e.clientX;
+  grip.frame ||= requestAnimationFrame(() => { if (grip?.frame) dragTo(); });   // 每帧最多换一次年份
 });
-$('ages').addEventListener('pointerup', () => { if (grip && !grip.moved && grip.cell >= 0) jump(grip.cell); grip = null; });
+function dragTo() {
+  grip.frame = 0;
+  const y = yearAt(grip.to - $('ages').getBoundingClientRect().left + $('ages').scrollLeft);
+  if (y !== year) setYear(y);
+}
+$('ages').addEventListener('pointerup', () => { if (grip?.frame) dragTo(); if (grip && !grip.moved && grip.cell >= 0) jump(grip.cell); grip = null; });
 $('ages').addEventListener('pointercancel', () => { grip = null; });
 knob.addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
@@ -728,7 +752,7 @@ home = whole();
 mark(year);
 pick();
 resize();
-new ResizeObserver(() => { resize(); mark(year); }).observe($('map'));
+new ResizeObserver(() => { if ($('map').clientWidth !== W || $('map').clientHeight !== H) resize(); mark(year); }).observe($('map'));
 // 手机先按 1280 宽排好再缩小，缩放比例定下来以后照新的像素数重画
 let zoomedPage;
 window.visualViewport?.addEventListener('resize', () => { clearTimeout(zoomedPage); zoomedPage = setTimeout(draw, 200); });
