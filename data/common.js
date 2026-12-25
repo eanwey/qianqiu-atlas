@@ -121,6 +121,7 @@ const SOURCES = {
   wDynasty: { by: '今人', title: '维基百科“中国朝代”', site: WP, rev: 95361746 },
   wNianhao: { by: '今人', title: '维基百科“中国年号列表”', site: WP, rev: 96211448 },
   wJunzhu: { by: '今人', title: '维基百科“中国君主列表”', site: WP, rev: 96081150 },
+  wShiba: { by: '今人', title: '维基百科“项羽十八诸侯列表”', site: WP, rev: 85045378 },
   wZhuhou: { by: '今人', title: '维基百科“周朝诸侯国君主列表”', site: WP, rev: 94366099 },
   wGudiwang: { by: '今人', title: '维基百科“古帝王图”', site: WP, rev: 94074139 },
   wShangchao: { by: '今人', title: '维基百科“商朝”', site: WP, rev: 95883025 },

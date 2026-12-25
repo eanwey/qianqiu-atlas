@@ -61,7 +61,7 @@ const about = () => `<details><summary>资料说明</summary>
   <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。${hant ? '古文照原书的繁体字，标点' : '古文已转成简体，标点'}为本站所加。</p>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(era.shared).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
-  ${era.extent ? `<p class="why">${era.extent.say}${badge('推定')}</p>${evidence('', era.extent.rows.flatMap(r => r.ev))}<p class="why">${era.extent.out}</p>${evidence('', era.extent.outEv)}` : realm?.rough ? `<p class="why">史书没有画过疆界。图上那片颜色${badge('推定')}是照下面那本对照图集描的大概势力范围。图集上只有渐淡的颜色，没有边线；本站取颜色明显的地方，只画一片边缘模糊的颜色，不画界线，位置误差有几十公里。${era.around?.length ? '四周的族名照图集标的大致位置。' : ''}</p>` : realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : realm.kinds['州'] ? '和州界' : '' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
+  ${era.extent ? `<p class="why">${era.extent.say}${badge(era.extent.grade)}</p>${evidence('', era.extent.ev)}<p class="why">${era.extent.left}</p><p class="why">${era.extent.unread}</p><p class="why">每个王领哪几个郡、出处怎么写，点开那个王看。</p>` : realm?.rough ? `<p class="why">史书没有画过疆界。图上那片颜色${badge('推定')}是照下面那本对照图集描的大概势力范围。图集上只有渐淡的颜色，没有边线；本站取颜色明显的地方，只画一片边缘模糊的颜色，不画界线，位置误差有几十公里。${era.around?.length ? '四周的族名照图集标的大致位置。' : ''}</p>` : realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : realm.kinds['州'] ? '和州界' : '' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
   <p class="note">对照图集：${era.atlas}${era.extent ? '' : realm?.rough ? '那片颜色照它描绘，只作示意，图集的版权属于原作者。' : realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画${era.whole ? '列在最前的一说' : '对照图集支持的一说，图集没有表示的画列在最前的一说'}；点开后都画出来。</p>
   <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>${['wChunqiu', 'wZhanguo', 'wXichu'].map(k => `、<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`).join('')}。夏、商、西周的年份是夏商周断代工程推算的，学界还有争论。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：<a href="https://s2maps.eu">Sentinel-2 cloudless</a>，EOX IT Services GmbH 制作（含修改过的哥白尼哨兵数据，2016 年），按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用；本站改了投影，调亮并压缩过，大范围的颜色照 NASA Blue Marble 调过。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
@@ -99,6 +99,8 @@ function gone(name, y) {
 }
 const lostAt = y => era ? [...new Set(era.units.map(stateOf))].map(n => [n, gone(n, y)]).filter(x => x[1]) : [];
 const fateView = name => { const f = fate(name); return !f ? '' : `<h3>存亡</h3>${[f.from && [`${said(f.from[0])}${f.from[1]}。`, f.from[2], f.from[3]], ...(f.gaps || []).map(g => [g[2] + '。' + (g[5] || ''), g[3], g[4]]), f.to && [`${said(f.to[0])}${f.to[1]}。`, f.to[2], f.to[3]], f.note && [f.note[0], f.note[1], f.note[2]]].filter(Boolean).map(([t, ev, g]) => `<p class="why">${t}${g ? badge(g) : ''}</p>${evidence('', ev)}`).join('')}<p class="note">${MORE.fates.say}</p>`; };
+// 楚汉：这个王领哪几个秦郡，出处怎么写
+const extentView = u => { const r = era.extent?.rows.find(r => r.name === u.name); return !r ? '' : `<h3>疆域</h3><p class="fact"><strong>${r.of.map(n => n + (r.part?.[n] ? (r.part[n] === 'west' ? '西半' : '东半') : '')).join('、')}</strong>${badge(r.grade || era.extent.grade)}</p>${r.note ? `<p class="why">${r.note}</p>` : ''}${evidence('', r.ev)}`; };
 const moreOf = (list, name) => { const g = typeof MORE === 'undefined' ? null : MORE[list].find(g => g.names.includes(name)); return g && (list === 'zhou' ? ['donghan', 'xihan'] : ['chunqiu', 'zhanguo', ...(g.eras || [])]).includes(era.id) ? g : null; };
 const moreView = g => !g ? '' : `<h3>更多情况</h3>${g.facts.filter(f => f[0]).map(f => `<p class="why">${f[0]}</p>`).join('')}
   <p class="note">${MORE.say}</p><details><summary>这几句的出处</summary>${evidence('', g.facts.map(f => [g.src, f[1]]))}</details>`;
@@ -119,7 +121,7 @@ function unitView(u) {
   return `<button class="back" id="back">← ${era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
-  ${era.flat ? fateView(stateOf(u)) + moreView(moreOf('states', u.name)) : ''}
+  ${extentView(u)}${era.flat ? fateView(stateOf(u)) + moreView(moreOf('states', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
@@ -207,24 +209,9 @@ const REALMS = () => ({
   xijin: typeof REALM_XIJIN === 'undefined' ? null : REALM_XIJIN,
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
+  chuhan: typeof REALM_CHUHAN === 'undefined' ? null : REALM_CHUHAN,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
-// 没有疆域图、但史书写了各王“王”哪些地方的时期（楚汉）：把那几个秦郡的郡治和都城圈成一片，当大概的范围
-function extentRealm(e) {
-  if (!e.extent || !ERAS.qin) return null;
-  const spot = u => u && u.now.spots[0] && project(u.now.spots[0]), edges = [], states = [];
-  for (const row of e.extent.rows) {
-    const pts = [e.units.find(u => u.name === row.name), ...row.of.map(n => ERAS.qin.units.find(u => u.name === n))].map(spot).filter(Boolean);
-    if (!pts.length) continue;
-    // 每个点先画成半径 8 公里的小圈，再取凸包：只有一个点时也有一块可填
-    const ring = pts.flatMap(([x, y]) => Array.from({ length: 12 }, (_, i) => [x + 8 * Math.cos(i * Math.PI / 6), y + 8 * Math.sin(i * Math.PI / 6)])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = list => { const h = []; for (const p of list) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
-    const hull = [...half(ring), ...half([...ring].reverse())].map(p => p.map(v => Math.round(v * 10)));
-    edges.push(['略', hull.flatMap((p, i) => i ? [p[0] - hull[i - 1][0], p[1] - hull[i - 1][1]] : p)]);
-    states.push({ name: row.name, color: row.color, at: [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length], r: 60, rings: [[edges.length - 1]] });
-  }
-  return { rough: true, fade: e.extent.fade || 40, edges, states };
-}
 function buildRealm(R) {
   if (!R) return null;
   const line = d => { const p = []; for (let i = 0, x = 0, y = 0; i < d.length; i += 2) p.push([(x += d[i]) / 10, (y += d[i + 1]) / 10]); return p; };
@@ -244,7 +231,7 @@ function buildRealm(R) {
 const eras = {};
 function prepare(id) {
   return eras[id] ??= {
-    ...ERAS[id], id, realm: buildRealm(REALMS()[id] || extentRealm(ERAS[id])),
+    ...ERAS[id], id, realm: buildRealm(REALMS()[id]),
     capital: ERAS[id].capital && { ...ERAS[id].capital, p: project(ERAS[id].capital) },
     around: (ERAS[id].around || []).map(([name, lon, lat]) => [name, project({ lon, lat })]),
     units: ERAS[id].units.map(u => { const pts = plotted(u).map(s => ({ ...s, p: project(s) })); return { label: 'e', ...u, pts, main: pts.find(s => s.atlas) || pts[0] }; }),
@@ -299,8 +286,8 @@ function drawRealm(k) {
   const strong = Math.min(1, Math.max(.35, 1.35 - k * .6));
   for (const s of realm.states) {
     ctx.fillStyle = gone(s.name, year) ? hatch(k) : s.color;   // 这一年还没有或已经亡了的国：不上色，画灰斜线。它的地方归了谁，图上不画
-    if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出（一般 90 公里，楚汉 40 公里）
-      const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4) * (realm.fade < 90 ? 1.5 : 1), out = new Path2D();   // 楚汉那几片很小，颜色加重才看得见 out.rect(-1e5, -1e5, 2e5, 2e5); out.addPath(s.path);
+    if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出（一般 90 公里，楚汉 30 公里）
+      const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4) , out = new Path2D(); out.rect(-1e5, -1e5, 2e5, 2e5); out.addPath(s.path);
       if (pale()) ctx.globalCompositeOperation = 'multiply';
       ctx.globalAlpha = a; ctx.fill(s.path, 'evenodd');
       ctx.save(); ctx.clip(out, 'evenodd'); ctx.strokeStyle = s.color; ctx.lineJoin = 'round'; ctx.globalAlpha = a / 6;
@@ -702,7 +689,7 @@ function setEra(id) {
 // 随时期、简繁和按钮状态变的几处文字
 function caption() {
   write('intro', era ? era.intro : '这一段还没有资料');
-  write('keyRealm', era?.extent ? '那几片颜色是六个王大概在哪一带，照《史记》写的地名推的；不是疆界，其余的王没有画' : realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
+  write('keyRealm', era?.extent ? '各王的颜色是大概范围：照今人名单里各王所领的秦郡拼的，郡界是推的，所以不画界线' : realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
   $('keyDots').hidden = !era;
   $('fold').textContent = say(document.body.classList.contains('folded') ? '资料 ›' : '‹ 收起');
   $('fullText').textContent = say(wide ? '退出全屏' : '全屏');

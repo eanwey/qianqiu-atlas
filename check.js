@@ -64,9 +64,9 @@ need(MORE.chuhan.say && MORE.chuhan.grade, '楚汉君主的说明不全'); addEv
 for (const n of MORE.years) { need(n.y >= PERIODS[0].from && n.short && n.say, `年份 ${n.y} 的说明不全`); addEvidence(`年份 ${n.y}`, n.ev); }
 // 楚汉各王的大概范围：王要在名单里，秦郡要对得上而且有圆点，每个王都有引文
 for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
-  need(e.extent.say && e.extent.out, `${id}：范围的说明不全`); addEvidence(`${id} 没有画的王`, e.extent.outEv);
+  need(e.extent.say && e.extent.left && e.extent.unread && e.extent.grade, `${id}：范围的说明不全`); addEvidence(`${id} 范围的说明`, e.extent.ev);
   for (const r of e.extent.rows) {
-    need(e.units.find(u => u.name === r.name)?.now.spots[0] && r.color && r.of.every(n => ERAS.qin.units.find(u => u.name === n)?.now.spots[0]), `${id} 范围 ${r.name}：名单里没有这个王，或秦郡对不上`);
+    need(e.units.find(u => u.name === r.name) && r.of.length && r.of.every(n => ERAS.qin.units.find(u => u.name === n)?.now.spots[0]), `${id} 范围 ${r.name}：名单里没有这个王，或秦郡对不上`);
     addEvidence(`${id} 范围 ${r.name}`, r.ev);
   }
 }
