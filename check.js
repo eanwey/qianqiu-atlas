@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -55,6 +55,8 @@ for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年
   need(kind === '年号' || !more || /约|約|左右/.test(quote), `${where}：标了“约”，引文里没有`);
 }
 // 国和州的更多情况：名字要在那几个时期里有，每句话后面要有引文
+// 对过本纪的年号：名单里要有这一行；相符的至少一条引文，没有找到的不带引文
+for (const [reg, name, from, kind, n, ev] of BENJI) { need(REGIMES.some(r => r.name === reg && r.eras.some(e => e[0] === name && e[1] === from)) && (kind === '没有' ? !ev.length : ev.length && ['相符', '名字'].includes(kind)) && (kind === '相符') === (n > 0), `本纪核对 ${reg}${name}：名单里没有这一行，或结果和引文对不上`); if (ev.length) addEvidence(`本纪核对 ${reg}${name}`, ev); }
 // 政权、君主、年号的名字：有拼音，或在待查的名单里；带括号、斜线、缺字的不注音
 for (const r of [...REGIMES, ...MORE.reigns]) for (const s of [r.name, ...r.rulers.map(k => k[0]), ...r.eras.map(e => e[0])]) need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s) || /[（/□]/.test(s), `${s}：没有拼音，也不在待查的名单里`);
 for (const r of MORE.reigns) for (const k of r.rulers) { need(k[1] <= k[2] && SOURCES[r.src], `补的君主 ${k[0]}：年份或出处不对`); addEvidence(`补的君主 ${k[0]}`, [[r.src, k[3]]]); }
