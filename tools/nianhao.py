@@ -1,8 +1,8 @@
-"""重新生成 data/nianhao.js（各政权的年号）。
-名单取维基百科的固定版本（版本号写在 data/common.js 的 wNianhao 里）：
+"""重新生成 data/nianhao.js（各政权的君主和年号）。
+两份名单都取维基百科的固定版本（版本号写在 data/common.js 的 wNianhao、wJunzhu 里）：
   pip install opencc-python-reimplemented
-  先把这个版本的源码存成一个文本文件（action=query&revids=版本号&prop=revisions&rvprop=content）
-  python tools/nianhao.py 年号列表.txt > data/nianhao.js
+  先把两个版本的源码各存成一个文本文件（action=query&revids=版本号&prop=revisions&rvprop=content）
+  python tools/nianhao.py 年号列表.txt 君主列表.txt > data/nianhao.js
 只照抄表里的一行：名字、起止年都从那一行里来，那一行就是引文。表里没有的不补，读不出年份的不收。
 """
 import json
@@ -77,9 +77,93 @@ def regime(name, src):
     for r in regimes:
         if r['name'] == name and r['src'] == src:
             return r
-    regimes.append({'name': name, 'src': src, 'eras': []})
+    regimes.append({'name': name, 'src': src, 'rulers': [], 'eras': []})
     return regimes[-1]
 
+
+# ---------- 君主列表：商、周、战国七雄、秦、西汉武帝以前 ----------
+jz = open(sys.argv[2], encoding='utf8').read()
+jz_plain = plain(jz)
+
+
+def section(w, head, level='=='):
+    m = re.search(r'^%s\s*%s\s*%s\s*$' % (level, re.escape(head), level), w, re.M)
+    rest = w[m.end():]
+    end = re.search(r'^==[^=]', rest, re.M)
+    return rest[:end.start()] if end else rest
+
+
+def rows(table):
+    for row in re.split(r'^\|-.*$', table, flags=re.M):
+        lines = [l for l in row.strip().split('\n') if l.strip()]
+        if not lines:
+            continue
+        if lines[0].startswith('!'):
+            yield 'head', [text(c) for c in re.split(r'\|\||!!', re.sub(r'^!\s*(?:[^|\[]*\|)?', '', lines[0]))]
+            continue
+        cells = []
+        for l in lines:
+            if l.startswith('|}') or l.startswith('{|') or l.startswith('|+'):
+                continue
+            if l.startswith('|'):
+                cells += [text(re.sub(r'^\s*(?:(?:style|width|rowspan|colspan|align)=[^|]*\|)', '', c)) for c in l[1:].split('||')]
+        if cells:
+            yield 'row', cells
+
+
+def add_ruler(r, page, name, cells, span, note=''):
+    ys = years(span)
+    q = quote_of(page, cells)
+    if not ys or not q or not name:
+        skipped.append((r['name'], name, span))
+        return
+    r['rulers'].append([simp(name), ys[0], ys[1], q] + ([note] if note else []))
+
+
+# 夏：出处只有世系，没有公元年份
+xia = section(jz, '[[夏朝|夏]]')
+xia_names = []
+for row in re.split(r'^\|-.*$', xia, flags=re.M)[1:]:
+    if not re.match(r'\s*!\d+', row):
+        continue
+    m = re.search(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', re.sub(r'<ref[\s\S]*?</ref>|<ref[^>]*/>', '', row))
+    xia_names.append(m[1])
+xia_quote = '……'.join(xia_names)
+assert found(jz_plain, xia_quote) and len(xia_names) == 17, xia_names
+
+r = regime('商', 'wJunzhu')
+for kind, c in rows(section(jz, '[[商朝|商]]')):
+    if kind == 'row' and len(c) >= 4 and years(c[3]):
+        # 庙号、日名、名、在位时间；名字写“日名（名）”
+        add_ruler(r, jz_plain, '%s（%s）' % (c[1], c[2]) if c[1] else c[2], [x for x in c[1:4] if x], c[3], '约' if '约' in c[3] or '約' in c[3] else '')
+
+now = None
+for kind, c in rows(section(jz, '[[周朝|周]]')):
+    if kind == 'head' and c[0] in ('西周', '东周'):
+        now = regime('周', 'wJunzhu')
+    elif kind == 'row' and now and len(c) >= 3:
+        add_ruler(now, jz_plain, '周' + c[0] if c[0].endswith('王') or '王（' in c[0] or '/' in c[0] else c[0] or c[1], [x for x in c[:3] if x], c[2], '约' if '约' in c[2] or '約' in c[2] else '')
+
+now = None
+for kind, c in rows(section(jz, '[[战国七雄]]（王）')):
+    if kind == 'head' and len(c) == 1 and len(c[0]) == 1:
+        state = simp(c[0])
+        now = regime(state + '国' if state == '秦' else state, 'wJunzhu')
+    elif kind == 'row' and now and len(c) >= 3:
+        add_ruler(now, jz_plain, (now['name'][0] + c[0]) if c[0] else c[1], [x for x in c[:3] if x], c[2])
+
+r = regime('秦', 'wJunzhu')
+for kind, c in rows(section(jz, '[[秦朝|秦]]')):
+    if kind == 'row' and len(c) >= 3:
+        add_ruler(r, jz_plain, (c[0] + c[1]) if c[0] else c[1], [x for x in c[:3] if x], c[2])
+
+now = None
+for kind, c in rows(section(jz, '[[漢朝|漢]]')):
+    if kind == 'head' and len(c) == 1:
+        now = regime('西汉', 'wJunzhu') if c[0] == '西汉' else None
+    elif kind == 'row' and now and len(c) >= 5 and years(c[4]) and years(c[4])[0] < -141:
+        # 庙号、谥号、姓名、年号、统治时间；武帝起年号列表里有，这里只收到景帝
+        add_ruler(now, jz_plain, c[1] + c[2], [x for x in (c[1], c[2], c[4]) if x], c[4])
 
 # ---------- 年号列表：各政权自己的表（“某地其他势力的年号”不收） ----------
 nh = open(sys.argv[1], encoding='utf8').read()
@@ -90,11 +174,22 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
     if not cap:
         continue
     r = regime(simp(cap[2]), 'wNianhao')
+    ruler = None
     for row in re.split(r'^\|-.*$', table, flags=re.M)[1:]:
         row = row.strip()
         head = re.match(r'!\s*colspan=\d+\s*\|(.*)', row)
         if head:
-            continue   # 这一行是君主的名字和在位年
+            t = text(head[1])
+            m = re.match(r'(.*?)（在位：(.*)）$', t)
+            ruler = None
+            if m and years(m[2]):
+                q = t if found(nh_plain, t) else None
+                if q:
+                    r['rulers'].append([simp(m[1]), *years(m[2]), q])
+                    ruler = simp(m[1])
+                    continue
+            skipped.append((r['name'], t, '君主'))
+            continue
         if not row.startswith('|') or row.startswith('|}'):
             continue
         cells = row.split('\n')[0][1:].split('||')
@@ -108,17 +203,18 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
             continue
         r['eras'].append([simp(name), ys[0], ys[1], q, simp(span)])
 
-regimes = [r for r in regimes if r['eras']]
+regimes = [r for r in regimes if r['rulers'] or r['eras']]
 first = '第一个年号出现在西汉汉武帝时期，年号为建元（前140年－前135年）。此前的帝王只有年数，没有年号。'
 assert found(nh_plain, first)
-out = ['// 各政权的年号。由 tools/nianhao.py 从维基百科“中国年号列表”的固定版本生成，不要手改。',
-       '// 每一行：年号（简体）、起年、止年、出处里的那一行（引文，照原字）、出处写的起讫时间（带月份）。',
-       '// 年份是出处写的公历年，前 140 年写成 -140。出处没有列的政权，这里也没有。',
+out = ['// 各政权的君主和年号。由 tools/nianhao.py 从维基百科两份名单的固定版本生成，不要手改。',
+       '// 每一行：名字（简体）、起年、止年、出处里的那一行（引文，照原字）。君主的第五项“约”表示出处写着“约”；年号的第五项是出处写的起讫时间（带月份）。',
+       '// 年份是出处写的公历年，前 141 年写成 -141。出处没有列的政权和君主，这里也没有。',
+       'const XIA_KINGS = ' + json.dumps({'names': [simp(n) for n in xia_names], 'src': 'wJunzhu', 'ev': xia_quote}, ensure_ascii=False) + ';',
        'const FIRST_ERA = ' + json.dumps({'src': 'wNianhao', 'ev': first}, ensure_ascii=False) + ';',
        'const REGIMES = [']
 for r in regimes:
     out.append('  { name: %s, src: %s,' % (json.dumps(r['name'], ensure_ascii=False), json.dumps(r['src'])))
-    for key in ('eras',):
+    for key in ('rulers', 'eras'):
         out.append('    %s: [' % key)
         out += ['      ' + json.dumps(x, ensure_ascii=False) + ',' for x in r[key]]
         out.append('    ],')
@@ -126,6 +222,6 @@ for r in regimes:
 out.append('];')
 sys.stdout.reconfigure(encoding='utf8', newline='\n')
 print('\n'.join(out))
-print('政权 %d，年号 %d；没有收 %d 行' % (len(regimes), sum(len(r['eras']) for r in regimes), len(skipped)), file=sys.stderr)
+print('政权 %d，君主 %d，年号 %d；没有收 %d 行' % (len(regimes), sum(len(r['rulers']) for r in regimes), sum(len(r['eras']) for r in regimes), len(skipped)), file=sys.stderr)
 for s in skipped:
     print('  没有收：', *s, file=sys.stderr)

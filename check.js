@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/src="data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, FIRST_ERA } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, FIRST_ERA };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -41,16 +41,17 @@ for (const p of PERIODS) {
   need(String(years) === String([p.from, p.to]), `时间轴 ${p.name}：起止年和引文不符`);
   need(!p.era || (ERAS[p.era] && ERAS[p.era].at >= p.from && ERAS[p.era].at <= p.to), `时间轴 ${p.name}：地图的年份不在这个朝代里`);
 }
-// 年号：每一行的引文就是出处里的那一行，起止年要和引文里写的一致；不能早于出处说的第一个年号
+// 君主和年号：每一行的引文就是出处里的那一行，起止年要和引文里写的一致；年号不能早于出处说的第一个年号
 const yearsIn = q => [...q.matchAll(/(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
 const firstEra = yearsIn(FIRST_ERA.ev)[0];
-quotes.push({ where: '第一个年号', src: FIRST_ERA.src, quote: FIRST_ERA.ev });
-need(firstEra === -140, '第一个年号和引文不符');
-for (const r of REGIMES) for (const [name, from, to, quote, more] of r.eras) {
-  const where = `${r.name}年号 ${name}`, ys = yearsIn(more);
+quotes.push({ where: '第一个年号', src: FIRST_ERA.src, quote: FIRST_ERA.ev }, { where: '夏的世系', src: XIA_KINGS.src, quote: XIA_KINGS.ev });
+need(firstEra === -140 && XIA_KINGS.names.length === XIA_KINGS.ev.split('……').length, '第一个年号或夏的世系和引文不符');
+for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年号', r.eras]]) for (const [name, from, to, quote, more] of list) {
+  const where = `${r.name}${kind} ${name}`, ys = yearsIn(kind === '君主' ? quote.replace(/^.*在位：/, '') : more);
   quotes.push({ where, src: r.src, quote });
   need(SOURCES[r.src] && name && from <= to && from === ys[0] && to === ys[ys.length - 1], `${where}：起止年和引文不符`);
-  need(from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4)), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
+  need(kind === '君主' || (from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4))), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
+  need(kind === '年号' || !more || /约|約/.test(quote), `${where}：标了“约”，引文里没有`);
 }
 const every = Object.values(ERAS).flatMap(e => e.units);
 // 时期、州、郡国的编号都用在网址里，不能重复

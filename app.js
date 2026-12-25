@@ -584,37 +584,44 @@ function caption() {
   $('fullText').textContent = say(wide ? '退出全屏' : '全屏');
   document.title = say(`千秋舆图 · ${era ? era.name : periodOf(year).name}`);
 }
-/* ---------- 这一年用什么年号 ---------- */
-// 名单在 data/nianhao.js：每个政权的年号各一行，起止是公历年。同一年里换了年号的，几个都列出来
+/* ---------- 这一年谁在位、用什么年号 ---------- */
+// 名单在 data/nianhao.js：每个政权的君主和年号各一行，起止是公历年。同一年里换了人、换了年号的，几个都列出来
 const DIGIT = '零一二三四五六七八九';
 const nth = n => n === 1 ? '元' : (n > 19 ? DIGIT[Math.floor(n / 10)] : '') + (n > 9 ? '十' : '') + (n % 10 ? DIGIT[n % 10] : '');
 const FIRST_ERA_YEAR = Math.min(...REGIMES.flatMap(r => r.eras.map(e => e[1])));
 function reigning(y) {
   const out = [];
   for (const r of REGIMES) {
-    const eras = r.eras.filter(x => x[1] <= y && y <= x[2]).map(x => ({ x, src: r.src, all: r.eras }));
-    if (eras.length) out.push({ name: r.name, eras });
+    const pick = list => list.filter(x => x[1] <= y && y <= x[2]).map(x => ({ x, src: r.src, all: list })), rulers = pick(r.rulers), eras = pick(r.eras);
+    if (!rulers.length && !eras.length) continue;
+    const last = out[out.length - 1];
+    // 西汉的君主出自两份名单（武帝以前、以后），并成一段
+    if (last?.name === r.name) { last.rulers.push(...rulers); last.eras.push(...eras); } else out.push({ name: r.name, rulers, eras });
   }
   return out;
 }
 // 第几年从起用那年数起；中间改过元又改回来的（东汉中平、西晋永安），接着前一段数
 const eraYear = (e, y) => `${e.x[0]}${nth(y - Math.min(...e.all.filter(o => o[0] === e.x[0] && o[1] <= e.x[1] && o[2] >= e.x[1] - 1).map(o => o[1])) + 1)}年`;
+const span = x => x[1] === x[2] ? `${brief(x[1])} 年` : `${brief(x[1])}—${brief(x[2])} 年`;
 function reignLine(y) {
   const all = reigning(y);
-  if (!all.length) return y < FIRST_ERA_YEAR ? '这时还没有年号' : '出处没有列这一年的年号';
+  if (!all.length) return periodOf(y).name === '夏' ? '<b>夏</b> 出处只列了君主的先后，没有各人在位的年份' : '出处没有列这一年的君主和年号';
   // 一行里最多写三个政权，其余的点开看
-  return all.slice(0, 3).map(r => `<b>${r.name}</b> ${[...new Set(r.eras.map(e => eraYear(e, y)))].join('、')}`).join('　') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
+  return all.slice(0, 3).map(r => `<b>${r.name}</b> ${r.rulers.map(k => k.x[0]).join('、') || '出处没有列君主'}${r.eras.length ? ' · ' + [...new Set(r.eras.map(e => eraYear(e, y)))].join('、') : ''}`).join('　') + (y < FIRST_ERA_YEAR ? '　这时还没有年号' : '') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
 }
 function yearBox(y) {
-  const all = reigning(y), link = k => `<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`;
+  const all = reigning(y), xia = periodOf(y).name === '夏', link = k => `<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`;
   return `<button class="back" id="shut">关上 ×</button><h2>${said(y)}</h2>
   <dl class="regs">${all.map(r => `<dt>${r.name}</dt><dd>
-    <p>${r.eras.map(e => `<strong>${eraYear(e, y)}</strong> <small>${e.x[4]}</small>`).join('；')}</p></dd>`).join('')}</dl>
-  ${!all.length && y >= FIRST_ERA_YEAR ? '<p class="why">出处没有列这一年的年号。</p>' : ''}
+    <p>${r.rulers.map(k => `<strong>${k.x[0]}</strong> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}在位</small>`).join('；') || '<small>出处没有列这一年的君主</small>'}</p>
+    ${y < FIRST_ERA_YEAR ? '' : `<p>${r.eras.map(e => `<strong>${eraYear(e, y)}</strong> <small>${e.x[4]}</small>`).join('；') || '<small>出处没有列这一年的年号</small>'}</p>`}</dd>`).join('')}</dl>
+  ${xia ? `<h3>夏</h3><p class="why">出处只列了十七位君主的先后：${XIA_KINGS.names.join('、')}。没有各人在位的公历年份，不能说这一年是谁。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}` : ''}
+  ${!all.length && !xia ? '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
   ${y < FIRST_ERA_YEAR ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
-  ${all.length ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
-  <p class="note">年号照抄 ${link('wNianhao')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。</p>
-  ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, r.eras.map(k => [k.src, k.x[3]]))).join('')}</details>` : ''}`;
+  ${all.some(r => r.eras.length) ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
+  ${all.some(r => r.rulers.some(k => k.x[4])) ? '<p class="why">出处在这些年份前写着“约”，不是确数，这里照出处写。</p>' : ''}
+  <p class="note">君主和年号照抄 ${link('wNianhao')}和${link('wJunzhu')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。汉武帝以前只有商、周、称王以后的战国七国、秦和西汉；春秋的其他诸侯国还没有收。</p>
+  ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, [...r.rulers, ...r.eras].map(k => [k.src, k.x[3]]))).join('')}</details>` : ''}`;
 }
 function showYear() {
   write('reign', reignLine(year));

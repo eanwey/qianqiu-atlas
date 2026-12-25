@@ -120,6 +120,7 @@ const SOURCES = {
   wLuoyang: { by: '今人', title: '维基百科“汉魏洛阳故城”', site: WP, rev: 94070069 },
   wDynasty: { by: '今人', title: '维基百科“中国朝代”', site: WP, rev: 95361746 },
   wNianhao: { by: '今人', title: '维基百科“中国年号列表”', site: WP, rev: 96211448 },
+  wJunzhu: { by: '今人', title: '维基百科“中国君主列表”', site: WP, rev: 96081150 },
   wChunqiu: { by: '今人', title: '维基百科“春秋时期”', site: WP, rev: 96127669 },
   wZhanguo: { by: '今人', title: '维基百科“战国时期”', site: WP, rev: 96024484 },
   wXichu: { by: '今人', title: '维基百科“西楚”', site: WP, rev: 94348939 },
