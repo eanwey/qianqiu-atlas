@@ -287,9 +287,10 @@ function drawRealm(k) {
   for (const s of realm.states) {
     ctx.fillStyle = gone(s.name, year) ? hatch(k) : s.color;   // 这一年还没有或已经亡了的国：不上色，画灰斜线。它的地方归了谁，图上不画
     if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出（一般 90 公里，楚汉 30 公里）
-      const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4) , out = new Path2D(); out.rect(-1e5, -1e5, 2e5, 2e5); out.addPath(s.path);
+      const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4), out = new Path2D(); out.rect(-1e5, -1e5, 2e5, 2e5); out.addPath(s.path);
       if (pale()) ctx.globalCompositeOperation = 'multiply';
       ctx.globalAlpha = a; ctx.fill(s.path, 'evenodd');
+      if (gone(s.name, year)) { ctx.globalCompositeOperation = 'source-over'; continue; }   // 亡了的国不留彩色的边
       ctx.save(); ctx.clip(out, 'evenodd'); ctx.strokeStyle = s.color; ctx.lineJoin = 'round'; ctx.globalAlpha = a / 6;
       for (let i = 1; i <= 6; i++) { ctx.lineWidth = realm.fade / 3 * i; ctx.stroke(s.path); }
       ctx.restore(); ctx.globalCompositeOperation = 'source-over'; continue;
@@ -785,7 +786,7 @@ function setYear(y) {
   if (id && !ERAS[id]) { wait = () => setYear(y); return; }   // 这个时期还没载入，到了再换
   if (!id) address('#y' + y);
   if ($('intro').textContent && (era?.id || null) === id) { if (!id) caption(); return; }
-  setEra(id);
+  setEra(id); mark(y);   // 换了时期再写一遍说明：哪些国已亡要按新时期算
   if (id) address(home0());
   showPanel(); $('body').scrollTop = 0;
   if (roamed) draw(); else go(target());

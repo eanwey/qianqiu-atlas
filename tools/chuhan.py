@@ -19,7 +19,7 @@ const X=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')
 const at=u=>[u.now.spots[0].lon,u.now.spots[0].lat];
 console.log(JSON.stringify({qin:Object.fromEntries(X.ERAS.qin.units.filter(u=>u.now.spots[0]).map(u=>[u.name,at(u)])),rows:X.ERAS.chuhan.extent.rows}))"""
 data = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
-COLORS = ['#b5524c', '#c9655f', '#d9a441', '#6f9a4f', '#d98a3a', '#4f7fb5', '#9a6fb5', '#c7b03f', '#7fae5a', '#3f9a9a', '#5f8fc9', '#a36f4a', '#8f9f3f', '#c97f9f', '#4fa37f', '#7f7fc9', '#c98f4f', '#5fa8b5', '#a85f8f']
+COLORS = ['#b5524c', '#5c6fb8', '#d9a441', '#6f9a4f', '#d98a3a', '#4f7fb5', '#9a6fb5', '#c7b03f', '#7fae5a', '#3f9a9a', '#5f8fc9', '#a36f4a', '#8f9f3f', '#c97f9f', '#4fa37f', '#7f7fc9', '#c98f4f', '#5fa8b5', '#a85f8f']
 
 pts = lambda d: np.cumsum(np.array(d, float).reshape(-1, 2), 0) / 10
 R = json.loads(re.search(r'^const \w+ = (\{.*\})', open(os.path.join(HERE, 'realm-qin.js'), encoding='utf8').read(), re.M | re.S)[1])
