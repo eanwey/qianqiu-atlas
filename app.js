@@ -1,7 +1,11 @@
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// 名字上面注汉语拼音；整个名字一块、整串拼音一块，转繁体时名字还是连着的
-const named = s => PINYIN[s] ? `<ruby>${s}<rt>${PINYIN[s]}</rt></ruby>` : s;
+// 名字上面注汉语拼音：一个字一格，音节在字的正上方。先转好繁体再拆开，拆开后不再转（class="old"）
+const named = s => {
+  if (!PINYIN[s]) return s;
+  const zi = [...say(s)], yin = PINYIN[s].split(' ');
+  return zi.length === yin.length ? zi.map((c, i) => `<ruby class="old">${c}<rt>${yin[i]}</rt></ruby>`).join('') : `<ruby>${s}<rt>${PINYIN[s]}</rt></ruby>`;
+};
 // 读音的依据：有古注的列出来，没有查实的说明没有注音
 const sound = s => { const w = Object.keys(PINYIN_EV).find(w => s.includes(w)); return w ? evidence(`读音：${w} ${PINYIN_EV[w][3]}`, [PINYIN_EV[w]]) : PINYIN_UNSURE.includes(s) ? `<p class="note">“${s}”的读音还没有查到可靠的依据，没有注音。</p>` : ''; };
 const badge = g => `<span class="grade ${g}">${g}</span>`;
@@ -365,7 +369,7 @@ function drawMarks() {
       label = `<rect class="pill" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/><text class="pname" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
-    return `<a href="#${u.id}" class="${cls}" aria-label="${title(u)}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
+    return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
   }).reverse().join('');
 
   if (!far && !era?.flat) nameStates();

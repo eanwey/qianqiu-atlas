@@ -142,7 +142,13 @@ svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
 .sat .bar path { stroke: #fff; }
 
 /* 名字上面的拼音 */
-ruby { ruby-align: start; }
-rt { font: 400 11px/1.3 system-ui, sans-serif; letter-spacing: .02em; color: var(--soft); }
-h1 rt { font-size: 12px; color: rgba(255, 255, 255, .78); letter-spacing: .08em; }
-h2 rt { font-size: 13px; }
+/* 拼音：一个字一格，格子一样宽，音节在字的正上方 */
+ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; min-width: 2.15em; vertical-align: bottom; }
+rt { display: block; font: 400 10px/1.25 system-ui, sans-serif; letter-spacing: 0; color: var(--soft); white-space: nowrap; }
+.rows b:has(ruby), h3:has(ruby), .fact strong:has(ruby) { margin-left: -.5em; }   /* 第一格里的字是居中的，往左收一点，和下面的字对齐 */
+h1 { margin-left: -.3em; }
+h1 ruby { min-width: 1.6em; }
+h1 rt { font-size: 11px; color: rgba(255, 255, 255, .78); }
+h2:has(ruby) { margin-left: -.35em; }
+h2 ruby { min-width: 1.7em; }
+h2 rt { font-size: 12px; }
