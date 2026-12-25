@@ -61,8 +61,8 @@ const about = () => `<details><summary>资料说明</summary>
   <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。${hant ? '古文照原书的繁体字，标点' : '古文已转成简体，标点'}为本站所加。</p>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(era.shared).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
-  ${realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : realm.kinds['州'] ? '和州界' : '' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
-  <p class="note">对照图集：${era.atlas}${realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画${era.whole ? '列在最前的一说' : '对照图集支持的一说，图集没有表示的画列在最前的一说'}；点开后都画出来。</p>
+  ${realm?.rough ? `<p class="why">史书没有画过疆界。图上那片颜色${badge('推定')}是照下面那本对照图集描的大概势力范围。图集上只有渐淡的颜色，没有边线；本站取颜色明显的地方，只画一片边缘模糊的颜色，不画界线，位置误差有几十公里。${era.around?.length ? '四周的族名照图集标的大致位置。' : ''}</p>` : realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : realm.kinds['州'] ? '和州界' : '' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
+  <p class="note">对照图集：${era.atlas}${realm?.rough ? '那片颜色照它描绘，只作示意，图集的版权属于原作者。' : realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画${era.whole ? '列在最前的一说' : '对照图集支持的一说，图集没有表示的画列在最前的一说'}；点开后都画出来。</p>
   <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>${['wChunqiu', 'wZhanguo', 'wXichu'].map(k => `、<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`).join('')}。夏、商、西周的年份是夏商周断代工程推算的，学界还有争论。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：NASA Blue Marble，取自 GIBS（公有领域）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
@@ -186,6 +186,7 @@ const REALMS = () => ({
   xijin: typeof REALM_XIJIN === 'undefined' ? null : REALM_XIJIN,
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
+  ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
 function buildRealm(R) {
   if (!R) return null;
@@ -198,7 +199,7 @@ function buildRealm(R) {
     return { ...s, path };
   });
   const rivers = (R.rivers || []).map(r => { const path = new Path2D(); trace(path, r.line); return { ...r, path }; });
-  return { kinds, states, rivers };
+  return { kinds, states, rivers, rough: R.rough };
 }
 
 // 每个时期第一次看到时才准备。main 是平时画的那一点：对照图集支持的一说，没有就用列在最前的一说
@@ -249,6 +250,14 @@ function drawRealm(k) {
   const strong = Math.min(1, Math.max(.35, 1.35 - k * .6));
   for (const s of realm.states) {
     ctx.fillStyle = s.color;
+    if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出 90 公里
+      const a = pale() ? .6 : show.base === 'sat' ? .34 : .4, out = new Path2D(); out.rect(-1e5, -1e5, 2e5, 2e5); out.addPath(s.path);
+      if (pale()) ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = a; ctx.fill(s.path, 'evenodd');
+      ctx.save(); ctx.clip(out, 'evenodd'); ctx.strokeStyle = s.color; ctx.lineJoin = 'round'; ctx.globalAlpha = a / 6;
+      for (let w = 30; w <= 180; w += 30) { ctx.lineWidth = w; ctx.stroke(s.path); }
+      ctx.restore(); ctx.globalCompositeOperation = 'source-over'; continue;
+    }
     if (pale()) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55 + .4 * strong; ctx.fill(s.path, 'evenodd'); ctx.globalCompositeOperation = 'source-over'; continue; }
     if (show.base === 'sat') { ctx.globalAlpha = .12 + .36 * strong; ctx.fill(s.path, 'evenodd'); continue; }
     ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .55 * strong; ctx.fill(s.path, 'evenodd');
@@ -611,7 +620,7 @@ function setEra(id) {
 // 随时期、简繁和按钮状态变的几处文字
 function caption() {
   write('intro', era ? era.intro : '这一段还没有资料');
-  write('keyRealm', realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
+  write('keyRealm', realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
   $('keyDots').hidden = !era;
   $('fold').textContent = say(document.body.classList.contains('folded') ? '资料 ›' : '‹ 收起');
   $('fullText').textContent = say(wide ? '退出全屏' : '全屏');
