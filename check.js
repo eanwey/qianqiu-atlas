@@ -75,7 +75,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['donghan', 105], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['donghan', 105], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 need([...SIMPLE].length % 2 === 0 && [...SIMPLE].every((c, i, a) => i % 2 || (c !== a[i + 1] && a.indexOf(c) === i)), '繁简对照表没有成对，或有重复');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');

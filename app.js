@@ -67,7 +67,7 @@ const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color)
 function listView() {
   if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${Object.entries(ERAS).sort((a, b) => a[1].at - b[1].at).map(([id, e]) => `<li><a href="#${id}"><i></i><b>${e.name}</b><span>${e.intro}</span></a></li>`).join('')}</ul>`;
   if (matches) return rows(units.filter(u => matches.has(u.id)));
-  if (era.flat) return rows(units) + about();
+  if (era.flat) return groups.map(p => `<h3>${p.name}</h3>${rows(unitsOf(p))}`).join('') + about();
   return `<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${p.name}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${about()}`;
 }
 const box = (name, n) => `<div><dt>${name}</dt><dd>${n === null ? '没有记' : num(n)}</dd></div>`;
@@ -159,6 +159,7 @@ const REALMS = {
   xihan: typeof REALM_XIHAN === 'undefined' ? null : REALM_XIHAN,
   qin: typeof REALM_QIN === 'undefined' ? null : REALM_QIN,
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
+  chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
 };
 function buildRealm(R) {
   if (!R) return null;
