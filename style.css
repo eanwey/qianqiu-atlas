@@ -102,14 +102,14 @@ summary { cursor: pointer; color: var(--teal2); font-weight: 700; }
 .key p { margin: 0; color: var(--soft); }
 
 svg text { font-family: var(--sans); pointer-events: none; }
-.halo { paint-order: stroke; stroke-linejoin: round; stroke-width: 3.5px; }
-.t河 { fill: #0b5485; stroke: rgba(255,255,255,.8); font-size: 13px; font-style: italic; }
+/* 图上的字不描白边：靠深色、加粗和底图分开；卫星图上换成白字，垫一层很淡的暗影 */
+.t河 { fill: #062f5c; font-size: 13px; font-style: italic; font-weight: 700; }
 .t河.han { fill: #0a2f66; font-weight: 700; }
-.t湖 { fill: #0b5485; stroke: rgba(255,255,255,.8); font-size: 12px; }
-.t山 { fill: #5a3416; stroke: rgba(255,250,240,.75); font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .22em; }
-.t地 { fill: #35543a; stroke: rgba(255,255,250,.62); font-family: var(--serif); font-weight: 700; font-size: 19px; letter-spacing: .42em; }
-.t城 { fill: #37464c; stroke: rgba(255,255,255,.85); font-size: 12px; }
-.t州 { fill: #4a1830; stroke: rgba(255,255,255,.78); font-family: var(--serif); font-weight: 700; letter-spacing: .14em; }
+.t湖 { fill: #062f5c; font-size: 12px; font-weight: 700; }
+.t山 { fill: #4d2b10; font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .22em; }
+.t地 { fill: #2b4a30; font-family: var(--serif); font-weight: 700; font-size: 19px; letter-spacing: .42em; }
+.t城 { fill: #26343a; font-size: 12px; font-weight: 600; }
+.t州 { fill: #4a1830; font-family: var(--serif); font-weight: 700; letter-spacing: .14em; }
 .sq { fill: #fff; stroke: #37464c; stroke-width: 1.4; }
 .pill { fill: var(--teal); stroke: #fff; stroke-width: 1.6; }
 .dot { fill: var(--teal); stroke: #fff; stroke-width: 2.4; }
@@ -122,7 +122,7 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .on .pill { stroke: #ffc74a; stroke-width: 3; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
 .on .dot.maybe { stroke: var(--amber); }
-.place { fill: #1d2b30; stroke: #fff; font-size: 14px; font-weight: 700; }
+.place { fill: #1d2b30; font-size: 14px; font-weight: 700; }
 .dim { opacity: .3; }
 svg a:focus { outline: none; }
 svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
@@ -130,14 +130,14 @@ svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
 
 /* 浅底图（素色、起伏）：疆域用实色 */
 .pale { background: #a8cfee; }
-.pale .t州 { fill: #221c18; stroke: rgba(255, 255, 255, .6); font-weight: 600; }
-.pale .t山, .pale .t地 { fill: #5d5a55; stroke: rgba(255, 255, 255, .6); font-weight: 500; }
-.pale .t河 { fill: #1f5fa8; stroke: rgba(255, 255, 255, .65); }
-.pale .t湖 { fill: #1f5fa8; }
-.t邻 { fill: #7a4a3a; stroke: rgba(255, 255, 255, .6); font-family: var(--serif); font-weight: 600; letter-spacing: .4em; }
-/* 卫星图底色深，字反白 */
+.pale .t州 { fill: #221c18; font-weight: 600; }
+.pale .t山, .pale .t地 { fill: #55514b; font-weight: 600; }
+.pale .t河, .pale .t湖 { fill: #134a86; }
+.t邻 { fill: #6e3f30; font-family: var(--serif); font-weight: 700; letter-spacing: .4em; }
+
 .sat { background: #2f669f; }
-.sat .halo { fill: #fff; stroke: rgba(10, 20, 25, .7); }
+.sat .halo { fill: #fff; }
+.sat #svg { filter: drop-shadow(0 0 1.2px rgba(0, 0, 0, .9)); }
 .sat .sq { stroke: #1d2b30; }
 .sat .bar path { stroke: #fff; }
 
