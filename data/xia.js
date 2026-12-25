@@ -125,7 +125,7 @@ addEra('xia', {
       find: '河南开封市 杼',
     },
     {
-      id: 'xia-xihe', zhou: '先后的都城', name: '西河', trad: '西河', src: 'zhushu', origin: '夏王胤甲迁到这里，后面几位夏王也住在这里，直到夏桀。',
+      id: 'xia-xihe', zhou: '先后的都城', name: '西河', trad: '西河', src: 'zhushu', origin: '夏王胤甲迁到这里。',
       text: '胤甲即位，居西河。',
       seat: { name: '西河', trad: '西河', sure: true, ev: [['zhushu', '胤甲即位，居西河', '原文直接写明。']] },
       now: {

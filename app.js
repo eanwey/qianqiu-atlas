@@ -310,7 +310,9 @@ function drawMarks() {
   const spots = u => u.id === picked ? u.pts : u.main ? [u.main] : [];   // 点开了才画出各种说法
   for (const u of units) for (const s of spots(u)) { const [x, y] = at(s.p); const r = far ? 5 : 8; taken.push([x - r, y - r, x + r, y + r]); }
 
-  if (era?.flat) nameStates();
+  // 选中的都城上下要写名字和今地，国名先让开
+  const mine = units.find(u => u.id === picked)?.main, room = mine && (([x, y]) => [x - 75, y - 40, x + 75, y + 34])(at(mine.p));
+  if (era?.flat) { if (room) taken.push(room); nameStates(); if (room) taken.splice(taken.indexOf(room), 1); }
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
   const named = u => u.id === picked || matches?.has(u.id) || (!matches && (era.flat || (zhou ? zhouOf(u.zhou).id === zhou : !far)));
@@ -322,11 +324,14 @@ function drawMarks() {
     let places = '';
     if (on) places = pts.map(([x, y], i) => {
       const text = (main ? '' : '一说') + (/^原/.test(seen[i].place) ? '' : '今') + seen[i].place, w = text.length * 14;
-      let side = main ? 0 : x === Math.min(...xs) ? -1 : x === Math.max(...xs) ? 1 : 0;
-      if (side < 0 ? x - 14 - w < left + 4 : x + 14 + w > W - 4) side = 0;
-      const tx = side ? x + side * 14 : Math.min(W - 4 - w / 2, Math.max(left + 4 + w / 2, x)), ty = y + (side ? 5 : 27);
-      const x0 = tx - (side < 0 ? w : side ? 0 : w / 2);
-      taken.push([x0, ty - 14, x0 + w, ty + 4]);
+      const first = main ? 0 : x === Math.min(...xs) ? -1 : x === Math.max(...xs) ? 1 : 0;
+      // 先放惯用的一侧；压到别的字或圆点，就换一侧、再往下挪
+      const tries = [[first, 0], [0, 0], [1, 0], [-1, 0], [0, 18], [1, 18], [-1, 18], [0, 36]].map(([side, dy]) => {
+        const tx = side ? x + side * 14 : Math.min(W - 4 - w / 2, Math.max(left + 4 + w / 2, x)), ty = y + dy + (side ? 5 : 27), x0 = tx - (side < 0 ? w : side ? 0 : w / 2);
+        return { side, tx, ty, b: [x0, ty - 14, x0 + w, ty + 4] };
+      });
+      const { side, tx, ty, b } = tries.find(t => free(t.b)) || tries[1];
+      taken.push(b);
       return `<text class="place halo" text-anchor="${['end', 'middle', 'start'][side + 1]}" x="${tx}" y="${ty}">${text}</text>`;
     }).join('');
     const size = on ? 16 : era.flat && far ? 14 : fs, h = size + 9, from = at(u.main.p);
@@ -415,7 +420,9 @@ function zoomed(f, px = cover() / 2 + W / 2, py = base() / 2) {
 // 现在该看哪里：郡国、州，或全国
 function target() {
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou);
-  return u ? focus(u) : p ? focusZhou(p) : home;
+  // 没有疆域图的时期，圆点挤在中原：先看圆点所在的一片，名字才写得下
+  const pts = era && !realm ? units.flatMap(u => u.main ? [u.main.p] : []) : [];
+  return u ? focus(u) : p ? focusZhou(p) : pts.length ? fit(pts, 320) : home;
 }
 let roamed = false;   // 自己拖过或缩放过，就不再替人重新取景
 function resize() {
@@ -455,6 +462,7 @@ function clearPick() { clearTimeout(later); history.replaceState(null, '', era ?
 
 $('in').onclick = () => { roamed = true; go(zoomed(1.6)); };
 $('out').onclick = () => { roamed = true; go(zoomed(1 / 1.6)); };
+$('china').onclick = () => { clearPick(); go(home); };
 $('fold').onclick = () => fold(!document.body.classList.contains('folded'));
 // 全屏：先收起资料栏，让地图铺满窗口；浏览器允许的话再真正全屏。退出后恢复原来的样子
 let wide = false, before = false;
