@@ -79,7 +79,7 @@ function zhouView(p) {
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
   ${rows(list)}
   ${p.text ? `<p class="text old">${esc(p.text)}</p>
-  <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。原书在每州末尾自己写的总数，和各郡国相加一致。</p>` : ''}`;
+  <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。'}</p>` : ''}`;
 }
 function unitView(u) {
   const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u;
@@ -165,6 +165,7 @@ const REALMS = {
   xin: typeof REALM_XIHAN === 'undefined' ? null : asOne(REALM_XIHAN, '新', '#8fb86a'),
   qin: typeof REALM_QIN === 'undefined' ? null : REALM_QIN,
   sanguo: typeof REALM_SANGUO === 'undefined' ? null : REALM_SANGUO,
+  xijin: typeof REALM_XIJIN === 'undefined' ? null : REALM_XIJIN,
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
 };
@@ -248,7 +249,11 @@ function drawRealm(k) {
   ctx.setLineDash([]);
 }
 
-const focusZhou = p => fit(units.filter(u => u.zhou === p.name).flatMap(u => u.pts.map(s => s.p)), 300);
+const focusZhou = p => {
+  const pts = units.filter(u => u.zhou === p.name).flatMap(u => u.pts.map(s => s.p)), s = realm?.states.find(s => s.name === p.name);
+  // 一个圆点都没有的州，看图上那一州的中间一块
+  return fit(pts.length || !s ? pts : [[s.at[0] - s.r, s.at[1] - s.r], [s.at[0] + s.r, s.at[1] + s.r]], 300);
+};
 const whole = () => { const k = least(); return { x: -cover() / 2 / k, y: -300 + (H - base()) / 2 / k, k: 0 }; };
 
 function drawLand() {

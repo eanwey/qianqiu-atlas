@@ -67,7 +67,7 @@ for (const era of Object.values(ERAS)) {
     }
     if (u.n.every(v => v === null)) continue;   // 秦和楚汉没有留下数字
     const read = re => { const m = u.text.match(re); return m ? toNumber(m[1]) : null; };
-    const inText = [read(new RegExp(`雒陽(?:東北|東南|西北|西南|東|南|西|北)(${NUM})里`)), read(new RegExp(`(${NUM})城`)) ?? read(new RegExp(`縣(${NUM})：`)), read(new RegExp(`[户戶戸](${NUM})`)), read(new RegExp(`口(${NUM})`))];
+    const inText = [read(new RegExp(`雒陽(?:東北|東南|西北|西南|東|南|西|北)(${NUM})里`)), read(new RegExp(`(${NUM})城`)) ?? read(new RegExp(`縣(${NUM})：`)) ?? read(new RegExp(`統縣(${NUM})`)) ?? read(new RegExp(`統(${NUM})縣`)), read(new RegExp(`[户戶戸](${NUM})`)), read(new RegExp(`口(${NUM})`))];
     if (inText[1] === null && u.textNote) inText[1] = u.n[1];   // 居延属国原文写“一郡”，页面上已注明
     need(String(inText) === String(u.n), `${name}：数字和原文不符 ${inText} / ${u.n}`);
   }
@@ -79,7 +79,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['sanguo', 16], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['xijin', 172], ['sanguo', 16], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 need([...SIMPLE].length % 2 === 0 && [...SIMPLE].every((c, i, a) => i % 2 || (c !== a[i + 1] && a.indexOf(c) === i)), '繁简对照表没有成对，或有重复');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
