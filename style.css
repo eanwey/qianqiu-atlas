@@ -55,6 +55,10 @@ h3 { margin: 18px 0 4px; font: 700 15px/1.6 var(--sans); color: var(--main); }
 .text { margin: 4px 0 0; padding: 10px 14px; border-left: 4px solid #b9a77f; background: var(--wash); font: 18px/1.85 var(--serif); }
 details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 summary { cursor: pointer; color: var(--link); font-weight: 700; }
+/* 今地的地图链接 */
+.maps { margin: 10px 0 0; }
+.maps b { font-size: 14px; }
+.maps p { margin: 2px 0 0; }
 .ev { margin: 12px 0 0; }
 .ev b { font-size: 14px; }
 .ev ul { margin: 0; padding: 0; list-style: none; }
