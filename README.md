@@ -19,6 +19,14 @@
 
 <table align="center">
   <tr>
+    <th>春秋</th>
+    <th>战国</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/chunqiu.jpg" width="400" alt="春秋二十一国的都城和疆域"></td>
+    <td><img src="docs/images/zhanguo.jpg" width="400" alt="战国十六国的都城和疆域"></td>
+  </tr>
+  <tr>
     <th>秦</th>
     <th>楚汉</th>
   </tr>
