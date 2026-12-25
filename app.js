@@ -164,6 +164,7 @@ const REALMS = {
   xihan: typeof REALM_XIHAN === 'undefined' ? null : REALM_XIHAN,
   xin: typeof REALM_XIHAN === 'undefined' ? null : asOne(REALM_XIHAN, '新', '#8fb86a'),
   qin: typeof REALM_QIN === 'undefined' ? null : REALM_QIN,
+  sanguo: typeof REALM_SANGUO === 'undefined' ? null : REALM_SANGUO,
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
 };

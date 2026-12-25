@@ -5,6 +5,6 @@ for(const e of Object.values(X.ERAS)){for(const k of ['name','when','intro','top
 for(const u of e.units){for(const k of ['name','origin','textNote','king','zhou'])add(u[k]);add(u.seat.name);add(u.now.say);add(u.now.why);add(u.now.atlas);if(u.src[0]==='w')add(u.text);const evs=[...u.seat.ev,...(u.now.ev||[]),...(u.founded?.ev||[]),...u.now.spots.flatMap(s=>s.ev)];add(u.founded?.say);for(const s of u.now.spots){add(s.place);add(s.note)}for(const v of evs){add(v[2]);if(v[0][0]==='w')add(v[1])}}}
 for(const s of Object.values(X.SOURCES)){add(s.title);add(s.by)}for(const p of X.PERIODS)add(p.name);
 for(const m of B.matchAll(/"([^"]*\p{Script=Han}[^"]*)"/gu))add(m[1]);
-for(const n of ['realm.js','realm-xihan.js','realm-qin.js','realm-zhanguo.js','realm-chunqiu.js'])for(const m of fs.readFileSync(n,'utf8').matchAll(/"name":"([^"]+)"/g))add(m[1]);
+for(const n of ['realm.js','realm-xihan.js','realm-sanguo.js','realm-qin.js','realm-zhanguo.js','realm-chunqiu.js'])for(const m of fs.readFileSync(n,'utf8').matchAll(/"name":"([^"]+)"/g))add(m[1]);
 for(const s of ['app.js','index.html'])for(const l of fs.readFileSync(s,'utf8').split('\n')){const c=l.replace(/^\s*\/\/.*$|\s\/\/ .*$/,'');for(const m of c.matchAll(/[^\x00-\x7f][^`'"<>]*/g))add(m[0])}
 console.log(JSON.stringify([...S]))
