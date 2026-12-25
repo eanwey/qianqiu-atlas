@@ -71,7 +71,7 @@ const seatWord = () => era.seat || '治所';
 const title = u => u.king ? `${u.name === '西楚' ? `${named('西楚')}霸王` : named(u.name) + '王'} ${named(u.king)}` : named(u.name);
 const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i><b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord()}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
 const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
-const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--teal)';
+const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--main)';
 function listView() {
   if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${Object.entries(ERAS).sort((a, b) => a[1].at - b[1].at).map(([id, e]) => `<li><a href="#${id}"><i></i><b>${named(e.name)}</b><span>${e.intro}</span></a></li>`).join('')}</ul>`;
   if (matches) return rows(units.filter(u => matches.has(u.id)));
