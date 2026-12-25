@@ -138,6 +138,7 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | `data/` | 郡国、引文和出处。东汉每州一个文件，其余时期各一个；公用的在 `common.js`，年号和君主在 `nianhao.js`，简繁对照在 `fanti.js` |
 | `basemap.js`、`basemap-near.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；最细的河流在 `basemap-near.js`，近看才画；里面的 `flat/`、`plain/`、`sat/` 是素色、起伏、卫星三套 |
 | `portraits/`、`data/portraits.js` | 君主的画像（公有领域）和它们的出处；点开某一年才载入 |
+| `emblems/`、`data/emblems.js` | 旗帜和用本国文字写的国号，以及它们的出处；点开某一年才载入 |
 | `realm.js`、`realm-*.js` | 东汉和其他时期的疆域；删掉哪个，页面就不显示哪个时期的疆域 |
 | `check.js` | 检查数据 |
 | `tools/` | 生成底图、水系、简繁对照、拼音、年号和君主的脚本，用法写在各文件开头 |
@@ -172,6 +173,6 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | --- | --- |
 | 代码：`index.html`、`style.css`、`app.js`、`check.js`、`tools/` | [MIT](LICENSE) |
 | 整理的资料和说明：`data/`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
-| 第三方数据：`basemap.js`、`basemap-near.js`、`terrain/`、`portraits/`、`realm*.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
+| 第三方数据：`basemap.js`、`basemap-near.js`、`terrain/`、`portraits/`、`emblems/`、`realm*.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
 
 疆域、州界和东汉黄河（`realm*.js`）照现代图集描绘，本项目不对它授予任何许可。

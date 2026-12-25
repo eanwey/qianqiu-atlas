@@ -1,8 +1,8 @@
 ﻿千秋舆图 Qianqiu Atlas：第三方数据声明 / Third-party notices
 
-basemap.js、basemap-near.js、terrain/、realm*.js、portraits/ 和 docs/images/ 含有第三方数据，不在本项目的
+basemap.js、basemap-near.js、terrain/、realm*.js、portraits/、emblems/ 和 docs/images/ 含有第三方数据，不在本项目的
 MIT 和 CC BY-SA 4.0 许可范围内，按下面各自的条件使用。
-basemap.js, basemap-near.js, terrain/, realm*.js, portraits/ and docs/images/ contain third-party material.
+basemap.js, basemap-near.js, terrain/, realm*.js, portraits/, emblems/ and docs/images/ contain third-party material.
 They are not covered by this project's MIT and CC BY-SA 4.0 licences and stay
 under the terms below.
 
@@ -101,3 +101,23 @@ portraits/chen-shubao.webp  File:Chen Shubao.jpg  https://commons.wikimedia.org/
 portraits/yuwen-yong.webp  File:Zhou Wu Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529497
 portraits/yang-jian.webp  File:Sui Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1323686450
 portraits/yang-guang.webp  File:Sui Yangdi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529473
+
+
+8. 旗帜和本国文字的国号 / Flags and state names in their own scripts (emblems/)
+
+取自维基共享资源，缩小过；下面是每张的原文件、作者、许可和固定版本。
+From Wikimedia Commons, scaled down; original file, author, licence and fixed revision:
+
+emblems/shang.png  File:Shang (Chinese characters).svg  White whirlwind  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1084858851
+emblems/zhou.png  File:周-bronze.svg  Digital file creation, see the contributor names shown in the “User” column of t  Public domain  https://commons.wikimedia.org/w/index.php?oldid=709168003
+emblems/xixia.png  File:Western Xia 1.svg  Stevenliuyi  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1157569107
+emblems/liao.png  File:契丹國.png  User:Jason22  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1288888034
+emblems/jin.png  File:Amba-an Ancu-un.svg  Zhanglide  CC BY-SA 4.0  https://commons.wikimedia.org/w/index.php?oldid=1165505238
+emblems/qing-flag.webp  File:Flag of China (1889–1912).svg  Original: zh:清朝政府 Vector:  Sodacan  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1319430549
+
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/  CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+emblems/qing-script.png, emblems/yuan-script.png：本站照维基百科“清朝”“元朝”固定版本里的满文、蒙古文，
+用 Windows 自带的 Mongolian Baiti 字体排成图片，文字见 data/emblems.js。
+Typeset here from the Manchu and Mongolian text in fixed revisions of the Chinese
+Wikipedia articles on the Qing and Yuan, using the Mongolian Baiti system font.

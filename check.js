@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -60,6 +60,13 @@ for (const [name, [file, rev, quote]] of Object.entries(PORTRAITS.of)) {
   quotes.push({ where: `画像 ${name}`, src: PORTRAITS.src, quote });
 }
 need(fs.readdirSync(path.join(__dirname, 'portraits')).length === Object.keys(PORTRAITS.of).length, 'portraits 里的图和 data/portraits.js 对不上');
+// 旗帜和本国文字的国号：政权要在名单里，图要在 emblems/ 里，引文要在出处里
+addEvidence('旗帜', EMBLEMS.flag.ev);
+for (const [name, file, rev, , src, quote, from, to] of EMBLEMS.rows) {
+  need(REGIMES.some(r => r.name === name) && fs.existsSync(path.join(__dirname, 'emblems', file)) && (rev > 0 || EMBLEMS.text[file]) && (from === undefined || from <= to), `旗帜和国号 ${name}：名单里没有这个政权，或没有图`);
+  addEvidence(`旗帜和国号 ${name}`, [[src, quote]]);
+}
+need(fs.readdirSync(path.join(__dirname, 'emblems')).length === EMBLEMS.rows.length, 'emblems 里的图和 data/emblems.js 对不上');
 const every = Object.values(ERAS).flatMap(e => e.units);
 // 时期、州、郡国的编号都用在网址里，不能重复
 const ids = [...Object.keys(ERAS), ...Object.values(ERAS).flatMap(e => e.groups).map(g => g.id), ...every.map(u => u.id)];
