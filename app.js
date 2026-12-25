@@ -346,14 +346,16 @@ const LABEL = { e: [13, 0, 0], w: [-13, 0, -1], n: [0, -24, -.5], s: [0, 24, -.5
 const probe = document.createElement('canvas').getContext('2d');
 const homeOf = u => realm.rough ? null : u.main.home !== undefined ? u.main.home : u.main.home = realm.states.find(s => probe.isPointInPath(s.path, ...u.main.p)) || null;
 const within = (b, s) => [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [(b[0] + b[2]) / 2, b[1]], [(b[0] + b[2]) / 2, b[3]]].every(([x, y]) => probe.isPointInPath(s.path, (x - W / 2) / view.k + view.x, (y - H / 2) / view.k + view.y));
+// 放大到 1 公里 1 个像素以上，名字和圆点一起慢慢变大，放到最大时是 1.6 倍：整层照 1/z 的尺寸排，再由 viewBox 放大
+const lens = () => { const z = 1 + .6 * Math.max(0, Math.log(view.k) / Math.log(9)); return { z, W: W / z, H: H / z, at: p => at(p).map(v => v / z) }; };
 function drawMarks() {
-  const { k } = view, out = [], taken = [], left = cover(), low = base(), box = $('map').getBoundingClientRect();
+  const { k } = view, { z, W, H, at } = lens(), out = [], taken = [], left = cover() / z, low = base() / z, box = $('map').getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const claim = b => free(b) && taken.push(b);
   for (const el of document.querySelectorAll('.tools .grp, .key, #fold')) {
     const r = el.getBoundingClientRect();
     // 手机上图例在地图外面
-    if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
+    if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top].map(v => v / z));
   }
   taken.push([left, low - 40, left + 230, low]);
   const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked) || (b.early || 0) - (a.early || 0));
@@ -361,10 +363,10 @@ function drawMarks() {
   const written = new Set();
   // 州名：字随州的大小变，太小或放得太大就不写
   const nameStates = () => { if (realm && show.realm && k < 1.6) for (const s of realm.states) {
-    const room = s.r * k * .55, px = Math.min(realm.states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const room = s.r * k / z * .55, px = Math.min(realm.states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
     const p = zhouOf(s.name) || units.find(u => u.name === s.name), w = px * (s.name.length + .5), h = px * 1.35;
     // 战国、春秋的国名要让开都城的圆点，在疆域里挪一挪
-    const spot = room < 6 ? null : (era.flat ? [[0, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]] : [[0, 0]]).map(([a, b]) => [x0 + a * s.r * k, y0 + b * s.r * k]).find(([x, y]) => claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2]));
+    const spot = room < 6 ? null : (era.flat ? [[0, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]] : [[0, 0]]).map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).find(([x, y]) => claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2]));
     if (!spot) continue;
     const [x, y] = spot;
     written.add(s.name);
@@ -410,7 +412,7 @@ function drawMarks() {
       const [dx, dy, ax] = LABEL[side], x = from[0] + dx + ax * w, y = from[1] + dy - h / 2;
       // 选中的一定要写名字：都被挡住时放回上方
       const b = [x - 2, y - 1, x + w + 2, y + h + 1];
-      if (strict && !within(b, home)) continue;
+      if (strict && !within(b.map(v => v * z), home)) continue;
       if (!claim(b)) { if (on && !strict && name === names[names.length - 1] && i === sides.length - 1) taken.push(b); else continue; }
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
@@ -460,7 +462,7 @@ function drawMarks() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // 重画会丢掉键盘焦点，记下来再还回去
   const focused = svg.contains(document.activeElement) && document.activeElement.getAttribute('href');
-  const all = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${low - 18})"><path d="M0-6V0H${span * k}V-6"/><text class="place halo" x="${span * k + 8}" y="3">${span} 公里</text></g>`;
+  const all = (far ? marks + out.join('') : out.join('') + marks) + `<g class="bar" transform="translate(${left + 18} ${low - 18})"><path d="M0-6V0H${span * k / z}V-6"/><text class="place halo" x="${span * k / z + 8}" y="3">${span} 公里</text></g>`;
   svg.innerHTML = hant ? all.replace(/(>|aria-label=")([^<>"]+)/g, (_, a, b) => a + say(b)) : all;
   if (focused) svg.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
   marksAt = view; svg.style.transform = ''; stale = false;
