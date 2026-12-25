@@ -55,6 +55,8 @@ for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年
   need(kind === '年号' || !more || /约|約|左右/.test(quote), `${where}：标了“约”，引文里没有`);
 }
 // 国和州的更多情况：名字要在那几个时期里有，每句话后面要有引文
+for (const r of MORE.reigns) for (const k of r.rulers) { need(k[1] <= k[2] && SOURCES[r.src], `补的君主 ${k[0]}：年份或出处不对`); addEvidence(`补的君主 ${k[0]}`, [[r.src, k[3]]]); }
+need(MORE.chuhan.say && MORE.chuhan.grade, '楚汉君主的说明不全'); addEvidence('楚汉君主的说明', MORE.chuhan.ev);
 for (const n of MORE.years) { need(n.y >= PERIODS[0].from && n.short && n.say, `年份 ${n.y} 的说明不全`); addEvidence(`年份 ${n.y}`, n.ev); }
 for (const [kind, list] of [['国', MORE.states], ['州', MORE.zhou]]) for (const g of list) {
   const eras = kind === '国' ? ['chunqiu', 'zhanguo', ...(g.eras || [])] : ['donghan', 'xihan'];

@@ -654,15 +654,17 @@ let FIRST_ERA_YEAR;   // 最早的年号是哪一年，名单载入以后才知�
 const MAIN = '商 周 秦 西汉 新朝 更始 东汉 曹魏 蜀汉 孙吴 西晋 东晋 宋 齐 梁 陈 北魏 东魏 西魏 北齐 北周 隋朝 唐朝 武周 后梁 后唐 后晋 后汉 后周 北宋 南宋 辽朝 西夏 金朝 元朝 明朝 清朝'.split(' ');
 function reigning(y) {
   const out = [];
-  for (const r of REGIMES) {
+  // 楚汉之际名单里没有：项羽照《史记》补；其余的王只在分封那一年，取楚汉图上各国的王
+  const more = typeof MORE === 'undefined' ? [] : [...MORE.reigns, ...(y === ERAS.chuhan?.at ? ERAS.chuhan.units.filter(u => !['西楚', '汉'].includes(u.name)).map(u => ({ name: u.name, src: u.src, rulers: [[u.king, y, y, u.text]], eras: [] })) : [])];
+  for (const r of [...REGIMES, ...more]) {
     const pick = list => list.filter(x => x[1] <= y && y <= x[2]).map(x => ({ x, src: r.src, all: list })), rulers = pick(r.rulers), eras = pick(r.eras);
     if (!rulers.length && !eras.length) continue;
     const last = out[out.length - 1];
     // 西汉的君主出自两份名单（武帝以前、以后），并成一段
-    if (last?.name === r.name) { last.rulers.push(...rulers); last.eras.push(...eras); } else out.push({ name: r.name, rulers, eras });
+    if (last?.name === r.name) { last.rulers.push(...rulers); last.eras.push(...eras); } else out.push({ name: r.name, rulers, eras, late: more.indexOf(r) > 0 });
   }
   // 秦统一以前的宋、齐、陈和后世的朝代同名，另排：先周王，再大国
-  const order = y > -221 ? MAIN : '商 周 秦 齐 晋 楚 秦国 魏 赵 韩 燕'.split(' '), rank = r => order.includes(r.name) ? order.indexOf(r.name) : 99;
+  const order = y > -221 ? MAIN : '商 周 秦 齐 晋 楚 秦国 魏 赵 韩 燕'.split(' '), rank = r => r.late ? 100 : order.includes(r.name) ? order.indexOf(r.name) : 99;   // late：楚汉之际项羽封的王，排在最后
   return out.sort((a, b) => rank(a) - rank(b));
 }
 // 第几年从起用那年数起；中间改过元又改回来的（东汉中平、西晋永安），接着前一段数
@@ -697,6 +699,7 @@ function yearBox(y) {
   ${all.some(r => r.eras.length) ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
   ${all.some(r => r.rulers.some(k => faces()[k.x[0]])) ? `<p class="why">${PORTRAITS.say}${badge(PORTRAITS.grade)}${PORTRAITS.copy}其余君主的画像还没有收。</p>${evidence('', PORTRAITS.ev)}` : ''}
   ${all.some(r => emblemsOf(r.name, y).some(e => e[6])) ? `<p class="why">${EMBLEMS.flag.say}${badge(EMBLEMS.flag.grade)}</p>${evidence('', EMBLEMS.flag.ev)}` : ''}
+  ${all.some(r => r.name === '西楚') ? `<p class="why">${MORE.chuhan.say}${badge(MORE.chuhan.grade)}</p>${evidence('', MORE.chuhan.ev)}` : ''}
   ${all.some(r => r.rulers.some(k => k.x[4])) ? '<p class="why">出处在这些年份前写着“约”，不是确数，这里照出处写。</p>' : ''}
   <p class="note">君主和年号照抄 ${link('wNianhao')}和${link('wJunzhu')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。汉武帝以前只有商、周、称王以后的战国七国、秦和西汉。春秋图上的诸侯国照抄 ${link('wZhuhou')}的固定版本，只收在位到前 770 年以后、起止年都写明的君主；一格里写了两种年份的，取前一种，另一种留在引文里。楚武王以前的楚君没有收。</p>
   ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, [...r.rulers, ...r.eras].flatMap(k => [[k.src, k.x[3]], ...(k.x[6] ? [[k.src, k.x[6]]] : [])]))).join('')}</details>` : ''}`;

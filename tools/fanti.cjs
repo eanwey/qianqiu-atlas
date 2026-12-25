@@ -8,5 +8,5 @@ for(const s of Object.values(X.SOURCES)){add(s.title);add(s.by)}for(const p of X
 for(const m of B.matchAll(/"([^"]*\p{Script=Han}[^"]*)"/gu))add(m[1]);
 for(const n of ['realm.js','realm-xihan.js','realm-sanguo.js','realm-xijin.js','realm-qin.js','realm-zhanguo.js','realm-chunqiu.js','realm-early.js'])for(const m of fs.readFileSync(n,'utf8').matchAll(/"name":"([^"]+)"/g))add(m[1]);
 for(const s of ['app.js','index.html'])for(const l of fs.readFileSync(s,'utf8').split(/\r?\n/)){const c=l.replace(/^\s*\/\/.*$|\s\/\/ .*$/,'');for(const m of c.matchAll(/[^\x00-\x7f][^`'"<>]*/g))add(m[0])}
-add(X.MORE.say);for(const n of X.MORE.years){add(n.short);add(n.say)}for(const r of X.REGIMES)for(const e of r.eras)add(e[5]);for(const g of [...X.MORE.states,...X.MORE.zhou])for(const f of g.facts)add(f[0]);
+add(X.MORE.say);add(X.MORE.chuhan.say);for(const r of X.MORE.reigns){add(r.name);for(const k of r.rulers)add(k[0])}for(const n of X.MORE.years){add(n.short);add(n.say)}for(const r of X.REGIMES)for(const e of r.eras)add(e[5]);for(const g of [...X.MORE.states,...X.MORE.zhou])for(const f of g.facts)add(f[0]);
 console.log(JSON.stringify([...S]))
