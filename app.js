@@ -54,14 +54,14 @@ const about = () => `<details><summary>资料说明</summary>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(era.shared).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
   ${realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : '和州界' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
-  <p class="note">对照图集：${era.atlas}${realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画对照图集支持的一说，图集没有表示的画列在最前的一说；点开后都画出来。</p>
+  <p class="note">对照图集：${era.atlas}${realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画${era.whole ? '列在最前的一说' : '对照图集支持的一说，图集没有表示的画列在最前的一说'}；点开后都画出来。</p>
   <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>${['wChunqiu', 'wZhanguo', 'wXichu'].map(k => `、<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`).join('')}。夏、商、西周的年份是夏商周断代工程推算的，学界还有争论。</p>
   <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：NASA Blue Marble，取自 GIBS（公有领域）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
 
 const seatWord = () => era.seat || '治所';
 const title = u => u.king ? `${u.name === '西楚' ? '西楚霸王' : u.name + '王'} ${u.king}` : u.name;
-const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i><b>${title(u)}</b><span>${seatWord()}${u.seat.name}，${u.now.say}</span></a></li>`).join('')}</ul>`;
+const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i><b>${title(u)}</b><span>${u.seat.name === u.name ? '' : `${seatWord()}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
 const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
 const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--teal)';
 function listView() {
@@ -537,7 +537,7 @@ function mark(y) {
   for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
   $('year').value = say(said(y));
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  write('tell', p.era ? `<b>${where}</b>。${y === ERAS[p.era].at ? '' : '地图画的是'}${ERAS[p.era].when}${y === ERAS[p.era].at ? '' : '的样子'}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  write('tell', p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === ERAS[p.era].at ? ERAS[p.era].when : `地图画的是${ERAS[p.era].when}的样子`}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
 }
 function setEra(id) {
   era = id ? prepare(id) : null;
@@ -611,7 +611,7 @@ $('q').addEventListener('input', () => {
   const typedWords = $('q').value.trim().split(/\s+/).filter(Boolean).map(w => w.length > 2 ? w.replace(/[市省县縣]$/, '') : w).map(plainOf);
   matches = typedWords.length ? new Set(units.filter(u => typedWords.every(w => plainOf(words0(u)).includes(w))).map(u => u.id)) : null;
   write('found', !matches ? '' : !era ? '这一段还没有资料，先在时间轴上换到有资料的时期。' : matches.size ? `找到 ${matches.size} 个${era.unit}`
-    : `${era.name}没有找到“${$('q').value.trim()}”。这里只收了${era.unit}和它们的${seatWord()}${era.city ? '，没有收下面的县' : ''}。`);
+    : `${era.name}没有找到“${$('q').value.trim()}”。这里只收了${era.unit}${era.unit === seatWord() ? '' : `和它们的${seatWord()}`}${era.city ? '，没有收下面的县' : ''}。`);
   if (zhou) clearPick(); else { showPanel(); draw(); }
   if (!matches) $('found').textContent = '';
 });

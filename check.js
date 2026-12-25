@@ -41,6 +41,9 @@ for (const p of PERIODS) {
   need(!p.era || (ERAS[p.era] && ERAS[p.era].at >= p.from && ERAS[p.era].at <= p.to), `时间轴 ${p.name}：地图的年份不在这个朝代里`);
 }
 const every = Object.values(ERAS).flatMap(e => e.units);
+// 时期、州、郡国的编号都用在网址里，不能重复
+const ids = [...Object.keys(ERAS), ...Object.values(ERAS).flatMap(e => e.groups).map(g => g.id), ...every.map(u => u.id)];
+need(new Set(ids).size === ids.length, `编号重复：${ids.filter((id, i) => ids.indexOf(id) !== i)}`);
 for (const era of Object.values(ERAS)) {
   for (const [key, s] of Object.entries(era.shared)) {
     need(GRADES.includes(s.grade), `${era.name} ${key}：等级不对`);
@@ -48,7 +51,6 @@ for (const era of Object.values(ERAS)) {
   }
   for (const u of era.units) {
     const { now } = u, name = `${era.name} ${u.name}`;
-    need(every.filter(x => x.id === u.id).length === 1, `${u.id}：编号重复`);
     need(era.groups.some(p => p.name === u.zhou), `${name}：没有这个上一级 ${u.zhou}`);
     need(now.why && now.atlas && now.say, `${name}：没有写怎么推的`);
     need(now.spots.length || now.grade === '不详', `${name}：没有位置，等级应该是不详`);
@@ -75,14 +77,14 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['donghan', 105], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['donghan', 105], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 need([...SIMPLE].length % 2 === 0 && [...SIMPLE].every((c, i, a) => i % 2 || (c !== a[i + 1] && a.indexOf(c) === i)), '繁简对照表没有成对，或有重复');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
 function plain(wikitext) {
   let t = wikitext.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g, '')
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
-    .replace(/\{\{(?:YL|annotate|\*)\|([^{}|]*)(?:\|[^{}]*)?\}\}/g, '$1');
+    .replace(/\{\{(?:YL|annotate|專|\*)\|([^{}|]*)(?:\|[^{}]*)?\}\}/g, '$1');
   return hanOnly(t);
 }
 

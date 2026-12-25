@@ -59,6 +59,8 @@ const SOURCES = {
   zuoZhao: { by: '旧题左丘明', title: '《春秋左氏傳》昭公', site: WS, rev: 12657085 },
   zuoDing: { by: '旧题左丘明', title: '《春秋左氏傳》定公', site: WS, rev: 2371915 },
   zuoAi: { by: '旧题左丘明', title: '《春秋左氏傳》哀公', site: WS, rev: 7908334 },
+  zuoShu14: { by: '晋·杜预注，唐·孔颖达疏', title: '《春秋左傳正義》卷十四', site: WS, rev: 7910443 },
+  zhushu: { by: '战国·魏国史官，清·朱右曾、王国维辑', title: '《古本竹書紀年輯校》', site: WS, rev: 2014139 },
   mengLiang: { by: '战国·孟子', title: '《孟子》梁惠王下', site: WS, rev: 2636980 },
   sanjia2: { by: '汉·司马迁，三家注', title: '《史記三家註》卷2·夏本纪', site: WS, rev: 2533437 },
   sanjia3: { by: '汉·司马迁，三家注', title: '《史記三家註》卷3·殷本纪', site: WS, rev: 2514681 },
@@ -128,9 +130,9 @@ const atlasOf = (title, pages, scale = '1:12,500,000') => `${title}${pages}，�
 
 // 时间轴。era 是已经做好的时期，没有 era 的还没做；ev 是出处里的那一行（不写 src 就是 wDynasty），起止年要和它一致。
 const PERIODS = [
-  { name: '夏', from: -2070, to: -1600, ev: '夏朝……公元前2070年……公元前1600年' },
-  { name: '商', from: -1600, to: -1046, ev: '商朝，子，華夏，公元前1600年……公元前1046年' },
-  { name: '西周', from: -1046, to: -771, ev: '西周與東周統稱為周朝，姬，華夏，公元前1046年……公元前771年' },
+  { name: '夏', from: -2070, to: -1600, era: 'xia', ev: '夏朝……公元前2070年……公元前1600年' },
+  { name: '商', from: -1600, to: -1046, era: 'shangchao', ev: '商朝，子，華夏，公元前1600年……公元前1046年' },
+  { name: '西周', from: -1046, to: -771, era: 'xizhou', ev: '西周與東周統稱為周朝，姬，華夏，公元前1046年……公元前771年' },
   { name: '春秋', from: -770, to: -476, era: 'chunqiu', src: 'wChunqiu', ev: '春秋時期，公元前770年，公元前476年' },
   { name: '战国', from: -475, to: -221, era: 'zhanguo', src: 'wZhanguo', ev: '戰國時期，前475年……前221年' },
   { name: '秦', from: -221, to: -207, era: 'qin', ev: '秦朝……公元前221年，公元前207年' },
