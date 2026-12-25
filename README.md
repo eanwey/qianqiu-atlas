@@ -136,6 +136,7 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | --- | --- |
 | `index.html`、`style.css`、`app.js` | 页面结构、样式、地图和搜索。`index.html` 先列第一幅图要用的文件，其余的列在 `LATER` 里，画出第一幅图以后才载入 |
 | `data/` | 郡国、引文和出处。东汉每州一个文件，其余时期各一个；公用的在 `common.js`，年号和君主在 `nianhao.js`，简繁对照在 `fanti.js` |
+| `coast.js` | 今天的海岸线。网页照它把海再涂一遍，疆域的颜色就不会画到海上；`terrain/sea.webp` 和 `terrain/sat/sea.webp` 是涂海用的颜色 |
 | `basemap.js`、`basemap-near.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；最细的河流在 `basemap-near.js`，近看才画；里面的 `flat/`、`plain/`、`sat/` 是素色、起伏、卫星三套 |
 | `portraits/`、`data/portraits.js` | 君主的画像（公有领域）和它们的出处；点开某一年才载入 |
 | `emblems/`、`data/emblems.js` | 旗帜和用本国文字写的国号，以及它们的出处；点开某一年才载入 |
@@ -165,7 +166,7 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | 简繁对照 | 用 [OpenCC](https://github.com/BYVoid/OpenCC) 生成后核对 | Apache-2.0 |
 | 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可，不能当成单独的数据再分发 |
 | 湖泊、山名、城市 | [Natural Earth](https://www.naturalearthdata.com/) | 公有领域 |
-| 云南和四川的湖 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) | ODbL |
+| 云南和四川的湖，海岸线 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) | ODbL |
 | 疆域、州界、东汉黄河、四周族名 | 照现代图集的《夏商周三代圖》《周初封建圖》《春秋列國圖》《戰國七雄圖》《秦代統一圖》《西漢疆域圖》《東漢疆域圖》《三國鼎立圖》《西晉統一圖》描绘 | 图集的版权属于原作者 |
 
 ## 许可
@@ -174,6 +175,6 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | --- | --- |
 | 代码：`index.html`、`style.css`、`app.js`、`check.js`、`tools/` | [MIT](LICENSE) |
 | 整理的资料和说明：`data/`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
-| 第三方数据：`basemap.js`、`basemap-near.js`、`terrain/`、`portraits/`、`emblems/`、`realm*.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
+| 第三方数据：`basemap.js`、`basemap-near.js`、`terrain/`、`portraits/`、`emblems/`、`realm*.js`、`coast.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
 
 疆域、州界和东汉黄河（`realm*.js`）照现代图集描绘，本项目不对它授予任何许可。

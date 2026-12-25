@@ -170,6 +170,7 @@ function trace(path, deltas, close) {
 const riverPaths = Array.from({ length: 6 }, () => new Path2D());
 for (const [w, d] of RIVERS) trace(riverPaths[w], d);   // 最细的两级在 basemap-near.js，近看才画，后载入
 const lakePath = new Path2D(), lakeNames = [];
+let seaNear = null, seaFar = null; const seas = {};   // 今天的海（图框减去 coast.js 的陆地），近看和远看各一份
 for (const [name, d] of LAKES) {
   trace(lakePath, d, true);
   if (!name) continue;
@@ -181,7 +182,7 @@ for (const [name, d] of LAKES) {
 // 新朝没有单独的图：沿用西汉的疆域，合成一块。新朝改了州制，所以不画州界；西域照旧单列
 function asOne(R, name, color) {
   const west = R.states.filter(s => s.name === '西域'), keep = new Set(west.flatMap(s => s.rings.flat()).map(i => i < 0 ? ~i : i));
-  return { ...R, edges: R.edges.map(([kind, d], i) => [kind === '州' ? keep.has(i) ? '界' : '' : kind, d]), states: [...west, { name, color, at: [640, -250], r: 700, rings: R.states.filter(s => s.name !== '西域').flatMap(s => s.rings) }] };
+  return { ...R, edges: R.edges.map(([kind, d], i) => [kind === '州' ? keep.has(i) ? '界' : '' : kind, d]), states: [...west, { name, color, at: [640, -250], r: 700, rings: R.states.filter(s => s.name !== '西域').flatMap(s => s.rings), more: R.states.filter(s => s.name !== '西域').flatMap(s => s.more || []) }] };
 }
 // 疆域：哪个时期的 realm 文件不在，就不画哪个
 const REALMS = () => ({
@@ -203,6 +204,7 @@ function buildRealm(R) {
   const states = R.states.map(s => {
     const path = new Path2D();
     for (const ring of s.rings) { ring.flatMap(i => i < 0 ? [...lines[~i]].reverse() : lines[i]).forEach((p, j) => j ? path.lineTo(...p) : path.moveTo(...p)); path.closePath(); }
+    for (const d of s.more || []) { line(d).forEach((p, j) => j ? path.lineTo(...p) : path.moveTo(...p)); path.closePath(); }   // 向海多出的一圈，见 tools/seaward.py
     return { ...s, path };
   });
   const rivers = (R.rivers || []).map(r => { const path = new Path2D(); trace(path, r.line); return { ...r, path }; });
@@ -270,18 +272,17 @@ function drawRealm(k) {
     ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .55 * strong; ctx.fill(s.path, 'evenodd');
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
   if (pale()) {
-    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('古岸', 'rgba(60,100,150,.55)', 1.1);
+    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5);
     ctx.setLineDash([]);
-    return;
+    return line;
   }
   line('州', 'rgba(255,255,255,.85)', 3.4); line('州', '#5b3a4a', 1.3, [7, 4]);
   line('界', 'rgba(255,255,255,.9)', 5); line('界', '#7b1f3a', 2.4);
-  line('岸', 'rgba(40,80,110,.55)', 1);
-  line('古岸', 'rgba(255,255,255,.85)', 3); line('古岸', '#2a6f97', 1.4, [5, 4]);
   ctx.setLineDash([]);
+  return line;
 }
 
 const focusZhou = p => {
@@ -323,7 +324,16 @@ function drawLand() {
     ctx.globalAlpha = 1;
   }
   ctx.lineCap = ctx.lineJoin = 'round';
-  if (realm && show.realm) drawRealm(k);
+  const line = realm && show.realm && drawRealm(k);
+  // 疆域的海岸是照图集描的，很粗；底图的海岸放大了发虚，卫星图的海面还有拼缝。所以照今天的海岸线（coast.js）把海再涂一遍，盖住画到海上的疆域
+  const seaPath = k < 1.2 ? seaFar : seaNear;
+  if (seaPath && pale()) { ctx.fillStyle = '#a9cfee'; ctx.fill(seaPath, 'evenodd'); }
+  else if (seaPath) {
+    const sea = seas[folder()] ??= picture(folder() + 'sea.webp', BOX);
+    if (sea.img.naturalWidth) { ctx.save(); ctx.clip(seaPath, 'evenodd'); ctx.drawImage(sea.img, ...BOX); ctx.restore(); }
+  }
+  // 图集特意画的旧海岸（苏北、渤海西岸）在今天的陆地上，画在海的后面
+  if (line) { pale() ? line('古岸', 'rgba(60,100,150,.55)', 1.1) : (line('古岸', 'rgba(255,255,255,.85)', 3), line('古岸', '#2a6f97', 1.4, [5, 4])); ctx.setLineDash([]); }
   const from = [1.5, .85, 0, 0, 0, 0], width = [.8, 1, 1.2, 1.9, 2.9, 4], grow = Math.min(1.7, Math.max(.55, Math.sqrt(k / .6)));
   riverPaths.forEach((p, w) => {
     if (k < from[w]) return;
@@ -833,6 +843,16 @@ function arrived() {
   loaded = true;
   if (typeof REGIMES !== 'undefined') FIRST_ERA_YEAR = Math.min(...REGIMES.flatMap(r => r.eras.map(e => e[1])));
   if (typeof RIVERS_NEAR !== 'undefined') for (const [w, d] of RIVERS_NEAR) trace(riverPaths[w], d);
+  if (typeof COAST !== 'undefined') {
+    seaNear = new Path2D(); seaFar = new Path2D(); seaNear.rect(...BOX); seaFar.rect(...BOX);
+    for (const d of COAST) {
+      trace(seaNear, d, true);
+      // 远看用的：一格不到 1 公里时，4 公里以下的小岛不画，点也隔 0.8 公里才留一个，画起来快得多
+      const p = []; let x = 0, y = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let i = 0; i < d.length; i += 2) { x += d[i] / 10; y += d[i + 1] / 10; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); if (!p.length || Math.hypot(x - p[p.length - 1][0], y - p[p.length - 1][1]) > .8) p.push([x, y]); }
+      if (Math.hypot(x1 - x0, y1 - y0) > 4 && p.length > 2) { p.forEach((q, i) => i ? seaFar.lineTo(...q) : seaFar.moveTo(...q)); seaFar.closePath(); }
+    }
+  }
   showYear();
   const then = wait; wait = null;
   if (then) return then();

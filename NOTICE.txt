@@ -1,8 +1,8 @@
 ﻿千秋舆图 Qianqiu Atlas：第三方数据声明 / Third-party notices
 
-basemap.js、basemap-near.js、terrain/、realm*.js、portraits/、emblems/ 和 docs/images/ 含有第三方数据，不在本项目的
+basemap.js、basemap-near.js、coast.js、terrain/、realm*.js、portraits/、emblems/ 和 docs/images/ 含有第三方数据，不在本项目的
 MIT 和 CC BY-SA 4.0 许可范围内，按下面各自的条件使用。
-basemap.js, basemap-near.js, terrain/, realm*.js, portraits/, emblems/ and docs/images/ contain third-party material.
+basemap.js, basemap-near.js, coast.js, terrain/, realm*.js, portraits/, emblems/ and docs/images/ contain third-party material.
 They are not covered by this project's MIT and CC BY-SA 4.0 licences and stay
 under the terms below.
 
@@ -37,6 +37,19 @@ https://data.hydrosheds.org/file/technical-documentation/HydroSHEDS_TechDoc_v1_4
 
 滇池、洱海、抚仙湖、泸沽湖、邛海、程海、阳宗海、杞麓湖、星云湖、异龙湖
 © OpenStreetMap contributors, Open Database License (ODbL) 1.0
+https://www.openstreetmap.org/copyright
+
+
+海岸线 / Coastline (coast.js)：
+© OpenStreetMap contributors，Open Database License (ODbL) 1.0。
+取自 https://osmdata.openstreetmap.de 的 simplified land polygons（2026-12-24 版），
+本站裁到图框以内，换成亚尔勃斯投影，化简到约 80 米，去掉 0.3 平方公里以下的小岛
+（tools/coast.py）。realm*.js 里各州向海多出的一圈（more）、terrain/sea.webp、
+terrain/sat/sea.webp，以及 terrain/、terrain/flat/、terrain/plain/ 里岸边补成陆地
+的地方，都是照这条海岸线算的。
+Coastline from the simplified land polygons at https://osmdata.openstreetmap.de
+(version of 2026-12-24), © OpenStreetMap contributors, ODbL 1.0. Clipped to the
+map frame, reprojected, simplified to about 80 m, islands under 0.3 km² dropped.
 https://www.openstreetmap.org/copyright
 
 
