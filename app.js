@@ -1,5 +1,9 @@
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 名字上面注汉语拼音；整个名字一块、整串拼音一块，转繁体时名字还是连着的
+const named = s => PINYIN[s] ? `<ruby>${s}<rt>${PINYIN[s]}</rt></ruby>` : s;
+// 读音的依据：有古注的列出来，没有查实的说明没有注音
+const sound = s => { const w = Object.keys(PINYIN_EV).find(w => s.includes(w)); return w ? evidence(`读音：${w} ${PINYIN[w] || PINYIN[s]}`, [PINYIN_EV[w]]) : PINYIN_UNSURE.includes(s) ? `<p class="note">“${s}”的读音还没有查到可靠的依据，没有注音。</p>` : ''; };
 const badge = g => `<span class="grade ${g}">${g}</span>`;
 const num = n => n.toLocaleString('zh-CN');
 const pairs = [...SIMPLE], toSimple = new Map(pairs.filter((_, i) => i % 2 === 0).map((c, i) => [c, pairs[i * 2 + 1]]));
@@ -60,21 +64,21 @@ const about = () => `<details><summary>资料说明</summary>
 </details>`;
 
 const seatWord = () => era.seat || '治所';
-const title = u => u.king ? `${u.name === '西楚' ? '西楚霸王' : u.name + '王'} ${u.king}` : u.name;
+const title = u => u.king ? `${u.name === '西楚' ? `${named('西楚')}霸王` : named(u.name) + '王'} ${named(u.king)}` : named(u.name);
 const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i><b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord()}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
 const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
 const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--teal)';
 function listView() {
-  if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${Object.entries(ERAS).sort((a, b) => a[1].at - b[1].at).map(([id, e]) => `<li><a href="#${id}"><i></i><b>${e.name}</b><span>${e.intro}</span></a></li>`).join('')}</ul>`;
+  if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${Object.entries(ERAS).sort((a, b) => a[1].at - b[1].at).map(([id, e]) => `<li><a href="#${id}"><i></i><b>${named(e.name)}</b><span>${e.intro}</span></a></li>`).join('')}</ul>`;
   if (matches) return rows(units.filter(u => matches.has(u.id)));
-  if (era.flat) return groups.map(p => `<h3>${p.name}</h3>${rows(unitsOf(p))}`).join('') + about();
-  return `<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${p.name}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${about()}`;
+  if (era.flat) return groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p))}`).join('') + about();
+  return `<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${about()}`;
 }
 const box = (name, n) => `<div><dt>${name}</dt><dd>${n === null ? '没有记' : num(n)}</dd></div>`;
 function zhouView(p) {
   const list = unitsOf(p), sum = i => list.reduce((a, u) => a + (u.n[i] || 0), 0), blank = list.filter(u => u.n[2] === null).map(u => u.name), some = sum(3) > 0;
   return `<button class="back" id="back">← ${era.top}</button>
-  <h2>${p.name}</h2>
+  <h2>${named(p.name)}</h2>
   ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
   ${rows(list)}
@@ -87,7 +91,7 @@ function unitView(u) {
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
-  <h3>${seatWord()}</h3><p class="fact"><strong>${seat.name}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
+  <h3>${seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
   <p class="why">${now.why}${apart(u)}</p>
   <p class="note">对照图集：${now.atlas}</p>
@@ -98,6 +102,7 @@ function unitView(u) {
     ${now.spots.map(s => evidence(`今地：${s.place}`, s.ev) + (s.note ? `<p class="note">${s.note}</p>` : '')).join('')}
     ${now.ev ? evidence('今地', now.ev) : ''}
     ${evidence(`${seatWord()}：${seat.name}`, seat.ev)}
+    ${sound(u.name)}${seat.name === u.name ? '' : sound(seat.name)}
     ${founded ? `<p class="why">${founded.say}${badge(founded.grade)}</p>${evidence('', founded.ev)}` : ''}
   </details>`;
 }
