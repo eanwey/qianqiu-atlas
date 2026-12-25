@@ -62,6 +62,14 @@ for (const r of [...REGIMES, ...MORE.reigns]) for (const s of [r.name, ...r.rule
 for (const r of MORE.reigns) for (const k of r.rulers) { need(k[1] <= k[2] && SOURCES[r.src], `补的君主 ${k[0]}：年份或出处不对`); addEvidence(`补的君主 ${k[0]}`, [[r.src, k[3]]]); }
 need(MORE.chuhan.say && MORE.chuhan.grade, '楚汉君主的说明不全'); addEvidence('楚汉君主的说明', MORE.chuhan.ev);
 for (const n of MORE.years) { need(n.y >= PERIODS[0].from && n.short && n.say, `年份 ${n.y} 的说明不全`); addEvidence(`年份 ${n.y}`, n.ev); }
+// 楚汉各王的大概范围：王要在名单里，秦郡要对得上而且有圆点，每个王都有引文
+for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
+  need(e.extent.say && e.extent.out, `${id}：范围的说明不全`); addEvidence(`${id} 没有画的王`, e.extent.outEv);
+  for (const r of e.extent.rows) {
+    need(e.units.find(u => u.name === r.name)?.now.spots[0] && r.color && r.of.every(n => ERAS.qin.units.find(u => u.name === n)?.now.spots[0]), `${id} 范围 ${r.name}：名单里没有这个王，或秦郡对不上`);
+    addEvidence(`${id} 范围 ${r.name}`, r.ev);
+  }
+}
 // 各国的存亡：国名要在那个时期里，年份要落在那个时期里，每一条都有引文
 need(MORE.fates.say, '存亡的说明不全');
 for (const f of MORE.fates.rows) {
