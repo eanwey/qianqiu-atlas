@@ -686,7 +686,7 @@ function yearBox(y) {
     <p>${r.rulers.map(k => `<strong>${k.x[0]}</strong> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}在位</small>`).join('；') || '<small>出处没有列这一年的君主</small>'}</p>
     ${r.rulers.map(k => face(k.x[0])).join('')}${emblems(r.name, y)}
     ${y < FIRST_ERA_YEAR ? '' : `<p>${r.eras.map(e => `<strong>${eraYear(e, y)}</strong> <small>${e.x[4]}</small>`).join('；') || '<small>出处没有列这一年的年号</small>'}</p>`}</dd>`).join('')}</dl>
-  ${xia ? `<h3>夏</h3><p class="why">出处只列了十七位君主的先后：${XIA_KINGS.names.join('、')}。没有各人在位的公历年份，不能说这一年是谁。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}` : ''}
+  ${xia ? `<h3>夏</h3><p class="why">出处只列了 17 位君主的先后：${XIA_KINGS.names.join('、')}。没有各人在位的公历年份，不能说这一年是谁。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}` : ''}
   ${!all.length && !xia ? '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
   ${y < FIRST_ERA_YEAR ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
   ${all.some(r => r.eras.length) ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
