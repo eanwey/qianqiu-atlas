@@ -111,15 +111,16 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .t城 { fill: #26343a; font-size: 12px; font-weight: 600; }
 .t州 { fill: #4a1830; font-family: var(--serif); font-weight: 700; letter-spacing: .14em; }
 .sq { fill: #fff; stroke: #37464c; stroke-width: 1.4; }
-.pill { fill: var(--teal); stroke: #fff; stroke-width: 1.6; }
 .dot { fill: var(--teal); stroke: #fff; stroke-width: 2.4; }
-.yi .pill, .yi .dot { fill: var(--amber); }
+.yi .dot { fill: var(--amber); }
 .far .dot { stroke-width: 1.5; }
 .far .dot.maybe { stroke-width: 2; }
 .dot.maybe { fill: #fff; stroke: var(--amber); stroke-width: 3; }
 .hit { fill: transparent; }
-.pname { fill: #fff; font-weight: 700; }
-.on .pill { stroke: #ffc74a; stroke-width: 3; }
+/* 郡国和小国的名字：圆点旁直接写粗体字，不垫色块；比今城市的字大一号 */
+.pname { fill: #17120f; font-weight: 700; }
+.yi .pname { fill: #7c3207; }
+.on .pname { fill: #8f1d14; text-decoration: underline; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
 .on .dot.maybe { stroke: var(--amber); }
 .place { fill: #1d2b30; font-size: 14px; font-weight: 700; }

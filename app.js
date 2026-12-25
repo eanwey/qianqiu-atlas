@@ -361,12 +361,12 @@ function drawMarks() {
     // 国名后面带王的名字或都城；放不下就只写国名。国名已经写在疆域里的，圆点旁只写都城
     const names = u.king ? [`${u.name} ${u.king}`, u.name] : written.has(u.name) ? [u.seat.name] : era.flat && u.seat.name !== u.name ? [`${u.name} ${u.seat.name}`, u.name] : [u.name];
     if (named(u)) place: for (const name of names) for (const [i, side] of sides.entries()) {
-      const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 16;
+      const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 6;
       const [dx, dy, ax] = LABEL[side], x = from[0] + dx + ax * w, y = from[1] + dy - h / 2;
       // 选中的一定要写名字：都被挡住时放回上方
       const b = [x - 2, y - 1, x + w + 2, y + h + 1];
       if (!claim(b)) { if (on && name === names[names.length - 1] && i === sides.length - 1) taken.push(b); else continue; }
-      label = `<rect class="pill" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/><text class="pname" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
+      label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
