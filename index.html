@@ -13,17 +13,14 @@
 </div>
 
 <div class="tools">
-  <div><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china">全国</button><button id="full">全屏</button><button id="zi">繁體</button></div>
-  <div><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button></div>
-  <div id="bases" role="group" aria-label="底图">
-      <button data-base="flat"><img src="terrain/thumb/flat.webp" alt="" width="56" height="42"><span>素色</span></button>
-      <button data-base="plain"><img src="terrain/thumb/plain.webp" alt="" width="56" height="42"><span>起伏</span></button>
-      <button data-base="color"><img src="terrain/thumb/color.webp" alt="" width="56" height="42"><span>地形</span></button>
-      <button data-base="sat"><img src="terrain/thumb/sat.webp" alt="" width="56" height="42"><span>卫星</span></button>
+    <!-- 控件按用途分开，各有各的样子：这里是页面的开关（简繁、全屏）和看哪里（加减号）；图上显示什么、用哪种底图，和图例放在右下角 -->
+    <div class="row">
+      <button id="zi" class="grp" aria-label="简体、繁体切换"><span>简</span><span>繁</span></button>
+      <button id="full" class="grp"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="fullText">全屏</span></button>
     </div>
-</div>
-
-<main class="panel" id="panel">
+    <div class="grp zoom"><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china" aria-label="看全国">全国</button></div>
+  </div>
+  <main class="panel" id="panel">
   <div class="head">
     <h1><ruby>千<rt>qiān</rt></ruby><ruby>秋<rt>qiū</rt></ruby><ruby>舆<rt>yú</rt></ruby><ruby>图<rt>tú</rt></ruby></h1>
     <p id="intro"></p>
@@ -35,7 +32,7 @@
   </div>
 </main>
 
-<button id="fold" aria-controls="panel" aria-expanded="true">收起</button>
+<button id="fold" aria-controls="panel" aria-expanded="true">‹ 收起</button>
 
 <div class="time" id="time">
   <div class="when">
@@ -46,6 +43,13 @@
 </div>
 
 <div class="key">
+  <div class="ticks" role="group" aria-label="图上显示"><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button></div>
+  <div id="bases" role="group" aria-label="底图">
+    <button data-base="flat"><img src="terrain/thumb/flat.webp" alt="" width="48" height="36"><span>素色</span></button>
+    <button data-base="plain"><img src="terrain/thumb/plain.webp" alt="" width="48" height="36"><span>起伏</span></button>
+    <button data-base="color"><img src="terrain/thumb/color.webp" alt="" width="48" height="36"><span>地形</span></button>
+    <button data-base="sat"><img src="terrain/thumb/sat.webp" alt="" width="48" height="36"><span>卫星</span></button>
+  </div>
   <div id="keyDots"><span><i></i>位置一致</span><span><i class="yi"></i>有几种说法，点开看</span></div>
   <p id="keyRealm"></p>
   <p>山川是今天的地形和水系，用今名</p>

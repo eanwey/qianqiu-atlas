@@ -63,18 +63,33 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .ev small { display: block; font-size: 13px; color: var(--soft); }
 
 .tools { position: fixed; z-index: 1; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-.tools > div { display: flex; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
-.tools button { min-width: 44px; height: 42px; padding: 0 13px; border: 0; background: #fff; font-weight: 700; }
-.tools button + button { border-left: 1px solid var(--line); }
-.tools button:hover { background: var(--wash); }
-.tools button[aria-pressed="true"] { background: var(--main); color: #fff; }
+.tools .row { display: flex; gap: 10px; align-items: flex-start; }
+.tools .grp { background: #fff; border: 0; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
+/* 页面的开关：简繁两个字都写出来，当前的一个涂黑；全屏带一个四角图标 */
+#zi { display: flex; height: 36px; padding: 4px; gap: 2px; font-size: 14px; }
+#zi span { width: 28px; line-height: 28px; border-radius: 7px; color: var(--soft); }
+#zi[data-on="简"] span:first-child, #zi[data-on="繁"] span:last-child { background: var(--main); color: #fff; font-weight: 700; }
+#full { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 14px; }
+#zi:hover, #full:hover { background: var(--wash); }
+/* 图上显示什么：打勾的方框，和图例放在一起 */
+.ticks { display: flex; justify-content: space-between; margin: 2px 0 8px; }
+.ticks button { display: flex; align-items: center; gap: 5px; padding: 2px 0; border: 0; background: none; font-size: 14px; }
+.ticks button::before { content: ""; width: 15px; height: 15px; border: 1.5px solid #8d867b; border-radius: 3px; background: #fff; }
+.ticks button[aria-pressed="true"]::before { border-color: var(--main); background: var(--main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3 4.9 9l5-6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.ticks button:hover::before { border-color: var(--main); }
 /* 底图：四张小图，看图选，选中的描黑框 */
-.tools #bases { gap: 6px; padding: 6px; overflow: visible; }
-#bases button { display: flex; flex-direction: column; align-items: center; min-width: 0; height: auto; padding: 0; border: 0; border-radius: 6px; background: none; font-size: 12px; font-weight: 400; line-height: 20px; color: var(--soft); }
+#bases { display: flex; justify-content: space-between; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+#bases button { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; border-radius: 6px; background: none; font-size: 12px; line-height: 20px; color: var(--soft); }
 #bases img { display: block; border-radius: 5px; outline: 1px solid rgba(0, 0, 0, .18); outline-offset: -1px; }
-#bases button:hover { background: none; color: var(--ink); }
-#bases button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 700; }
+#bases button:hover { color: var(--ink); }
+#bases button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
 #bases button[aria-pressed="true"] img { outline: 2.5px solid var(--main); outline-offset: 1px; }
+/* 看哪里：竖排的加减号 */
+.zoom { display: flex; flex-direction: column; overflow: hidden; }
+.zoom button { width: 40px; height: 40px; padding: 0; border: 0; background: #fff; font-size: 20px; line-height: 1; }
+.zoom button + button { border-top: 1px solid var(--line); }
+.zoom #china { font-size: 13px; font-weight: 700; }
+.zoom button:hover { background: var(--wash); }
 #fold { position: fixed; z-index: 3; top: 30px; left: 320px; width: 64px; height: 34px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; }
 #fold:hover { background: var(--wash); }
 .folded .panel { display: none; }
@@ -102,12 +117,12 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 #knob::before { content: ""; position: absolute; top: 0; left: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 #knob:focus-visible { outline: 0; }
 #knob:focus-visible::before { box-shadow: 0 0 0 3px #f0a92e; }
-.key { position: fixed; z-index: 1; right: 16px; bottom: 126px; padding: 8px 14px; background: rgba(255, 255, 255, .95); border-radius: 10px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
-.key span { margin-right: 12px; white-space: nowrap; }
-.key span:last-of-type { margin-right: 0; }
+.key { position: fixed; z-index: 1; right: 16px; bottom: 126px; width: 238px; padding: 8px 12px; background: rgba(255, 255, 255, .95); border-radius: 10px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
+#keyDots span { margin-right: 12px; white-space: nowrap; }
+#keyDots span:last-of-type { margin-right: 0; }
 .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--main); }
 .key i.yi { background: var(--amber); }
-.key p { margin: 0; color: var(--soft); }
+.key p { margin: 0; color: var(--soft); font-size: 12px; }
 
 svg text { font-family: var(--sans); pointer-events: none; }
 /* 图上的字不描白边：靠深色、加粗和底图分开；卫星图上换成白字，垫一层很淡的暗影 */

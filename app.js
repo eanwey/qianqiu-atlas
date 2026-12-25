@@ -306,7 +306,7 @@ function drawMarks() {
   const { k } = view, out = [], taken = [], left = cover(), low = base(), box = svg.getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const claim = b => free(b) && taken.push(b);
-  for (const el of document.querySelectorAll('.tools > div, .key, #fold')) {
+  for (const el of document.querySelectorAll('.tools .grp, .key, #fold')) {
     const r = el.getBoundingClientRect();
     // 手机上图例在地图外面
     if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
@@ -579,8 +579,8 @@ function caption() {
   write('intro', era ? era.intro : '这一段还没有资料');
   write('keyRealm', realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
   $('keyDots').hidden = !era;
-  $('fold').textContent = say(document.body.classList.contains('folded') ? '展开资料' : '收起');
-  $('full').textContent = say(wide ? '退出全屏' : '全屏');
+  $('fold').textContent = say(document.body.classList.contains('folded') ? '资料 ›' : '‹ 收起');
+  $('fullText').textContent = say(wide ? '退出全屏' : '全屏');
   document.title = say(`千秋舆图 · ${era ? era.name : periodOf(year).name}`);
 }
 // 拖动时停下来再改网址：改得太密，浏览器会拦下来
@@ -656,7 +656,7 @@ const fixed = [];
 }
 function language() {
   document.documentElement.lang = hant ? 'zh-Hant' : 'zh-Hans';
-  $('zi').textContent = hant ? '简体' : '繁體';
+  $('zi').dataset.on = hant ? '繁' : '简';
   for (const f of fixed) f();
 }
 $('zi').onclick = () => {
