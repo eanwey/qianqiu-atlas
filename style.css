@@ -123,6 +123,9 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .regs p { margin: 0; line-height: 1.65; }
 .regs strong { font-size: 16px; }
 .regs small { color: var(--soft); font-size: 13px; }
+.face { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 2px; }
+.face img { flex: none; width: 96px; height: auto; border-radius: 6px; }
+.face figcaption { font-size: 13px; color: var(--soft); }
 #yearbox .back { float: right; margin: 8px -6px 0 0; }
 .ages { position: relative; display: flex; gap: 1px; margin-top: 3px; padding-top: 19px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
 .ages button { flex: 1 0 auto; min-width: 34px; padding: 3px 2px; border: 0; border-radius: 5px; background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }

@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -53,6 +53,13 @@ for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年
   need(kind === '君主' || (from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4))), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
   need(kind === '年号' || !more || /约|約/.test(quote), `${where}：标了“约”，引文里没有`);
 }
+// 画像：君主要在名单里，图要在 portraits/ 里，表里那一行要在出处里
+addEvidence('画像', PORTRAITS.ev);
+for (const [name, [file, rev, quote]] of Object.entries(PORTRAITS.of)) {
+  need(REGIMES.some(r => r.rulers.some(k => k[0] === name)) && rev > 0 && fs.existsSync(path.join(__dirname, 'portraits', file)), `画像 ${name}：名单里没有这位君主，或没有图`);
+  quotes.push({ where: `画像 ${name}`, src: PORTRAITS.src, quote });
+}
+need(fs.readdirSync(path.join(__dirname, 'portraits')).length === Object.keys(PORTRAITS.of).length, 'portraits 里的图和 data/portraits.js 对不上');
 const every = Object.values(ERAS).flatMap(e => e.units);
 // 时期、州、郡国的编号都用在网址里，不能重复
 const ids = [...Object.keys(ERAS), ...Object.values(ERAS).flatMap(e => e.groups).map(g => g.id), ...every.map(u => u.id)];

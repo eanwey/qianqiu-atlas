@@ -1,8 +1,8 @@
 ﻿千秋舆图 Qianqiu Atlas：第三方数据声明 / Third-party notices
 
-basemap.js、basemap-near.js、terrain/、realm*.js 和 docs/images/ 含有第三方数据，不在本项目的
+basemap.js、basemap-near.js、terrain/、realm*.js、portraits/ 和 docs/images/ 含有第三方数据，不在本项目的
 MIT 和 CC BY-SA 4.0 许可范围内，按下面各自的条件使用。
-basemap.js, basemap-near.js, terrain/, realm*.js and docs/images/ contain third-party material.
+basemap.js, basemap-near.js, terrain/, realm*.js, portraits/ and docs/images/ contain third-party material.
 They are not covered by this project's MIT and CC BY-SA 4.0 licences and stay
 under the terms below.
 
@@ -78,3 +78,26 @@ quotations from Chinese Wikipedia are used under CC BY-SA 4.0; data/ names
 the source and the fixed revision of each.
 The rulers and era names in data/nianhao.js are copied row by row from fixed
 revisions of two Chinese Wikipedia lists, also under CC BY-SA 4.0.
+
+
+7. 君主画像 / Portraits of rulers (portraits/)
+
+《古帝王图》（又称《历代帝王图》）的十三段，阎立本（7 世纪）画，波士顿美术馆藏。
+公有领域。图取自维基共享资源，缩小到 300 像素宽；下面是每张的原文件和固定版本。
+Thirteen sections of the Thirteen Emperors Scroll, by Yan Liben (7th century),
+Museum of Fine Arts, Boston. Public domain. Taken from Wikimedia Commons and
+scaled to 300 pixels wide; original files and fixed revisions:
+
+portraits/liu-fuling.webp  File:HanZhaoDiLiuFuling.jpg  https://commons.wikimedia.org/w/index.php?oldid=1082070154
+portraits/liu-xiu.webp  File:Han Guangwu Di.jpg  https://commons.wikimedia.org/w/index.php?oldid=1301798222
+portraits/cao-pi.webp  File:Cao Pi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1113005419
+portraits/sun-quan.webp  File:Sun Quan Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1041051963
+portraits/liu-bei.webp  File:Liu Bei Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1163628633
+portraits/sima-yan.webp  File:Jin Wu Di.jpg  https://commons.wikimedia.org/w/index.php?oldid=1222619718
+portraits/chen-xu.webp  File:Chen Xuandi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121877106
+portraits/chen-qian.webp  File:Chen Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121876953
+portraits/chen-bozong.webp  File:Chen Feidi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1084200032
+portraits/chen-shubao.webp  File:Chen Shubao.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121875919
+portraits/yuwen-yong.webp  File:Zhou Wu Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529497
+portraits/yang-jian.webp  File:Sui Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1323686450
+portraits/yang-guang.webp  File:Sui Yangdi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529473
