@@ -49,7 +49,7 @@ need(firstEra === -140 && XIA_KINGS.names.length === XIA_KINGS.ev.split('……'
 for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年号', r.eras]]) for (const [name, from, to, quote, more] of list) {
   const where = `${r.name}${kind} ${name}`, ys = yearsIn(kind === '君主' ? quote.replace(/^.*在位：/, '') : more);
   quotes.push({ where, src: r.src, quote });
-  need(SOURCES[r.src] && name && from <= to && from === ys[0] && to === ys[ys.length - 1], `${where}：起止年和引文不符`);
+  need(SOURCES[r.src] && name && from <= to && ys.some((y, i) => y === from && (ys[i + 1] ?? y) === to), `${where}：起止年和引文不符`);
   need(kind === '君主' || (from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4))), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
   need(kind === '年号' || !more || /约|約/.test(quote), `${where}：标了“约”，引文里没有`);
 }

@@ -185,7 +185,11 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
             if m and years(m[2]):
                 q = t if found(nh_plain, t) else None
                 if q:
-                    r['rulers'].append([simp(m[1]), *years(m[2]), q])
+                    # 退位又复位的写着两段，用分号隔开，各成一行；分号后面不是年份的只是说明
+                    if '？' not in m[1]:
+                        for part in m[2].split('；'):
+                            if re.fullmatch(r'[\d年－─？前約约 ]+', part):
+                                r['rulers'].append([simp(m[1]), *years(part), q])
                     ruler = simp(m[1])
                     continue
             skipped.append((r['name'], t, '君主'))
@@ -198,11 +202,27 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
             continue
         name, span, dur = text(cells[0]), text(cells[1]), text(cells[2])
         ys, q = years(span), quote_of(nh_plain, [name, span, dur] if dur else [name, span])
-        if not ys or not q or not name or '？' in span or ys[0] > ys[1] or len(YEAR.findall(span)) > 2:
+        if not ys or not q or not name or '？' in name + span or ys[0] > ys[1] or len(YEAR.findall(span)) > 2:
             skipped.append((r['name'], name, span))
             continue
         r['eras'].append([simp(name), ys[0], ys[1], q, simp(span)])
 
+# 年号列表里没有单独一行的君主，从君主列表补；武周只从改国号的 690 年算起，神龙元年唐朝已经恢复
+MORE = {
+    '唐朝': [('唐哀帝李柷', '昭宣光烈孝皇帝，李柷，天祐，904年－907年')],
+    '武周': [('武曌', '则天顺圣皇后……690年－705年')],
+    '后汉': [('汉隐帝刘承祐', '隱皇帝，劉承祐，乾祐，948年－950年')],
+    '后周': [('周世宗郭荣', '世宗，睿武孝文皇帝，郭榮，顯德，954年－959年'), ('周恭帝柴宗训', '恭皇帝，柴宗訓，顯德，959年－960年')],
+}
+regime('武周', 'wNianhao')['rulers'] = []
+moved = [e for e in regime('武周', 'wNianhao')['eras'] if e[0] == '神龙']
+assert len(moved) == 1
+regime('武周', 'wNianhao')['eras'].remove(moved[0])
+regime('唐朝', 'wNianhao')['eras'].append(moved[0])
+for name, kings in MORE.items():
+    assert all(found(jz_plain, q) for _, q in kings), name
+    at = next(i for i, r in enumerate(regimes) if r['name'] == name)
+    regimes.insert(at + 1, {'name': name, 'src': 'wJunzhu', 'rulers': [[k, *years(q), q] for k, q in kings], 'eras': []})
 regimes = [r for r in regimes if r['rulers'] or r['eras']]
 first = '第一个年号出现在西汉汉武帝时期，年号为建元（前140年－前135年）。此前的帝王只有年数，没有年号。'
 assert found(nh_plain, first)

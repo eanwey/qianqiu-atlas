@@ -589,6 +589,8 @@ function caption() {
 const DIGIT = '零一二三四五六七八九';
 const nth = n => n === 1 ? '元' : (n > 19 ? DIGIT[Math.floor(n / 10)] : '') + (n > 9 ? '十' : '') + (n % 10 ? DIGIT[n % 10] : '');
 const FIRST_ERA_YEAR = Math.min(...REGIMES.flatMap(r => r.eras.map(e => e[1])));
+// 一行里只写得下三个，主要朝代排在前面
+const MAIN = '商 周 秦 西汉 新朝 更始 东汉 曹魏 蜀汉 孙吴 西晋 东晋 宋 齐 梁 陈 北魏 东魏 西魏 北齐 北周 隋朝 唐朝 武周 后梁 后唐 后晋 后汉 后周 北宋 南宋 辽朝 西夏 金朝 元朝 明朝 清朝'.split(' ');
 function reigning(y) {
   const out = [];
   for (const r of REGIMES) {
@@ -598,7 +600,8 @@ function reigning(y) {
     // 西汉的君主出自两份名单（武帝以前、以后），并成一段
     if (last?.name === r.name) { last.rulers.push(...rulers); last.eras.push(...eras); } else out.push({ name: r.name, rulers, eras });
   }
-  return out;
+  const rank = r => MAIN.includes(r.name) ? MAIN.indexOf(r.name) : 99;
+  return out.sort((a, b) => rank(a) - rank(b));
 }
 // 第几年从起用那年数起；中间改过元又改回来的（东汉中平、西晋永安），接着前一段数
 const eraYear = (e, y) => `${e.x[0]}${nth(y - Math.min(...e.all.filter(o => o[0] === e.x[0] && o[1] <= e.x[1] && o[2] >= e.x[1] - 1).map(o => o[1])) + 1)}年`;
