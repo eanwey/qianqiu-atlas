@@ -2,10 +2,10 @@
 // node check.js --online   再联网查：每句引文是否真在那个固定版本里，坐标是否和维基数据一致
 const fs = require('fs'), path = require('path');
 
-// 和网页一样，先读 common.js，再读各州
-const files = ['common.js', ...fs.readdirSync(path.join(__dirname, 'data')).filter(f => f !== 'common.js')];
-const { SIMPLE, SOURCES, SHARED, PERIODS, PROVINCES, UNITS } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, SHARED, PERIODS, PROVINCES, UNITS };')();
+// 照网页里的次序读：后面的时期会用到前面的
+const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/src="data\/([^"]+)"/g)].map(m => m[1]);
+const { SIMPLE, SOURCES, PERIODS, ERAS } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -21,6 +21,7 @@ function toNumber(han) {
   }
   return total + section + last;
 }
+need(files.length === fs.readdirSync(path.join(__dirname, 'data')).length, 'data 里的文件和网页引用的对不上');
 need(toNumber('百八萬六千四十九') === 1086049 && toNumber('千九百九十') === 1990 && toNumber('萬七千三百五十二') === 17352, '数字换算自检失败');
 
 const NUM = '[一二三四五六七八九十百千萬]+';
@@ -33,42 +34,48 @@ const addEvidence = (where, ev) => {
   }
 };
 
-for (const [key, s] of Object.entries(SHARED)) {
-  need(GRADES.includes(s.grade), `${key}：等级不对`);
-  addEvidence(key, s.ev);
-}
 for (const p of PERIODS) {
-  quotes.push({ where: `时间轴 ${p.name}`, src: 'wDynasty', quote: p.ev });
-  const years = [...p.ev.matchAll(/公元(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
+  quotes.push({ where: `时间轴 ${p.name}`, src: p.src || 'wDynasty', quote: p.ev });
+  const years = [...p.ev.matchAll(/(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
   need(String(years) === String([p.from, p.to]), `时间轴 ${p.name}：起止年和引文不符`);
+  need(!p.era || (ERAS[p.era] && ERAS[p.era].at >= p.from && ERAS[p.era].at <= p.to), `时间轴 ${p.name}：地图的年份不在这个朝代里`);
 }
-for (const u of UNITS) {
-  const { now } = u;
-  need(UNITS.filter(x => x.id === u.id).length === 1, `${u.id}：编号重复`);
-  need(now.why && now.atlas, `${u.name}：没有写怎么推的`);
-  need(now.spots.length || now.grade === '不详', `${u.name}：没有位置，等级应该是不详`);
-  need((now.grade === '异说') === now.spots.length > 1 || now.grade === '不详', `${u.name}：等级和候选位置的数目不符`);
-  quotes.push({ where: `${u.name} 原文`, src: u.src, quote: u.text });
-  if (now.ev) addEvidence(`${u.name} 今地`, now.ev);
-  addEvidence(`${u.name} 治所`, u.seat.ev);
-  if (u.founded) addEvidence(`${u.name} 设置年份`, u.founded.ev);
-  for (const s of now.spots) {
-    addEvidence(`${u.name} ${s.place}`, s.ev);
-    need(s.lon === undefined || (s.wd && s.lon > 90 && s.lon < 130 && s.lat > 15 && s.lat < 46), `${u.name} ${s.place}：坐标不对`);
+const every = Object.values(ERAS).flatMap(e => e.units);
+for (const era of Object.values(ERAS)) {
+  for (const [key, s] of Object.entries(era.shared)) {
+    need(GRADES.includes(s.grade), `${era.name} ${key}：等级不对`);
+    addEvidence(`${era.name} ${key}`, s.ev);
   }
-  const read = re => { const m = u.text.match(re); return m ? toNumber(m[1]) : null; };
-  const inText = [read(new RegExp(`雒陽(?:東北|東南|西北|西南|東|南|西|北)(${NUM})里`)), read(new RegExp(`(${NUM})城`)), read(new RegExp(`户(${NUM})`)), read(new RegExp(`口(${NUM})`))];
-  if (inText[1] === null && u.textNote) inText[1] = u.n[1];   // 居延属国原文写“一郡”，页面上已注明
-  need(String(inText) === String(u.n), `${u.name}：数字和原文不符 ${inText} / ${u.n}`);
+  for (const u of era.units) {
+    const { now } = u, name = `${era.name} ${u.name}`;
+    need(every.filter(x => x.id === u.id).length === 1, `${u.id}：编号重复`);
+    need(era.groups.some(p => p.name === u.zhou), `${name}：没有这个上一级 ${u.zhou}`);
+    need(now.why && now.atlas && now.say, `${name}：没有写怎么推的`);
+    need(now.spots.length || now.grade === '不详', `${name}：没有位置，等级应该是不详`);
+    need((now.grade === '异说') === now.spots.length > 1 || now.grade === '不详', `${name}：等级和候选位置的数目不符`);
+    quotes.push({ where: `${name} 原文`, src: u.src, quote: u.text });
+    if (now.ev) addEvidence(`${name} 今地`, now.ev);
+    addEvidence(`${name} 治所`, u.seat.ev);
+    if (u.founded) addEvidence(`${name} 设置经过`, u.founded.ev);
+    for (const s of now.spots) {
+      addEvidence(`${name} ${s.place}`, s.ev);
+      need(s.lon === undefined || (s.wd && s.lon > 90 && s.lon < 130 && s.lat > 15 && s.lat < 46), `${name} ${s.place}：坐标不对`);
+    }
+    if (u.n.every(v => v === null)) continue;   // 秦和楚汉没有留下数字
+    const read = re => { const m = u.text.match(re); return m ? toNumber(m[1]) : null; };
+    const inText = [read(new RegExp(`雒陽(?:東北|東南|西北|西南|東|南|西|北)(${NUM})里`)), read(new RegExp(`(${NUM})城`)) ?? read(new RegExp(`縣(${NUM})：`)), read(new RegExp(`[户戶戸](${NUM})`)), read(new RegExp(`口(${NUM})`))];
+    if (inText[1] === null && u.textNote) inText[1] = u.n[1];   // 居延属国原文写“一郡”，页面上已注明
+    need(String(inText) === String(u.n), `${name}：数字和原文不符 ${inText} / ${u.n}`);
+  }
+  // 每一级的郡国数；东汉的城数要等于原书在那一州末尾写的总数
+  for (const p of era.groups) {
+    const units = era.units.filter(u => u.zhou === p.name), cheng = units.reduce((a, u) => a + u.n[1], 0);
+    if (p.text) quotes.push({ where: `${era.name} ${p.name}`, src: p.src, quote: p.text });
+    need(units.length === p.count, `${era.name} ${p.name}：收了 ${units.length} 个，应该有 ${p.count} 个`);
+    need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
+  }
 }
-// 每州的郡国数和城数，要等于原书在那一州末尾写的总数
-for (const p of PROVINCES) {
-  const units = UNITS.filter(u => u.zhou === p.name), cheng = units.reduce((a, u) => a + u.n[1], 0);
-  quotes.push({ where: p.name, src: p.src, quote: p.text });
-  need(units.length === p.count, `${p.name}：收了 ${units.length} 个郡国，原书说有 ${p.count} 个`);
-  need(cheng === p.cheng, `${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
-}
-need(UNITS.length === 105, '不是一百零五个郡国');
+for (const [id, n] of [['donghan', 105], ['xihan', 103], ['qin', 53], ['chuhan', 19]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 need([...SIMPLE].length % 2 === 0 && [...SIMPLE].every((c, i, a) => i % 2 || (c !== a[i + 1] && a.indexOf(c) === i)), '繁简对照表没有成对，或有重复');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
@@ -94,7 +101,7 @@ async function api(host, params) {
 
 async function online() {
   const text = {};
-  const scans = Object.entries(SOURCES).filter(([k]) => /^(siku|jijie)/.test(k)).map(([, s]) => s);
+  const scans = Object.entries(SOURCES).filter(([k]) => /^(siku|jijie|sanjia|han28|hanshu$)/.test(k)).map(([, s]) => s);
   const load = async (host, prefix) => {
     const revs = Object.values(SOURCES).filter(s => s.site.includes(host) && !scans.includes(s)).map(s => s.rev);
     for (let i = 0; i < revs.length; i += 50) {
@@ -102,14 +109,14 @@ async function online() {
       for (const p of j.query.pages) for (const r of p.revisions) text[r.revid] = plain(r.slots.main.content);
     }
   };
-  // 四库本和《集解》由扫描单页拼成，要取拼好的正文
+  // 四库本和《集解》由扫描单页拼成，三家注和颜师古注夹着模板，都要取排好的正文
   const loadScans = () => Promise.all([0, 1, 2].map(async lane => {   // 分三路同时取，再多容易被限流
     for (let i = lane; i < scans.length; i += 3) {
       const j = await api('zh.wikisource.org', { action: 'parse', prop: 'text', oldid: scans[i].rev });
       text[scans[i].rev] = hanOnly(j.parse.text.replace(/<style[\s\S]*?<\/style>|<[^>]+>|&#\d+;/g, ''));
     }
   }));
-  const spots = [SHARED.capital.spot, ...UNITS.flatMap(u => u.now.spots)].filter(s => s.wd);
+  const spots = every.flatMap(u => u.now.spots).filter(s => s.wd);
   const coords = async () => {
     const entities = {}, ids = [...new Set(spots.map(s => s.wd))];
     for (let i = 0; i < ids.length; i += 45) Object.assign(entities, (await api('www.wikidata.org', { action: 'wbgetentities', props: 'claims', ids: ids.slice(i, i + 45).join('|') })).entities);
@@ -119,7 +126,8 @@ async function online() {
     }
   };
   await Promise.all([load('zh.wikisource.org'), load('zh.wikipedia.org'), loadScans(), coords()]);
-  for (const { where, src, quote } of quotes) {
+  // 几个时期共用的引文只查一遍
+  for (const { where, src, quote } of new Map(quotes.map(q => [q.src + q.quote, q])).values()) {
     const page = text[SOURCES[src].rev];
     if (!page) { need(false, `${where}：取不到 ${SOURCES[src].title}`); continue; }
     let at = 0;
@@ -136,5 +144,5 @@ async function online() {
   const isOnline = process.argv.includes('--online');
   if (isOnline && !errors.length) await online();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-  console.log(`通过：${UNITS.length} 个郡国，${quotes.length} 句引文${isOnline ? '都在所注的固定版本里，坐标一致' : '都有出处（没有联网核对）'}`);
+  console.log(`通过：${Object.values(ERAS).map(e => `${e.name} ${e.units.length}`).join('，')}；${new Set(quotes.map(q => q.src + q.quote)).size} 句引文${isOnline ? '都在所注的固定版本里，坐标一致' : '都有出处（没有联网核对）'}`);
 })();

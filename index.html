@@ -2,25 +2,25 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>千秋舆图 · 东汉</title>
+<meta name="viewport" content="width=1280">
+<title>千秋舆图</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="map" id="map">
   <canvas id="land"></canvas>
-  <svg id="svg" aria-label="东汉十三州郡国地形图"></svg>
+  <svg id="svg" aria-label="历史地图"></svg>
 </div>
 
 <div class="tools">
   <div><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china">全国</button><button id="full">全屏</button></div>
-  <div><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button></div>
+  <div><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button><button id="tRelief" aria-pressed="false">彩色地形</button></div>
 </div>
 
 <main class="panel" id="panel">
   <div class="head">
     <h1>千秋舆图</h1>
-    <p>东汉十三州，一百零五个郡国，约公元 140 年</p>
+    <p id="intro"></p>
     <input id="q" type="search" autocomplete="off" aria-label="查地名" placeholder="查古名或今名，如 江州、昆明">
   </div>
   <div class="body" id="body">
@@ -31,11 +31,17 @@
 
 <button id="fold" aria-controls="panel" aria-expanded="true">收起</button>
 
-<div class="time" id="time"></div>
+<div class="time" id="time">
+  <div class="when">
+    <button id="prev" aria-label="早一年">‹</button><input id="year" autocomplete="off" aria-label="输入年份，例如 前206 或 140"><button id="next" aria-label="晚一年">›</button>
+    <p id="tell" role="status"></p>
+  </div>
+  <div class="ages" id="ages"></div>
+</div>
 
 <div class="key">
-  <span><i></i>位置一致</span><span><i class="yi"></i>有几种说法，点开看</span>
-  <p id="keyRealm">疆域、州界和东汉黄河是大致位置，据现代图集</p>
+  <div id="keyDots"><span><i></i>位置一致</span><span><i class="yi"></i>有几种说法，点开看</span></div>
+  <p id="keyRealm"></p>
   <p>山川是今天的地形和水系，用今名</p>
 </div>
 
@@ -53,8 +59,13 @@
 <script src="data/bingzhou.js"></script>
 <script src="data/youzhou.js"></script>
 <script src="data/jiaozhou.js"></script>
+<script src="data/xihan.js"></script>
+<script src="data/qin.js"></script>
+<script src="data/chuhan.js"></script>
 <script src="basemap.js"></script>
 <script src="realm.js"></script>
+<script src="realm-xihan.js"></script>
+<script src="realm-qin.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

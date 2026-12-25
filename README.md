@@ -14,17 +14,25 @@
 <p align="center"><a href="https://eanwey.github.io/qianqiu-atlas/"><b>打开网站</b></a></p>
 
 <p align="center">
-  <img src="docs/images/china.jpg" width="820" alt="千秋舆图：东汉十三州和一百零五个郡国">
+  <img src="docs/images/china.jpg" width="820" alt="千秋舆图：西汉十三州和一百零三个郡国">
 </p>
 
 <table align="center">
+  <tr>
+    <th>秦</th>
+    <th>楚汉</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/qin.jpg" width="400" alt="秦的疆域和各郡"></td>
+    <td><img src="docs/images/chuhan.jpg" width="400" alt="项羽和他分封的十八个王，以及各自的都城"></td>
+  </tr>
   <tr>
     <th>点开一个州</th>
     <th>点开一个郡国</th>
   </tr>
   <tr>
-    <td><img src="docs/images/province.jpg" width="400" alt="扬州：六个郡国的治所和今天的位置"></td>
-    <td><img src="docs/images/commandery.jpg" width="400" alt="渔阳郡：户口、今地的两种说法和史书原文"></td>
+    <td><img src="docs/images/province.jpg" width="400" alt="西汉扬州：六个郡国的治所和今天的位置"></td>
+    <td><img src="docs/images/commandery.jpg" width="400" alt="东汉渔阳郡：户口、今地的两种说法和史书原文"></td>
   </tr>
 </table>
 
@@ -32,16 +40,21 @@
 
 ## 功能
 
-- **东汉十三州**：一百零五个郡国，约公元 140 年，每个都有治所、城数、户口、今天的位置和史书原文。每州的郡国数和城数，都和原书自己写的总数一致。
+- **四个时期**：
+  - 秦：三十六郡，加上后来增设的四郡和今人补出的十三郡，前 214 年以后。
+  - 楚汉：项羽和他分封的十八个王，前 206 年。
+  - 西汉：十三州，一百零三个郡国，公元 2 年。
+  - 东汉：十三州，一百零五个郡国，约公元 140 年。
+- **时间轴**：可以拖动，也可以直接输入年份，例如“前206”“140”。每个时期只画一个年份的样子，页面会写明是哪一年。还没有资料的朝代，只显示今天的山川。
+- **每个郡国**：治所、县数、户口、今天的位置和史书原文。秦和楚汉没有留下户口。
 - **出处**：每条说法都附原文和链接，并标明等级（见下）。
 - **争议**：一个治所有几种说法时，平时只画一个橙点，点开后能定位的都画出来；定不了的写明原因。
-- **地形和水系**：彩色地形、河流、湖泊和山名，都是今天的。
-- **疆域**：东汉各州的大致范围，以及和今天走向不同的黄河下游。
-- **搜索**：古名、今名都可以，例如“江州”“昆明”“河南”。
-- **时间轴**：秦到清的朝代已经排好，现在只有东汉有资料，点别的朝代会说明还没有。
+- **两种底图**：灰白起伏的底图突出疆域，也可以换成彩色地形。河流、湖泊和山名都是今天的。
+- **疆域**：秦、西汉、东汉的大致范围，东汉另有和今天走向不同的黄河下游。楚汉没有可靠的疆界，所以没有画。
+- **搜索**：古名、今名都可以，例如“江州”“昆明”“河南”。只搜正在看的时期。
 - **图层**：疆域、山河名、今天的城市可以分别开关。
 - **看大图**：左边的资料栏可以收起，也可以全屏；点一个郡国，资料栏会再打开。
-- **链接**：每个州和郡国有自己的网址，例如 [eanwey.github.io/qianqiu-atlas/#ba](https://eanwey.github.io/qianqiu-atlas/#ba) 是巴郡。
+- **链接**：每个时期、州和郡国有自己的网址，例如 [#qin](https://eanwey.github.io/qianqiu-atlas/#qin) 是秦，[#ba](https://eanwey.github.io/qianqiu-atlas/#ba) 是东汉巴郡。
 
 ## 打开
 
@@ -67,12 +80,15 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 
 ## 已知的不足
 
-- 疆域、州界和东汉黄河照一本现代图集描绘，只作示意，误差可能有十几公里。史书没有画过疆界。
+- 疆域、州界和东汉黄河照一本现代图集描绘，只作示意，误差可能有十几公里。史书没有画过疆界。四周的族名也照图集，只表示大致方位。
+- 每个时期只有一个年份的样子，不会随着年份逐年变化。
+- 秦郡的治所史书没有写，主要靠今人的词条，把握比两汉低。
 - 西域只画到图集的边框为止，不是到此为界。
 - 只收了郡国和它们的治所，没有收下面的县，也没有画郡界。
-- 两个治所查不到今天的确切位置，没有画上图：日南郡西卷、张掖属国候官。
+- 西汉有些郡国，原书没有写属于哪个州，照对照图集归类，页面上逐条注明。
+- 三个治所查不到今天的确切位置，没有画上图：东汉的日南郡西卷、张掖属国候官，西汉的交趾郡羸𨻻。
 - 圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。
-- 页面先照电脑屏幕做，手机上能看，但没有细调。
+- 手机上暂时用和电脑一样的版面，横着看比较合适。
 - 除了东汉黄河下游，山川都是今天的样子。
 
 ## 文件
@@ -80,9 +96,9 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | 文件 | 内容 |
 | --- | --- |
 | `index.html`、`style.css`、`app.js` | 页面结构、样式、地图和搜索 |
-| `data/` | 郡国、引文和出处，每州一个文件；公用的在 `common.js` |
-| `basemap.js`、`terrain/` | 河流、湖泊、山名、城市和地形图 |
-| `realm.js` | 东汉疆域、州界和黄河下游；删掉它，页面会自动不显示疆域 |
+| `data/` | 郡国、引文和出处。东汉每州一个文件，西汉、秦、楚汉各一个；公用的在 `common.js` |
+| `basemap.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；`terrain/plain/` 是灰白的一套 |
+| `realm.js`、`realm-xihan.js`、`realm-qin.js` | 东汉、西汉、秦的疆域；删掉哪个，页面就不显示哪个时期的疆域 |
 | `check.js` | 检查数据 |
 | `tools/` | 生成地形和水系的脚本，步骤写在 `tools/proj.py` 开头 |
 
@@ -106,7 +122,7 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可，不能当成单独的数据再分发 |
 | 湖泊、山名、城市 | [Natural Earth](https://www.naturalearthdata.com/) | 公有领域 |
 | 云南和四川的湖 | © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) | ODbL |
-| 疆域、州界、东汉黄河 | 照现代图集《東漢疆域圖》描绘 | 图集的版权属于原作者 |
+| 疆域、州界、东汉黄河、四周族名 | 照现代图集的《秦代統一圖》《西漢疆域圖》《東漢疆域圖》描绘 | 图集的版权属于原作者 |
 
 ## 许可
 
@@ -114,6 +130,6 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | --- | --- |
 | 代码：`index.html`、`style.css`、`app.js`、`check.js`、`tools/` | [MIT](LICENSE) |
 | 整理的资料和说明：`data/`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
-| 第三方数据：`basemap.js`、`terrain/`、`realm.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
+| 第三方数据：`basemap.js`、`terrain/`、`realm*.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
 
-疆域、州界和东汉黄河（`realm.js`）照现代图集描绘，本项目不对它授予任何许可。
+疆域、州界和东汉黄河（`realm*.js`）照现代图集描绘，本项目不对它授予任何许可。
