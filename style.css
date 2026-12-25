@@ -109,6 +109,9 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 /* 这一年的君主和年号：时间轴上写一行，点右边的按钮在上面展开全部政权和出处 */
 .who { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
 .who p { margin: 0; flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who p button { all: unset; cursor: pointer; border-radius: 4px; }
+.who p button:hover { text-decoration: underline; }
+.who p button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 .who p b { margin-right: 3px; padding: 1px 7px; border-radius: 4px; background: var(--main); color: #fff; font-size: 13px; }
 #who { flex: none; height: 26px; padding: 0 10px; border: 1px solid #cfc6b5; border-radius: 13px; background: #fff; font-size: 13px; color: var(--link); }
 #who::after { content: " ▴"; }

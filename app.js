@@ -234,8 +234,12 @@ const base = () => $('time').getBoundingClientRect().top;
 // 不让画面跑到地形图外面
 // 竖着的窗口（例如手机）比图还高，就让图居中，上下留空
 const least = () => Math.max(W / BOX[2], Math.min(H, W) / BOX[3]);
+// 屏幕上一个网页像素合几个真的像素（手机把网页缩小了看，就不到 1）
+const density = () => Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.visualViewport?.scale || 1));
+// 最多放大到每公里几个像素。卫星图最细 200 米一格，再放大就糊，所以只到图上一格合屏幕 1.2 格为止
+const most = () => show.base === 'sat' ? 6 / Math.max(1, density()) : 9;
 function clamp(v) {
-  const [x, y, w, h] = BOX, k = Math.min(9, Math.max(least(), v.k)), hold = (v, a, size, view) => size * k <= view ? a + size / 2 : Math.min(a + size - view / 2 / k, Math.max(a + view / 2 / k, v));
+  const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view) => size * k <= view ? a + size / 2 : Math.min(a + size - view / 2 / k, Math.max(a + view / 2 / k, v));
   return { k, x: hold(v.x, x, w, W), y: hold(v.y, y, h, H) };
 }
 function fit(pts, minSpan) {
@@ -294,7 +298,7 @@ const whole = () => { const k = least(); return { x: -cover() / 2 / k, y: -300 +
 
 function drawLand() {
   // 手机把 1280 宽的网页缩小了看，屏幕上没有那么多像素：照屏幕真有的像素画，不多画
-  const dpr = Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.visualViewport?.scale || 1)), { k } = view;
+  const dpr = density(), { k } = view;
   if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -309,8 +313,8 @@ function drawLand() {
       const t = tile(name), [x, y, w, h] = t?.box || [];
       if (t?.img.naturalWidth) ctx.drawImage(t.img, x, y, w + .6 / k, h + .6 / k);   // 多画一点，免得块之间有缝
     }
-    // 卫星图放大到 3 倍以上，再换成细一级的图（约 200 米一格）
-    const close = show.base === 'sat' ? Math.min(1, Math.max(0, (k - 3) / .5)) : 0;
+    // 卫星图放大到粗的那级不够用了（600 米一格，屏幕密的更早），再换成细一级的图（约 200 米一格）
+    const close = show.base === 'sat' ? Math.min(1, Math.max(0, (k - 3 / Math.max(1, dpr)) / .5)) : 0;
     if (close) {
       ctx.globalAlpha = close;
       for (const name of TILES.have) {
@@ -582,7 +586,7 @@ function choose(name) {
   for (const b of bases0) b.setAttribute('aria-pressed', b.dataset.base === name);
   document.body.classList.toggle('pale', pale()); document.body.classList.toggle('sat', name === 'sat');
 }
-for (const b of bases0) b.onclick = () => { choose(b.dataset.base); draw(); };
+for (const b of bases0) b.onclick = () => { choose(b.dataset.base); view.k > most() ? go(view) : draw(); };   // 换到卫星图时放得太大：慢慢退到它的上限，不跳
 choose(show.base);
 svg.addEventListener('wheel', e => {
   e.preventDefault(); cancelAnimationFrame(anim); roamed = true;
@@ -696,7 +700,7 @@ function reignLine(y) {
   if (!all.length && yearNote(y)) return yearNote(y).short;
   if (!all.length) return periodOf(y).name === '夏' ? '<b>夏</b> 出处只列了君主的先后，没有各人在位的年份' : '出处没有列这一年的君主和年号';
   // 一行里最多写三个政权，其余的点开看
-  return all.slice(0, 3).map(r => `<b>${r.name}</b> ${r.rulers.map(k => k.x[0]).join('、') || (under(r) ? `${under(r)}（年号列在他名下）` : '出处没有列君主')}${r.eras.length ? ' · ' + [...new Set(r.eras.map(e => eraYear(e, y)))].join('、') : ''}`).join('　') + (y < FIRST_ERA_YEAR ? '　这时还没有年号' : '') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
+  return all.slice(0, 3).map(r => `<button type="button" title="看这一年的君主、年号和出处"><b>${r.name}</b> ${r.rulers.map(k => k.x[0]).join('、') || (under(r) ? `${under(r)}（年号列在他名下）` : '出处没有列君主')}${r.eras.length ? ' · ' + [...new Set(r.eras.map(e => eraYear(e, y)))].join('、') : ''}</button>`).join('　') + (y < FIRST_ERA_YEAR ? '　这时还没有年号' : '') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
 }
 // 旗帜和用本国文字写的国号（data/emblems.js）：点开这一年才载入图
 const emblemsOf = (name, y) => typeof EMBLEMS === 'undefined' ? [] : EMBLEMS.rows.filter(e => e[0] === name && (e[6] === undefined || (e[6] <= y && y <= e[7])));
@@ -739,6 +743,7 @@ function openYear(yes) {
   showYear();
 }
 $('who').onclick = () => openYear($('yearbox').hidden);
+$('reign').onclick = e => { if (e.target.closest('button')) { openYear(true); $('shut')?.focus(); } };   // 点国名或君主名也打开
 
 // 拖动时停下来再改网址：改得太密，浏览器会拦下来
 let later;
