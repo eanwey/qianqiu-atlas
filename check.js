@@ -62,6 +62,16 @@ for (const r of [...REGIMES, ...MORE.reigns]) for (const s of [r.name, ...r.rule
 for (const r of MORE.reigns) for (const k of r.rulers) { need(k[1] <= k[2] && SOURCES[r.src], `补的君主 ${k[0]}：年份或出处不对`); addEvidence(`补的君主 ${k[0]}`, [[r.src, k[3]]]); }
 need(MORE.chuhan.say && MORE.chuhan.grade, '楚汉君主的说明不全'); addEvidence('楚汉君主的说明', MORE.chuhan.ev);
 for (const n of MORE.years) { need(n.y >= PERIODS[0].from && n.short && n.say, `年份 ${n.y} 的说明不全`); addEvidence(`年份 ${n.y}`, n.ev); }
+// 各国的存亡：国名要在那个时期里，年份要落在那个时期里，每一条都有引文
+need(MORE.fates.say, '存亡的说明不全');
+for (const f of MORE.fates.rows) {
+  const e = ERAS[f.era], p = PERIODS.find(p => p.era === f.era), inside = y => p && y >= p.from && y <= p.to + 60;
+  need(e && [...e.units, ...e.groups].some(x => x.name === f.name), `存亡 ${f.era} ${f.name}：那个时期里没有这个国`);
+  need(f.from || f.to || f.gaps || f.note, `存亡 ${f.name}：一条也没有`);
+  for (const [y, text, ev, grade] of [f.from, f.to].filter(Boolean)) { need(inside(y) && text && ev.length && (!grade || ['推定', '异说'].includes(grade)), `存亡 ${f.name} ${y}：年份不在这个时期，或没有写明`); addEvidence(`存亡 ${f.name} ${y}`, ev); }
+  for (const [a, b, text, ev] of f.gaps || []) { need(a <= b && inside(a) && text && ev.length, `存亡 ${f.name} ${a}：年份不对`); addEvidence(`存亡 ${f.name} ${a}`, ev); }
+  if (f.note) { need(f.note[0] && f.note[1].length, `存亡 ${f.name}：附注不全`); addEvidence(`存亡 ${f.name} 附注`, f.note[1]); }
+}
 for (const [kind, list] of [['国', MORE.states], ['州', MORE.zhou]]) for (const g of list) {
   const eras = kind === '国' ? ['chunqiu', 'zhanguo', ...(g.eras || [])] : ['donghan', 'xihan'];
   const found = eras.filter(e => (kind === '国' ? ERAS[e].units : ERAS[e].groups).some(x => g.names.includes(x.name)));

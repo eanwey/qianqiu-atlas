@@ -207,3 +207,8 @@ h1 rt { font-size: 11px; }
 h2:has(ruby) { margin-left: -.35em; }
 h2 ruby { min-width: 1.7em; }
 h2 rt { font-size: 12px; }
+/* 这一年还没有或已经亡了的国：名字和圆点变淡 */
+#svg .gone { opacity: .42; }
+#tell button { all: unset; cursor: pointer; color: #8a3b12; }
+#tell button:hover { text-decoration: underline; }
+#tell button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
