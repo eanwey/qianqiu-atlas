@@ -266,7 +266,8 @@ const focusZhou = p => {
 const whole = () => { const k = least(); return { x: -cover() / 2 / k, y: -300 + (H - base()) / 2 / k, k: 0 }; };
 
 function drawLand() {
-  const dpr = Math.min(2, devicePixelRatio || 1), { k } = view;
+  // 手机把 1280 宽的网页缩小了看，屏幕上没有那么多像素：照屏幕真有的像素画，不多画
+  const dpr = Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.visualViewport?.scale || 1)), { k } = view;
   if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -728,3 +729,6 @@ mark(year);
 pick();
 resize();
 new ResizeObserver(() => { resize(); mark(year); }).observe($('map'));
+// 手机先按 1280 宽排好再缩小，缩放比例定下来以后照新的像素数重画
+let zoomedPage;
+window.visualViewport?.addEventListener('resize', () => { clearTimeout(zoomedPage); zoomedPage = setTimeout(draw, 200); });
