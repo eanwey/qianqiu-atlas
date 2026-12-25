@@ -39,6 +39,8 @@
     <button id="prev" aria-label="早一年">‹</button><input id="year" autocomplete="off" aria-label="输入年份，例如 前206 或 140"><button id="next" aria-label="晚一年">›</button>
     <p id="tell" role="status"></p>
   </div>
+  <div class="who"><p id="reign" role="status"></p><button id="who" aria-expanded="false" aria-controls="yearbox">出处和全部政权</button></div>
+  <section id="yearbox" hidden aria-label="这一年的年号"></section>
   <div class="ages" id="ages"></div>
 </div>
 
@@ -57,6 +59,7 @@
 
 <script src="data/fanti.js"></script>
 <script src="data/common.js"></script>
+<script src="data/nianhao.js"></script>
 <script src="data/pinyin.js"></script>
 <script src="data/sili.js"></script>
 <script src="data/yuzhou.js"></script>

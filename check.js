@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/src="data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, FIRST_ERA } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, FIRST_ERA };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -24,6 +24,7 @@ function toNumber(han) {
 need(files.length === fs.readdirSync(path.join(__dirname, 'data')).length, 'data 里的文件和网页引用的对不上');
 need(toNumber('百八萬六千四十九') === 1086049 && toNumber('千九百九十') === 1990 && toNumber('萬七千三百五十二') === 17352, '数字换算自检失败');
 
+const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
 const NUM = '[一二三四五六七八九十百千萬]+';
 const quotes = [];
 const addEvidence = (where, ev) => {
@@ -39,6 +40,17 @@ for (const p of PERIODS) {
   const years = [...p.ev.matchAll(/(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
   need(String(years) === String([p.from, p.to]), `时间轴 ${p.name}：起止年和引文不符`);
   need(!p.era || (ERAS[p.era] && ERAS[p.era].at >= p.from && ERAS[p.era].at <= p.to), `时间轴 ${p.name}：地图的年份不在这个朝代里`);
+}
+// 年号：每一行的引文就是出处里的那一行，起止年要和引文里写的一致；不能早于出处说的第一个年号
+const yearsIn = q => [...q.matchAll(/(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
+const firstEra = yearsIn(FIRST_ERA.ev)[0];
+quotes.push({ where: '第一个年号', src: FIRST_ERA.src, quote: FIRST_ERA.ev });
+need(firstEra === -140, '第一个年号和引文不符');
+for (const r of REGIMES) for (const [name, from, to, quote, more] of r.eras) {
+  const where = `${r.name}年号 ${name}`, ys = yearsIn(more);
+  quotes.push({ where, src: r.src, quote });
+  need(SOURCES[r.src] && name && from <= to && from === ys[0] && to === ys[ys.length - 1], `${where}：起止年和引文不符`);
+  need(from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4)), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
 }
 const every = Object.values(ERAS).flatMap(e => e.units);
 // 时期、州、郡国的编号都用在网址里，不能重复
@@ -87,7 +99,6 @@ for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.n
 for (const [word, [src, quote]] of Object.entries(PINYIN_EV)) { need(SOURCES[src], `读音 ${word}：没有登记的出处 ${src}`); quotes.push({ where: `读音 ${word}`, src, quote }); }
 need([...SIMPLE].length % 2 === 0 && [...SIMPLE].every((c, i, a) => i % 2 || (c !== a[i + 1] && a.indexOf(c) === i)), '繁简对照表没有成对，或有重复');
 
-const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
 function plain(wikitext) {
   let t = wikitext.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g, '')
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')

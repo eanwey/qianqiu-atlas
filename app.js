@@ -567,6 +567,7 @@ function mark(y) {
   $('year').value = say(said(y));
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
   write('tell', p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === ERAS[p.era].at ? ERAS[p.era].when : `地图画的是${ERAS[p.era].when}的样子`}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  showYear();
 }
 function setEra(id) {
   era = id ? prepare(id) : null;
@@ -583,6 +584,51 @@ function caption() {
   $('fullText').textContent = say(wide ? '退出全屏' : '全屏');
   document.title = say(`千秋舆图 · ${era ? era.name : periodOf(year).name}`);
 }
+/* ---------- 这一年用什么年号 ---------- */
+// 名单在 data/nianhao.js：每个政权的年号各一行，起止是公历年。同一年里换了年号的，几个都列出来
+const DIGIT = '零一二三四五六七八九';
+const nth = n => n === 1 ? '元' : (n > 19 ? DIGIT[Math.floor(n / 10)] : '') + (n > 9 ? '十' : '') + (n % 10 ? DIGIT[n % 10] : '');
+const FIRST_ERA_YEAR = Math.min(...REGIMES.flatMap(r => r.eras.map(e => e[1])));
+function reigning(y) {
+  const out = [];
+  for (const r of REGIMES) {
+    const eras = r.eras.filter(x => x[1] <= y && y <= x[2]).map(x => ({ x, src: r.src, all: r.eras }));
+    if (eras.length) out.push({ name: r.name, eras });
+  }
+  return out;
+}
+// 第几年从起用那年数起；中间改过元又改回来的（东汉中平、西晋永安），接着前一段数
+const eraYear = (e, y) => `${e.x[0]}${nth(y - Math.min(...e.all.filter(o => o[0] === e.x[0] && o[1] <= e.x[1] && o[2] >= e.x[1] - 1).map(o => o[1])) + 1)}年`;
+function reignLine(y) {
+  const all = reigning(y);
+  if (!all.length) return y < FIRST_ERA_YEAR ? '这时还没有年号' : '出处没有列这一年的年号';
+  // 一行里最多写三个政权，其余的点开看
+  return all.slice(0, 3).map(r => `<b>${r.name}</b> ${[...new Set(r.eras.map(e => eraYear(e, y)))].join('、')}`).join('　') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
+}
+function yearBox(y) {
+  const all = reigning(y), link = k => `<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`;
+  return `<button class="back" id="shut">关上 ×</button><h2>${said(y)}</h2>
+  <dl class="regs">${all.map(r => `<dt>${r.name}</dt><dd>
+    <p>${r.eras.map(e => `<strong>${eraYear(e, y)}</strong> <small>${e.x[4]}</small>`).join('；')}</p></dd>`).join('')}</dl>
+  ${!all.length && y >= FIRST_ERA_YEAR ? '<p class="why">出处没有列这一年的年号。</p>' : ''}
+  ${y < FIRST_ERA_YEAR ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
+  ${all.length ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
+  <p class="note">年号照抄 ${link('wNianhao')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。</p>
+  ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, r.eras.map(k => [k.src, k.x[3]]))).join('')}</details>` : ''}`;
+}
+function showYear() {
+  write('reign', reignLine(year));
+  if ($('yearbox').hidden) return;
+  write('yearbox', yearBox(year));
+  $('shut').onclick = () => openYear(false);
+}
+function openYear(yes) {
+  $('yearbox').hidden = !yes;
+  $('who').setAttribute('aria-expanded', yes);
+  showYear();
+}
+$('who').onclick = () => openYear($('yearbox').hidden);
+
 // 拖动时停下来再改网址：改得太密，浏览器会拦下来
 let later;
 const address = to => { clearTimeout(later); later = setTimeout(() => history.replaceState(null, '', to), 250); };
