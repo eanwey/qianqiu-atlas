@@ -68,6 +68,13 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .tools button + button { border-left: 1px solid var(--line); }
 .tools button:hover { background: var(--wash); }
 .tools button[aria-pressed="true"] { background: var(--main); color: #fff; }
+/* 底图：四张小图，看图选，选中的描黑框 */
+.tools #bases { gap: 6px; padding: 6px; overflow: visible; }
+#bases button { display: flex; flex-direction: column; align-items: center; min-width: 0; height: auto; padding: 0; border: 0; border-radius: 6px; background: none; font-size: 12px; font-weight: 400; line-height: 20px; color: var(--soft); }
+#bases img { display: block; border-radius: 5px; outline: 1px solid rgba(0, 0, 0, .18); outline-offset: -1px; }
+#bases button:hover { background: none; color: var(--ink); }
+#bases button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 700; }
+#bases button[aria-pressed="true"] img { outline: 2.5px solid var(--main); outline-offset: 1px; }
 #fold { position: fixed; z-index: 3; top: 30px; left: 320px; width: 64px; height: 34px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; }
 #fold:hover { background: var(--wash); }
 .folded .panel { display: none; }
