@@ -71,6 +71,10 @@ This project grants no licence for this part.
 
 史书原文是公有领域。维基文库的整理和维基百科的引文按 CC BY-SA 4.0 使用，
 每一句的来源和固定版本都写在 data/ 里。
+data/nianhao.js 的君主和年号照抄维基百科《中国年号列表》《中国君主列表》的
+固定版本，同样按 CC BY-SA 4.0 使用。
 The old histories are in the public domain. Editing by Chinese Wikisource and
 quotations from Chinese Wikipedia are used under CC BY-SA 4.0; data/ names
 the source and the fixed revision of each.
+The rulers and era names in data/nianhao.js are copied row by row from fixed
+revisions of two Chinese Wikipedia lists, also under CC BY-SA 4.0.
