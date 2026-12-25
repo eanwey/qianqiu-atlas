@@ -59,6 +59,8 @@ for (const era of Object.values(ERAS)) {
     if (now.ev) addEvidence(`${name} 今地`, now.ev);
     addEvidence(`${name} 治所`, u.seat.ev);
     if (u.founded) addEvidence(`${name} 设置经过`, u.founded.ev);
+    // 新朝的郡名要真在所引的那句里
+    if (u.tag?.startsWith('原')) need(u.text.includes('莽曰' + u.trad), `${name}：原文里没有这个新名`);
     for (const s of now.spots) {
       addEvidence(`${name} ${s.place}`, s.ev);
       need(s.lon === undefined || (s.wd && s.lon > 90 && s.lon < 130 && s.lat > 15 && s.lat < 46), `${name} ${s.place}：坐标不对`);
@@ -77,7 +79,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['donghan', 105], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 need([...SIMPLE].length % 2 === 0 && [...SIMPLE].every((c, i, a) => i % 2 || (c !== a[i + 1] && a.indexOf(c) === i)), '繁简对照表没有成对，或有重复');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
