@@ -53,7 +53,17 @@ courtesy of the U.S. Geological Survey. ETOPO1 terrain data: U.S. National
 Oceanic and Atmospheric Administration.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 
-卫星图 / Satellite (terrain/sat/)：NASA Blue Marble Next Generation, public domain.
+卫星图 / Satellite (terrain/sat/, terrain/thumb/sat.webp)：
+Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains
+modified Copernicus Sentinel data 2016), released under the Creative Commons
+Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/
+本站的改动：换成亚尔勃斯投影，切成小块，调亮，压缩成 WebP；大范围的颜色照
+NASA Blue Marble Next Generation（公有领域）调过，tools/sat-colour.webp 是它
+模糊以后的样子。
+Changes made here: reprojected to an Albers projection, cut into tiles,
+brightened and compressed to WebP; broad colours (features larger than about
+16 km) are matched to NASA Blue Marble Next Generation (public domain), of which
+tools/sat-colour.webp is a blurred copy.
 We acknowledge the use of imagery provided by services from NASA's Global
 Imagery Browse Services (GIBS), part of NASA's Earth Observing System Data and
 Information System (EOSDIS).

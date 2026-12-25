@@ -64,7 +64,7 @@ const about = () => `<details><summary>资料说明</summary>
   ${realm?.rough ? `<p class="why">史书没有画过疆界。图上那片颜色${badge('推定')}是照下面那本对照图集描的大概势力范围。图集上只有渐淡的颜色，没有边线；本站取颜色明显的地方，只画一片边缘模糊的颜色，不画界线，位置误差有几十公里。${era.around?.length ? '四周的族名照图集标的大致位置。' : ''}</p>` : realm ? `<p class="why">史书没有画过疆界。图上的疆域${realm.states.length > 1 ? era.flat ? '和国界' : realm.kinds['州'] ? '和州界' : '' : ''}${badge('推定')}是照下面那本对照图集描的大致范围，误差有十几公里${era.flat ? '' : '；郡界没有画'}。江苏和渤海西岸的线是图集画的当时的海岸，比今天靠内。${realm.states.some(s => s.name === '西域') ? '西域只画到图集的边框为止，不是到此为界。' : ''}四周的族名照图集标的大致位置。</p>` : ''}
   <p class="note">对照图集：${era.atlas}${realm?.rough ? '那片颜色照它描绘，只作示意，图集的版权属于原作者。' : realm ? '疆域照它描绘，只作示意，图集的版权属于原作者。' : ''}治所的位置没有从图上读，只用它说明支持哪一说。圆点优先放在遗址上；查不到遗址坐标的，放在今天的市县，和古城会差几公里到几十公里。有几种说法的，平时只画${era.whole ? '列在最前的一说' : '对照图集支持的一说，图集没有表示的画列在最前的一说'}；点开后都画出来。</p>
   <p class="note">时间轴上的起止年：<a href="${SOURCES.wDynasty.site}${SOURCES.wDynasty.rev}" target="_blank" rel="noopener">${SOURCES.wDynasty.title}</a>${['wChunqiu', 'wZhanguo', 'wXichu'].map(k => `、<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`).join('')}。夏、商、西周的年份是夏商周断代工程推算的，学界还有争论。</p>
-  <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：NASA Blue Marble，取自 GIBS（公有领域）。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
+  <p class="note">地形：<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen / AWS Terrain Tiles</a>（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供）。卫星图：<a href="https://s2maps.eu">Sentinel-2 cloudless</a>，EOX IT Services GmbH 制作（含修改过的哥白尼哨兵数据，2016 年），按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用；本站改了投影，调亮并压缩过，大范围的颜色照 NASA Blue Marble 调过。河流：<a href="https://www.hydrosheds.org/products/hydrorivers">HydroRIVERS v1.0</a>（Lehner 和 Grill，2013），含 HydroSHEDS 数据 © World Wildlife Fund, Inc.。湖泊、山名、城市：Natural Earth（公有领域）；云南和四川的湖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>（ODbL）。坐标和部分山名：维基数据（CC0）。维基文库的整理和维基百科的引文：<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a>。完整声明见 <a href="NOTICE.txt">NOTICE.txt</a>。</p>
 </details>`;
 
 // 今地在今天的地图上：画了圆点的每一说各一组链接，位置和圆点相同。点了才打开别的网站
@@ -143,11 +143,12 @@ const base0 = () => bases[folder()] ??= picture(folder() + 'china.webp', BOX);
 // 近看用的分块地形，看到哪里才载入哪里。由 tools/relief.py 生成，格子要一致
 const TILES = { x: -1500, y: -1450, size: 580, have: ['0_0', '1_0', '1_1', '1_2', '1_3', '1_4', '2_0', '2_1', '2_2', '2_3', '2_4', '2_5', '3_0', '3_1', '3_2', '3_3', '3_4', '3_5', '4_0', '4_1', '4_2', '4_3', '4_4', '5_0', '5_1', '5_2', '5_3'] };
 const tiles = new Map();
-function tile(name) {
-  const [i, j] = name.split('_').map(Number), box = [TILES.x + i * TILES.size, TILES.y + j * TILES.size, TILES.size, TILES.size];
+// split 和 dir：卫星图还有更细的一级，每块再分 3×3，放在 near/ 里
+function tile(name, split = 1, dir = '') {
+  const [i, j] = name.split('_').map(Number), size = TILES.size / split, box = [TILES.x + i * size, TILES.y + j * size, size, size];
   const [l, t] = [view.x - W / 2 / view.k, view.y - H / 2 / view.k];
   if (box[0] > l + W / view.k || box[0] + box[2] < l || box[1] > t + H / view.k || box[1] + box[3] < t) return null;
-  const src = `${folder()}${name}.webp`;
+  const src = `${folder()}${dir}${name}.webp`;
   if (!tiles.has(src)) tiles.set(src, picture(src, box));
   return tiles.get(src);
 }
@@ -300,6 +301,18 @@ function drawLand() {
     for (const name of TILES.have) {
       const t = tile(name), [x, y, w, h] = t?.box || [];
       if (t?.img.naturalWidth) ctx.drawImage(t.img, x, y, w + .6 / k, h + .6 / k);   // 多画一点，免得块之间有缝
+    }
+    // 卫星图放大到 3 倍以上，再换成细一级的图（约 200 米一格）
+    const close = show.base === 'sat' ? Math.min(1, Math.max(0, (k - 3) / .5)) : 0;
+    if (close) {
+      ctx.globalAlpha = close;
+      for (const name of TILES.have) {
+        const [i, j] = name.split('_').map(Number);
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+          const t = tile(`${i * 3 + a}_${j * 3 + b}`, 3, 'near/'), [x, y, w, h] = t?.box || [];
+          if (t?.img.naturalWidth) ctx.drawImage(t.img, x, y, w + .6 / k, h + .6 / k);
+        }
+      }
     }
     ctx.globalAlpha = 1;
   }

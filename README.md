@@ -160,7 +160,7 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | 今地考证的部分引文，年号和君主的名单 | [维基百科](https://zh.wikipedia.org/) | CC BY-SA 4.0 |
 | 坐标、部分山名 | [维基数据](https://www.wikidata.org/) | CC0 |
 | 地形 | [Mapzen / AWS Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)（SRTM、GMTED2010 由美国地质调查局提供，ETOPO1 由 NOAA 提供） | 见链接 |
-| 卫星图 | NASA Blue Marble，取自 [GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) | 公有领域 |
+| 卫星图 | [Sentinel-2 cloudless](https://s2maps.eu) 2016，EOX IT Services GmbH 制作，含修改过的哥白尼哨兵数据；本站改了投影，调亮并压缩过，大范围的颜色照 NASA Blue Marble（公有领域）调过 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 简繁对照 | 用 [OpenCC](https://github.com/BYVoid/OpenCC) 生成后核对 | Apache-2.0 |
 | 河流 | [HydroRIVERS v1.0](https://www.hydrosheds.org/products/hydrorivers)（Lehner 和 Grill，2013） | HydroSHEDS 许可，不能当成单独的数据再分发 |
 | 湖泊、山名、城市 | [Natural Earth](https://www.naturalearthdata.com/) | 公有领域 |
