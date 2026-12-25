@@ -560,6 +560,8 @@ svg.addEventListener('click', e => {
   if (moved) return e.preventDefault();
   // 点了郡国或州就是想看资料：收起的资料栏要打开。等链接先生效，再重画
   const a = e.target.closest('a');
+  // 点在空白处：取消选中的郡国，画面不动。拖动不算点
+  if (!a && picked) { history.pushState(null, '', era.flat ? home0() : '#' + zhou); picked = ''; showPanel(); $('body').scrollTop = 0; draw(); }
   if (a) setTimeout(() => { fold(false); if (roamed && a.getAttribute('href') === location.hash) pick(); });
 }, true);
 
