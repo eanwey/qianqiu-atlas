@@ -85,6 +85,10 @@ function listView() {
   if (era.flat) return groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p))}`).join('') + about();
   return `<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${about()}`;
 }
+// 国和州的更多情况（data/more.js）：照今人词条写的几句话，引文列在后面
+const moreOf = (list, name) => { const g = typeof MORE === 'undefined' ? null : MORE[list].find(g => g.names.includes(name)); return g && (list === 'zhou' ? ['donghan', 'xihan'] : ['chunqiu', 'zhanguo', ...(g.eras || [])]).includes(era.id) ? g : null; };
+const moreView = g => !g ? '' : `<h3>更多情况</h3>${g.facts.filter(f => f[0]).map(f => `<p class="why">${f[0]}</p>`).join('')}
+  <p class="note">${MORE.say}</p><details><summary>这几句的出处</summary>${evidence('', g.facts.map(f => [g.src, f[1]]))}</details>`;
 const box = (name, n) => `<div><dt>${name}</dt><dd>${n === null ? '没有记' : num(n)}</dd></div>`;
 function zhouView(p) {
   const list = unitsOf(p), sum = i => list.reduce((a, u) => a + (u.n[i] || 0), 0), blank = list.filter(u => u.n[2] === null).map(u => u.name), some = sum(3) > 0;
@@ -92,6 +96,7 @@ function zhouView(p) {
   <h2>${named(p.name)}</h2>
   ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
+  ${moreView(moreOf('zhou', p.name))}
   ${rows(list)}
   ${p.text ? `<p class="text old">${esc(p.text)}</p>
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。'}</p>` : ''}`;
@@ -101,6 +106,7 @@ function unitView(u) {
   return `<button class="back" id="back">← ${era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
+  ${era.flat ? moreView(moreOf('states', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
@@ -810,7 +816,7 @@ function arrived() {
   showYear();
   const then = wait; wait = null;
   if (then) return then();
-  if (!era) showPanel();
+  if (!era || picked || zhou) showPanel();   // 打开着的国或州：“更多情况”这时才到
   if (view.k >= .85) drawLand();   // 细河流近看才画
 }
 base0().img.decode().catch(() => {}).then(() => {

@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -52,6 +52,13 @@ for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年
   need(SOURCES[r.src] && name && from <= to && ys.some((y, i) => y === from && (ys[i + 1] ?? y) === to), `${where}：起止年和引文不符`);
   need(kind === '君主' || (from >= firstEra && hanOnly(quote).includes(hanOnly(more).slice(0, 4))), `${where}：年号早于第一个年号，或起讫时间不在引文里`);
   need(kind === '年号' || !more || /约|約/.test(quote), `${where}：标了“约”，引文里没有`);
+}
+// 国和州的更多情况：名字要在那几个时期里有，每句话后面要有引文
+for (const [kind, list] of [['国', MORE.states], ['州', MORE.zhou]]) for (const g of list) {
+  const eras = kind === '国' ? ['chunqiu', 'zhanguo', ...(g.eras || [])] : ['donghan', 'xihan'];
+  const found = eras.filter(e => (kind === '国' ? ERAS[e].units : ERAS[e].groups).some(x => g.names.includes(x.name)));
+  need(SOURCES[g.src]?.rev && g.facts[0][0] && found.length && (g.eras || []).every(e => found.includes(e)), `更多情况 ${g.names[0]}：没有出处，或那几个时期里没有这个${kind}`);
+  for (const [, quote] of g.facts) quotes.push({ where: `更多情况 ${g.names[0]}`, src: g.src, quote });
 }
 // 画像：君主要在名单里，图要在 portraits/ 里，表里那一行要在出处里
 addEvidence('画像', PORTRAITS.ev);

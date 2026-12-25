@@ -139,6 +139,7 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | `basemap.js`、`basemap-near.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；最细的河流在 `basemap-near.js`，近看才画；里面的 `flat/`、`plain/`、`sat/` 是素色、起伏、卫星三套 |
 | `portraits/`、`data/portraits.js` | 君主的画像（公有领域）和它们的出处；点开某一年才载入 |
 | `emblems/`、`data/emblems.js` | 旗帜和用本国文字写的国号，以及它们的出处；点开某一年才载入 |
+| `data/more.js` | 春秋、战国各国和两汉各州的更多情况，每句话后面有今人词条的引文 |
 | `realm.js`、`realm-*.js` | 东汉和其他时期的疆域（夏、商、西周只有大概的势力范围，画成一片边缘模糊、没有界线的颜色）；删掉哪个，页面就不显示哪个时期的疆域 |
 | `check.js` | 检查数据 |
 | `tools/` | 生成底图、水系、简繁对照、拼音、年号和君主的脚本，用法写在各文件开头 |
