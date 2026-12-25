@@ -342,6 +342,10 @@ function drawLand() {
 }
 
 const LABEL = { e: [13, 0, 0], w: [-13, 0, -1], n: [0, -24, -.5], s: [0, 24, -.5], ne: [9, -20, 0], se: [9, 20, 0], nw: [-9, -20, -1], sw: [-9, 20, -1] };
+// 名字尽量整个写在圆点所在的那一国（州）里，不压疆界：取名字四角和上下边中点，都在那一国里才算
+const probe = document.createElement('canvas').getContext('2d');
+const homeOf = u => realm.rough ? null : u.main.home !== undefined ? u.main.home : u.main.home = realm.states.find(s => probe.isPointInPath(s.path, ...u.main.p)) || null;
+const within = (b, s) => [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [(b[0] + b[2]) / 2, b[1]], [(b[0] + b[2]) / 2, b[3]]].every(([x, y]) => probe.isPointInPath(s.path, (x - W / 2) / view.k + view.x, (y - H / 2) / view.k + view.y));
 function drawMarks() {
   const { k } = view, out = [], taken = [], left = cover(), low = base(), box = $('map').getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
@@ -397,15 +401,17 @@ function drawMarks() {
     }).join('');
     const size = on ? 16 : era.flat && far ? 14 : fs, h = size + 9, from = at(u.main.p);
     let label = '';
-    const sides = on ? ['n', 'nw', 'ne', 'w', 'e', 'n'] : [u.label, ...Object.keys(LABEL)];
+    // 选中的名字先试上方和两侧，再试下方，免得压住旁边的圆点；都不行才放回上方
+    const sides = on ? ['n', 'nw', 'ne', 'w', 'e', 's', 'sw', 'se', 'n'] : [u.label, ...Object.keys(LABEL)], home = realm && show.realm && named(u) ? homeOf(u) : null;
     // 国名后面带王的名字或都城；放不下就只写国名。国名已经写在疆域里的，圆点旁只写都城
     const names = u.king ? [`${u.name} ${u.king}`, u.name] : written.has(u.name) ? [u.seat.name] : era.flat && u.seat.name !== u.name ? [`${u.name} ${u.seat.name}`, u.name] : [u.name];
-    if (named(u)) place: for (const name of names) for (const [i, side] of sides.entries()) {
+    if (named(u)) place: for (const name of names) for (const strict of home ? [1, 0] : [0]) for (const [i, side] of sides.entries()) {
       const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 6;
       const [dx, dy, ax] = LABEL[side], x = from[0] + dx + ax * w, y = from[1] + dy - h / 2;
       // 选中的一定要写名字：都被挡住时放回上方
       const b = [x - 2, y - 1, x + w + 2, y + h + 1];
-      if (!claim(b)) { if (on && name === names[names.length - 1] && i === sides.length - 1) taken.push(b); else continue; }
+      if (strict && !within(b, home)) continue;
+      if (!claim(b)) { if (on && !strict && name === names[names.length - 1] && i === sides.length - 1) taken.push(b); else continue; }
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
