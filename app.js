@@ -667,11 +667,15 @@ function reigning(y) {
 // 第几年从起用那年数起；中间改过元又改回来的（东汉中平、西晋永安），接着前一段数
 const eraYear = (e, y) => `${e.x[0]}${nth(y - Math.min(...e.all.filter(o => o[0] === e.x[0] && o[1] <= e.x[1] && o[2] >= e.x[1] - 1).map(o => o[1])) + 1)}年`;
 const span = x => x[1] === x[2] ? `${brief(x[1])} 年` : `${brief(x[1])}—${brief(x[2])} 年`;
+// 出处把这一年的年号列在谁名下（那位君主的在位年份出处另写，接不上）
+const under = r => [...new Set(r.eras.map(e => e.x[5]).filter(Boolean))].join('、');
+const yearNote = y => typeof MORE === 'undefined' ? null : MORE.years.find(n => n.y === y);
 function reignLine(y) {
   const all = reigning(y);
+  if (!all.length && yearNote(y)) return yearNote(y).short;
   if (!all.length) return periodOf(y).name === '夏' ? '<b>夏</b> 出处只列了君主的先后，没有各人在位的年份' : '出处没有列这一年的君主和年号';
   // 一行里最多写三个政权，其余的点开看
-  return all.slice(0, 3).map(r => `<b>${r.name}</b> ${r.rulers.map(k => k.x[0]).join('、') || '出处没有列君主'}${r.eras.length ? ' · ' + [...new Set(r.eras.map(e => eraYear(e, y)))].join('、') : ''}`).join('　') + (y < FIRST_ERA_YEAR ? '　这时还没有年号' : '') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
+  return all.slice(0, 3).map(r => `<b>${r.name}</b> ${r.rulers.map(k => k.x[0]).join('、') || (under(r) ? `${under(r)}（年号列在他名下）` : '出处没有列君主')}${r.eras.length ? ' · ' + [...new Set(r.eras.map(e => eraYear(e, y)))].join('、') : ''}`).join('　') + (y < FIRST_ERA_YEAR ? '　这时还没有年号' : '') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
 }
 // 旗帜和用本国文字写的国号（data/emblems.js）：点开这一年才载入图
 const emblemsOf = (name, y) => typeof EMBLEMS === 'undefined' ? [] : EMBLEMS.rows.filter(e => e[0] === name && (e[6] === undefined || (e[6] <= y && y <= e[7])));
@@ -683,18 +687,18 @@ function yearBox(y) {
   const all = reigning(y), xia = periodOf(y).name === '夏', link = k => `<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`;
   return `<button class="back" id="shut">关上 ×</button><h2>${said(y)}</h2>
   <dl class="regs">${all.map(r => `<dt>${r.name}</dt><dd>
-    <p>${r.rulers.map(k => `<strong>${k.x[0]}</strong> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}在位</small>`).join('；') || '<small>出处没有列这一年的君主</small>'}</p>
+    <p>${r.rulers.map(k => `<strong>${k.x[0]}</strong> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}在位</small>`).join('；') || (under(r) ? `<strong>${under(r)}</strong> <small>出处把这一年的年号列在他名下，可是写他在位的年份不包括这一年，照原样列出</small>` : '<small>出处没有列这一年的君主</small>')}</p>
     ${r.rulers.map(k => face(k.x[0])).join('')}${emblems(r.name, y)}
     ${y < FIRST_ERA_YEAR ? '' : `<p>${r.eras.map(e => `<strong>${eraYear(e, y)}</strong> <small>${e.x[4]}</small>`).join('；') || '<small>出处没有列这一年的年号</small>'}</p>`}</dd>`).join('')}</dl>
   ${xia ? `<h3>夏</h3><p class="why">出处只列了 17 位君主的先后：${XIA_KINGS.names.join('、')}。没有各人在位的公历年份，不能说这一年是谁。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}` : ''}
-  ${!all.length && !xia ? '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
+  ${!all.length && !xia ? yearNote(y) ? `<p class="why">${yearNote(y).say}${badge(yearNote(y).grade)}</p>${evidence('', yearNote(y).ev)}` : '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
   ${y < FIRST_ERA_YEAR ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
   ${all.some(r => r.eras.length) ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
   ${all.some(r => r.rulers.some(k => faces()[k.x[0]])) ? `<p class="why">${PORTRAITS.say}${badge(PORTRAITS.grade)}${PORTRAITS.copy}其余君主的画像还没有收。</p>${evidence('', PORTRAITS.ev)}` : ''}
   ${all.some(r => emblemsOf(r.name, y).some(e => e[6])) ? `<p class="why">${EMBLEMS.flag.say}${badge(EMBLEMS.flag.grade)}</p>${evidence('', EMBLEMS.flag.ev)}` : ''}
   ${all.some(r => r.rulers.some(k => k.x[4])) ? '<p class="why">出处在这些年份前写着“约”，不是确数，这里照出处写。</p>' : ''}
   <p class="note">君主和年号照抄 ${link('wNianhao')}和${link('wJunzhu')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。汉武帝以前只有商、周、称王以后的战国七国、秦和西汉；春秋的其他诸侯国还没有收。</p>
-  ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, [...r.rulers, ...r.eras].map(k => [k.src, k.x[3]]))).join('')}</details>` : ''}`;
+  ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, [...r.rulers, ...r.eras].flatMap(k => [[k.src, k.x[3]], ...(k.x[6] ? [[k.src, k.x[6]]] : [])]))).join('')}</details>` : ''}`;
 }
 function showYear() {
   if (!loaded || typeof REGIMES === 'undefined') return;   // 年号名单还没到

@@ -46,7 +46,8 @@ const yearsIn = q => [...q.matchAll(/(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1)
 const firstEra = yearsIn(FIRST_ERA.ev)[0];
 quotes.push({ where: '第一个年号', src: FIRST_ERA.src, quote: FIRST_ERA.ev }, { where: '夏的世系', src: XIA_KINGS.src, quote: XIA_KINGS.ev });
 need(firstEra === -140 && XIA_KINGS.names.length === XIA_KINGS.ev.split('……').length, '第一个年号或夏的世系和引文不符');
-for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年号', r.eras]]) for (const [name, from, to, quote, more] of list) {
+for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年号', r.eras]]) for (const [name, from, to, quote, more, under, head] of list) {
+  if (kind === '年号' && under) { need(head, `${r.name}年号 ${name}：没有写列在谁名下的那一行`); quotes.push({ where: `${r.name}年号 ${name} 列在谁名下`, src: r.src, quote: head }); }
   const where = `${r.name}${kind} ${name}`, ys = yearsIn(kind === '君主' ? quote.replace(/^.*在位：/, '') : more);
   quotes.push({ where, src: r.src, quote });
   need(SOURCES[r.src] && name && from <= to && ys.some((y, i) => y === from && (ys[i + 1] ?? y) === to), `${where}：起止年和引文不符`);
@@ -54,6 +55,7 @@ for (const r of REGIMES) for (const [kind, list] of [['君主', r.rulers], ['年
   need(kind === '年号' || !more || /约|約/.test(quote), `${where}：标了“约”，引文里没有`);
 }
 // 国和州的更多情况：名字要在那几个时期里有，每句话后面要有引文
+for (const n of MORE.years) { need(n.y >= PERIODS[0].from && n.short && n.say, `年份 ${n.y} 的说明不全`); addEvidence(`年份 ${n.y}`, n.ev); }
 for (const [kind, list] of [['国', MORE.states], ['州', MORE.zhou]]) for (const g of list) {
   const eras = kind === '国' ? ['chunqiu', 'zhanguo', ...(g.eras || [])] : ['donghan', 'xihan'];
   const found = eras.filter(e => (kind === '国' ? ERAS[e].units : ERAS[e].groups).some(x => g.names.includes(x.name)));

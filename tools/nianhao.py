@@ -70,7 +70,7 @@ def quote_of(page, cells):
     return None
 
 
-regimes, skipped = [], []
+regimes, skipped, unders = [], [], {}
 
 
 def regime(name, src):
@@ -174,7 +174,7 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
     if not cap:
         continue
     r = regime(simp(cap[2]), 'wNianhao')
-    ruler = None
+    ruler = under = None   # under：这一段年号列在谁的名下（标题那一行）
     for row in re.split(r'^\|-.*$', table, flags=re.M)[1:]:
         row = row.strip()
         head = re.match(r'!\s*colspan=\d+\s*\|(.*)', row)
@@ -182,6 +182,7 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
             t = text(head[1])
             m = re.match(r'(.*?)（在位：(.*)）$', t)
             ruler = None
+            under = [simp(m[1] if m else t), t] if found(nh_plain, t) and '？' not in t else None
             if m and years(m[2]):
                 q = t if found(nh_plain, t) else None
                 if q:
@@ -206,6 +207,8 @@ for table in re.findall(r'^\{\|[\s\S]*?^\|\}', nh, re.M):
             skipped.append((r['name'], name, span))
             continue
         r['eras'].append([simp(name), ys[0], ys[1], q, simp(span)])
+        if under:
+            unders[id(r['eras'][-1])] = under
 
 # 年号列表里没有单独一行的君主，从君主列表补；武周只从改国号的 690 年算起，神龙元年唐朝已经恢复
 MORE = {
@@ -224,10 +227,16 @@ for name, kings in MORE.items():
     at = next(i for i, r in enumerate(regimes) if r['name'] == name)
     regimes.insert(at + 1, {'name': name, 'src': 'wJunzhu', 'rulers': [[k, *years(q), q] for k, q in kings], 'eras': []})
 regimes = [r for r in regimes if r['rulers'] or r['eras']]
+# 有的年号比它名下那位君主的在位年份长（出处自己对不上）：这样的年号后面记下它列在谁的名下、那一行标题
+for r in regimes:
+    kings = [k for o in regimes if o['name'] == r['name'] for k in o['rulers']]
+    for e in r['eras']:
+        if id(e) in unders and any(not any(k[1] <= y <= k[2] for k in kings) for y in range(e[1], e[2] + 1)):
+            e += unders[id(e)]
 first = '第一个年号出现在西汉汉武帝时期，年号为建元（前140年－前135年）。此前的帝王只有年数，没有年号。'
 assert found(nh_plain, first)
 out = ['// 各政权的君主和年号。由 tools/nianhao.py 从维基百科两份名单的固定版本生成，不要手改。',
-       '// 每一行：名字（简体）、起年、止年、出处里的那一行（引文，照原字）。君主的第五项“约”表示出处写着“约”；年号的第五项是出处写的起讫时间（带月份）。',
+       '// 每一行：名字（简体）、起年、止年、出处里的那一行（引文，照原字）。君主的第五项“约”表示出处写着“约”；年号的第五项是出处写的起讫时间（带月份）；有的年份出处没有列君主，这样的年号后面多两项：它列在谁的名下、那一行标题。',
        '// 年份是出处写的公历年，前 141 年写成 -141。出处没有列的政权和君主，这里也没有。',
        'const XIA_KINGS = ' + json.dumps({'names': [simp(n) for n in xia_names], 'src': 'wJunzhu', 'ev': xia_quote}, ensure_ascii=False) + ';',
        'const FIRST_ERA = ' + json.dumps({'src': 'wNianhao', 'ev': first}, ensure_ascii=False) + ';',
