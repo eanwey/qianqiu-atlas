@@ -3,6 +3,11 @@
 // 许可：CC BY-SA 4.0，见 LICENSE-DATA。
 Object.assign(SOURCES, {
   w96135320: { by: '今人', title: '维基百科“五代十国”', site: WP, rev: 96135320 },
+  w91823863: { by: '今人', title: '维基百科“潞州之戰”', site: WP, rev: 91823863 },
+  w91325265: { by: '今人', title: '维基百科“柏鄉之戰”', site: WP, rev: 91325265 },
+  w90427971: { by: '今人', title: '维基百科“邺都之乱”', site: WP, rev: 90427971 },
+  w96141488: { by: '今人', title: '维基百科“契丹滅後晉之戰”', site: WP, rev: 96141488 },
+  w96211450: { by: '今人', title: '维基百科“陈桥兵变”', site: WP, rev: 96211450 },
   w95600280: { by: '今人', title: '维基百科“后梁”', site: WP, rev: 95600280 },
   w95600299: { by: '今人', title: '维基百科“后唐”', site: WP, rev: 95600299 },
   w94951521: { by: '今人', title: '维基百科“后晋”', site: WP, rev: 94951521 },
