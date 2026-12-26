@@ -796,6 +796,12 @@ function pick() {
   go(target());
 }
 const home0 = () => era && era.id !== 'sanguo' ? '#' + era.id : location.pathname + location.search;
+// 放开选中的东西：地方、国和州、今城市、山河湖、大事、图上的大名字，都是一个做法。点地图空白处和按 Esc 都走这里；画面不动，浏览器的后退能回到刚才选的
+function letGo() {
+  if (!(picked || zhou || noted || evented || citied)) return false;
+  clearTimeout(later); history.pushState(null, '', home0()); picked = zhou = noted = evented = citied = ''; showPanel(); $('body').scrollTop = 0; draw(); mark(year);
+  return true;
+}
 function clearPick() { clearTimeout(later); history.replaceState(null, '', era ? home0() : location.hash); const still = noted; const city = citied; picked = zhou = noted = evented = citied = ''; showPanel(); $('body').scrollTop = 0; if (still || city) return draw(); roamed = false; go(target()); }
 
 // 进到一个朝代里面：放大到看得见各道，都城留在原处
@@ -859,9 +865,8 @@ svg.addEventListener('click', e => {
   // 点了郡国或州就是想看资料：收起的资料栏要打开。等链接先生效，再重画
   const a = e.target.closest('a');
   if (a?.dataset.enter) { e.preventDefault(); return enter(); }
-  // 点在空白处：取消选中的郡国，画面不动。拖动不算点
-  if (!a && evented) return;   // 看大事时点空白处：不动
-  if (!a && (picked || noted)) { history.pushState(null, '', era.flat || noted ? home0() : '#' + zhou); picked = noted = ''; showPanel(); $('body').scrollTop = 0; draw(); }
+  // 点在空白处：放开选中的东西，画面不动。拖动不算点
+  if (!a) letGo();
   if (a) setTimeout(() => { fold(false); if (roamed && a.getAttribute('href') === location.hash) pick(); });
 }, true);
 
@@ -1106,7 +1111,7 @@ addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
   if (!$('yearbox').hidden) { openYear(false); $('who').focus(); }
   else if (document.activeElement === $('q') && $('q').value) return;   // 搜索框自己会清空
-  else if (picked || zhou || noted) clearPick();
+  else if (letGo()) return;
   else if (wide && !document.fullscreenElement) full(false);
 });
 // 页面上写死的字：记住简体原文，切换时重写
