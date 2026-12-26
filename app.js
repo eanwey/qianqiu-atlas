@@ -210,6 +210,7 @@ const REALMS = () => ({
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
   chuhan: typeof REALM_CHUHAN === 'undefined' ? null : REALM_CHUHAN,
+  dongjin: typeof REALM_DONGJIN === 'undefined' ? null : REALM_DONGJIN,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
 function buildRealm(R) {
@@ -227,11 +228,14 @@ function buildRealm(R) {
   return { kinds, states, rivers, rough: R.rough, fade: R.fade || 90 };
 }
 
+// 一个时期有几张疆域图的（snaps），y 年用年份最近的那一张
+const snapOf = (e, y) => e?.snaps?.reduce((a, b) => Math.abs(b.at - y) < Math.abs(a.at - y) ? b : a);
 // 每个时期第一次看到时才准备。main 是平时画的那一点：对照图集支持的一说，没有就用列在最前的一说
 const eras = {};
 function prepare(id) {
   return eras[id] ??= {
-    ...ERAS[id], id, realm: buildRealm(REALMS()[id]),
+    ...ERAS[id], id, realm: ERAS[id].snaps ? null : buildRealm(REALMS()[id]),
+    snaps: ERAS[id].snaps?.map(s => ({ ...s, realm: buildRealm(REALMS()[id]?.[s.at]) })),   // 一个时期有几张图的：每张各备一份
     capital: ERAS[id].capital && { ...ERAS[id].capital, p: project(ERAS[id].capital) },
     around: (ERAS[id].around || []).map(([name, lon, lat]) => [name, project({ lon, lat })]),
     units: ERAS[id].units.map(u => { const pts = plotted(u).map(s => ({ ...s, p: project(s) })); return { label: 'e', ...u, pts, main: pts.find(s => s.atlas) || pts[0] }; }),
@@ -421,7 +425,9 @@ function drawMarks() {
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
   const named = u => u.id === picked || matches?.has(u.id) || (!matches && (era.flat || (zhou ? zhouOf(u.zhou).id === zhou : !far)));
-  const marks = sorted.filter(u => u.pts.length).map(u => {
+  // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
+  const absent = u => era.snaps && u.id !== picked && !matches?.has(u.id) && gone(stateOf(u), year);
+  const marks = sorted.filter(u => u.pts.length && !absent(u)).map(u => {
     const on = u.id === picked, seen = spots(u), pts = seen.map(s => at(s.p)), xs = pts.map(p => p[0]), main = pts.length === 1;
     const cls = [state(u), far ? 'far' : '', on ? 'on' : matches && !matches.has(u.id) ? 'dim' : '', gone(stateOf(u), year) ? 'gone' : ''].join(' ');
     // 实心：平时画的那一点；空心：其他说法
@@ -670,20 +676,26 @@ let lostKey = '';
 // 只动时间轴本身：滑块、年份框、说明
 function mark(y) {
   year = y;
-  const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1];
+  const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1], drawn = snapOf(ERAS[p.era], y) || ERAS[p.era];
   cells.forEach((c, i) => PERIODS[i] === p ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'));
   knob.style.left = placeOf(y) + 'px';
   for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
   $('year').value = say(said(y));
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === ERAS[p.era].at ? ERAS[p.era].when : `地图画的是${ERAS[p.era].when}的样子，疆界不随年份变`}${lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
-  const key = era ? lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了才重画地图
+  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : '疆界不随年份变'}`}${lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  const snap = era?.id === p.era && snapOf(era, y);
+  if (snap && snap.realm !== realm) {   // 换一张图：各点落在哪一块要重算，图例和名单的颜色也跟着换
+    realm = snap.realm; for (const u of units) if (u.main) u.main.home = undefined;
+    caption(); if (loaded && !picked && !zhou && !matches) showPanel();
+  }
+  const key = era ? (snap ? snap.at : '') + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
   if (key !== lostKey) { lostKey = key; if (loaded) draw(); }
   showYear();
 }
 function setEra(id) {
   era = id ? prepare(id) : null;
   ({ units, groups, realm } = era || { units: [], groups: [], realm: null });
+  if (era?.snaps) realm = snapOf(era, year).realm;
   picked = zhou = ''; matches = null; $('q').value = ''; $('found').textContent = '';
   caption();
 }
