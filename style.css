@@ -197,6 +197,8 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .pname { fill: #17120f; font-weight: 700; }
 .on .pname { fill: #8f1d14; text-decoration: underline; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
+#svg .dot.star { fill: #c2261b; stroke: #fff; stroke-width: 1.3; }
+#svg .on .dot.star { stroke: #ffc74a; stroke-width: 1.8; }
 .on .dot.maybe { stroke: var(--amber); }
 .place { fill: #1d2b30; font-size: 14px; font-weight: 700; }
 .dim { opacity: .3; }
@@ -212,7 +214,7 @@ svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
 /* 大名字：能点的鼠标移上去变色；没有介绍的写得淡，不像能点 */
 .t邻.off { fill: #efeae0; stroke: #6b655c; stroke-width: .1em; font-weight: 400; opacity: .75; }
 svg a:hover :is(.t州, .t邻) { fill: #ffe7a0; }
-:is(.t州, .t邻).on { fill: #ffd76a; text-decoration: underline; }
+:is(.t州, .t邻).on { fill: #ffd76a; }
 
 .sat { background: #2f669f; }
 .sat .halo { fill: #fff; }

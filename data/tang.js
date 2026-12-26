@@ -1,21 +1,61 @@
-// 唐（618–907 年）。只画两座都城和两张疆域图：640 年的十道，元和年间（806–820 年）的一片（snaps）。州、藩镇的名单没有收。
+// 唐（618–907 年）。两张疆域图（snaps）：640 年的十道，元和年间（806–820 年）。里面是州府：名单、治所、户口照《旧唐书·地理志》，
+// 元和年间各州属哪个镇照《元和郡县图志》；这两部分在 data/tangzhou.js，由 tools/tang.cjs 生成。
 // 起止年、京城照维基百科“唐朝”词条开头的表格。改完请运行：node check.js --online
 // 许可：CC BY-SA 4.0，见 LICENSE-DATA。
 Object.assign(SOURCES, {
   w96046571: { by: '今人', title: '维基百科“唐朝”', site: WP, rev: 96046571 },
   w91544997: { by: '今人', title: '维基百科“清水之盟”', site: WP, rev: 91544997 },
   w77905677: { by: '今人', title: '维基百科“贞观十道”', site: WP, rev: 77905677 },
+  jts38: { by: '后晋·刘昫等', title: '《舊唐書》（维基文库点校本）卷38·地理志一', site: WS, rev: 14168811 },
+  jts39: { by: '后晋·刘昫等', title: '《舊唐書》（维基文库点校本）卷39·地理志二', site: WS, rev: 14168813 },
+  jts40: { by: '后晋·刘昫等', title: '《舊唐書》（维基文库点校本）卷40·地理志三', site: WS, rev: 14168819 },
+  jts41: { by: '后晋·刘昫等', title: '《舊唐書》（维基文库点校本）卷41·地理志四', site: WS, rev: 14168821 },
 });
+for (const z of TANG_ZHOU.zhen) SOURCES['yh' + z[3]] = { by: '唐·李吉甫', title: `《元和郡縣圖志》（维基文库）卷${z[3]}`, site: WS, rev: z[4] };
+for (const r of TANG_ZHOU.rows) if (r[14] && r[14].length > 4) SOURCES['w' + r[14][0]] = { by: '今人', title: `维基百科“${r[14][1]}”`, site: WP, rev: r[14][0] };
 
 {
   const T = 'w96046571', QS = 'w91544997', SD = 'w77905677', ON = '图集标了这座城。', also = '这里沿用那一条的今地和依据。';
+
+  // 十道。《旧唐书》另列的河西道、桂管、邕管、容管、安南，照 640 年的图归到陇右道和岭南道（生成时已归好）
+  const DAO = [['关内道', 'tang-guannei'], ['河南道', 'tang-henan'], ['河东道', 'tang-hedong'], ['河北道', 'tang-hebei'], ['山南道', 'tang-shannan'], ['陇右道', 'tang-longyou'], ['淮南道', 'tang-huainan'], ['江南道', 'tang-jiangnan'], ['剑南道', 'tang-jiannan'], ['岭南道', 'tang-lingnan']];
+  const OTHER = '未归镇的州';
+  const zhenOf = name => TANG_ZHOU.zhen.find(z => z[0] === name);
+  const ZHOU = TANG_ZHOU.rows.map(([id, dao, name, trad, v, seat, seatTrad, xian, hu, kou, which, text, old, zhen, at, xq]) => {
+    const src = 'jts' + v, first = `《旧唐书》这一${name.endsWith('府') ? '府' : '州'}排在第一的县是${seat}`, z = zhenOf(zhen);
+    const now = id === 'tang-jingzhaofu' ? sameAs('sui-daxing', `${first}，万年县就在京城里；${also}`, ON)
+      : at && at.length === 4 ? sameAs(at[0], `${first}，《旧唐书》说它是汉朝的县，和${at[1]}${at[2]}的治所同名，本站按同一座城算；今地的依据见那一条。`, at[3] ? `位置在图集所画的${dao}界线外约 ${at[3]} 公里，在描图的误差之内。` : `位置落在图集所画的${dao}范围内。`)
+      : at ? {
+        grade: '推定', say: `约在今${at[3]}一带`,
+        why: `${first}。${at[8] === 'x' ? '维基百科这个县的词条写了它在今天什么地方' : '维基百科这个州的词条写了州的治所在今天什么地方；词条写的治所县名，和《旧唐书》排在第一的县不一定是同一个名字'}（原话见出处）。圆点画在今${at[3]}的坐标上（照维基数据），不是古城的确切位置。词条那句话说的不一定是唐朝这一年，本站没有另外核对。`,
+        atlas: at[7] > 40 ? `640 年的图把这一带画在别的道里，和《旧唐书》的归属不同。` : at[7] ? `位置在图集所画的${dao}界线外约 ${at[7]} 公里，在描图的误差之内。` : `位置落在图集所画的${dao}范围内。`,
+        spots: [{ place: at[3], lon: at[4], lat: at[5], wd: at[6], ev: [['w' + at[0], at[2]]] }],
+      } : {
+        grade: '不详', say: '今地还没有查证', why: `${first}。它在今天什么地方，本站还没有找到可以逐字引用的出处，所以没有画圆点。`,
+        atlas: '治所不从图上读位置，所以没有对照。', spots: [],
+      };
+    return {
+      id, zhou: dao, at: { 640: dao, 813: zhen || (dao === '陇右道' ? '' : OTHER) }, name, trad,
+      rk: { 640: name.endsWith('府') ? 2 : 3, 813: z?.[2] === name || name.endsWith('府') ? 2 : 3 }, lead: z?.[2] === name ? { 813: z[0] } : undefined, src, text, nText: text.split('……').pop(), n: [null, xian, hu, kou],
+      origin: `${dao}的${name.endsWith('府') ? '府' : '州'}。县数和户口是《旧唐书》记的${which === '天宝' ? '天宝年间的数' : which === '旧领' ? '“旧领”，就是贞观十三年（639 年）簿册上的数' : '数，没有写是哪一年'}。${old ? '' : '《旧唐书》没有写它的“旧领”，贞观十三年的簿册里大概还没有它。'}${z ? `元和年间属${z[1]}，理所在${z[2]}。` : ''}`,
+      founded: z && { grade: '有载', say: `元和年间（806—820 年）这个州属${z[1]}。`, ev: [['yh' + z[3], z[5]], ...(z[6] ? [['yh' + z[3], z[6]]] : [])] },
+      seat: { name: seat, trad: seatTrad, ev: [[src, xq, '州下面排在第一的县。']] },
+      now: now.grade === '有载' ? { ...now, grade: '推定' } : now,
+    };
+  });
+  const ZNOTE = '《元和郡县图志》写的这一镇的理所和所管的州；本站把《旧唐书》的州照这份名单归到镇下。名单里有、《旧唐书》没有单列户口的州，下面没有。';
+  const ZHEN = [...TANG_ZHOU.zhen.map(([name, full, seat, v, , q, q2], i) => ({ name, id: `tang-zhen-${i + 1}`, count: ZHOU.filter(u => u.at[813] === name).length, say: `${full}，元和年间（806—820 年）理所在${seat}。藩镇没有画范围：本站只查到一部分州的今地，画界线会画错。`, text: `${q}。……${q2}`, src: 'yh' + v, note: ZNOTE })),
+    { name: OTHER, id: 'tang-zhen-0', count: ZHOU.filter(u => u.at[813] === OTHER).length, say: '这些州在元和年间属哪个镇，本站还没有查到可以逐字引用的出处：《元和郡县图志》有六卷已经失传（幽州、淮南、荆南、容管等都在里面），京兆府、河南府一带原书也没有写属哪个镇。' }];
+  const DNOTE = '《旧唐书·地理志》开头讲十道的一段。道在唐朝前期是监察区，不是一级官府；哪个州属哪个道，照《旧唐书·地理志》的编排。';
+  const DTEXT = '始于山河形便，分為十道：一曰關內道，二曰河南道，三曰河東道，四曰河北道，五曰山南道，六曰隴右道，七曰淮南道，八曰江南道，九曰劍南道，十曰嶺南道';
   addEra('tang', {
     name: '唐', at: 640, when: '640 年', intro: '唐朝的两座都城和疆域，618—907 年，两张图',
-    top: '唐朝', unit: '都城', seat: '都城', flat: true,
+    top: '唐朝', unit: '州府', city: '县', one: { name: '唐', color: '#c9634a', alt: [[691, 704, '周']] }, solid: true,
+    rank: { words: { 2: '府、节度使驻地', 3: '州' } },
     // 两张图；第二张从 from 那一年起用（不按“年份最近”算）
     snaps: [
-      { at: 640, when: '640 年', say: '贞观十四年的十道' },
-      { at: 813, from: 763, when: '元和年间（806—820 年）', say: '安史之乱以后，西北已归吐蕃；图集画的四十多个藩镇没有分开画' },
+      { at: 640, when: '640 年', say: '贞观十四年的十道' },   // 分组照 groups
+      { at: 813, from: 763, when: '元和年间（806—820 年）', say: '安史之乱以后，西北已归吐蕃；图集画的四十多个藩镇没有分开画', groups: [{ name: '都城', id: 'tang-du', count: 2, du: true }, ...ZHEN] },
     ],
     atlas: atlasOf('《唐代十道圖》《唐代藩鎮圖》两张', '第 45—48 页'),
     around: [['吐蕃', 90, 31], ['新罗', 128.8, 36], ['契丹', 121, 44], ['奚', 118.5, 42.6], ['真腊', 105, 13]],
@@ -51,22 +91,34 @@ Object.assign(SOURCES, {
         ev: [[T, '武周為國號，唐朝國號被滅。……時期1-事件2年份 = 690年10月16日'], [T, '時期1-事件4 = 中宗李顯復國號「唐」。……時期1-事件4年份 = 705年3月3日'], [T, '時期1-事件6 = 朱溫廢哀帝李柷自立，唐朝彻底滅亡。……時期1-事件6年份 = 907年5月12日']],
       },
     },
-    groups: [{ name: '都城', id: 'tang-du', count: 2 }],
+    groups: [{ name: '都城', id: 'tang-du', count: 2, du: true }, ...DAO.map(([name, id]) => ({ name, id, count: ZHOU.filter(u => u.zhou === name).length, text: DTEXT, src: 'jts38', note: DNOTE }))],
     units: [
       {
-        id: 'tang-changan', zhou: '都城', name: '长安', trad: '長安', src: T, text: '時期1-京城1 = 长安……時期1-京城1年份 = 618年—690年、705年—904年',
+        id: 'tang-changan', zhou: '都城', name: '长安', trad: '長安', cap: [[618, 690], [705, 904]], src: T, text: '時期1-京城1 = 长安……時期1-京城1年份 = 618年—690年、705年—904年',
         origin: '唐朝的京城，就是隋朝的大兴城，唐朝改名长安城。词条的表格写 618 到 690 年、705 到 904 年京城在这里。',
         seat: { name: '长安', trad: '長安', ev: [[T, '時期1-京城1 = 长安'], ['w96108184', '初名大兴城，始建於隋朝開皇二年，唐朝建立後，易名為長安城']] },
         now: sameAs('sui-daxing', `就是隋朝的大兴城，${also}`, ON),
         find: '陕西西安市 京兆府 西京 大兴城',
       },
       {
-        id: 'tang-luoyang', zhou: '都城', name: '洛阳', trad: '洛陽', src: T, text: '時期1-京城2 = 洛阳……時期1-京城2年份 = 690年—705年',
-        origin: '唐朝的东都。690 年武则天改国号为周，把东都洛阳改叫神都；词条的表格把 690 到 705 年的京城写在洛阳。',
+        id: 'tang-luoyang', zhou: '都城', name: '洛阳', trad: '洛陽', cap: [[690, 705], [904, 907]], src: T, text: '時期1-京城2 = 洛阳……時期1-京城2年份 = 690年—705年……904年朱全忠殺崔胤，逼迫昭宗遷都洛陽，長安城被毀',
+        origin: '唐朝的东都。690 年武则天改国号为周，把东都洛阳改叫神都；词条的表格把 690 到 705 年的京城写在洛阳。904 年朱全忠逼唐昭宗迁都洛阳，直到 907 年唐朝灭亡。图上红星标的是这一年的都城；换都城的那一年两座都标。',
         seat: { name: '洛阳', trad: '洛陽', ev: [[T, '時期1-京城2 = 洛阳'], [T, '改國號為周，即武周，改東都洛陽為「神都」'], ['w92235432', '為隋唐的東都']] },
         now: sameAs('sui-dongdu', `就是隋朝的东都，${also}`, ON),
         find: '河南洛阳市 东都 神都',
       },
+      ...ZHOU,
     ],
   });
+
+  // 图上大名字的介绍（唐的资料点开这一时期才载入，所以写在这里）
+  const note = (era, n) => (ERAS[era].notes ||= []).push(n);
+  const tang = ERAS.tang.shared;
+  note('tang', { names: ['唐'], title: '唐朝', dyn: true, kings: ['唐朝'], rows: [
+    ['起止', '618 年李渊接受隋恭帝禅位建立唐朝，传了 22 位皇帝，一共 289 年。', '推定', [['w96046571', '由唐高祖李淵所建立，國祚289年，历22任皇帝'], ['w96046571', '於618年受隋恭帝杨侑禪位建國唐朝']]],
+    ['都城', '长安（今陕西西安）和洛阳（今河南洛阳）。图上用红星标这一年的都城。', '推定', [['w96046571', '唐朝首都在不同時期分別是长安（今陕西西安）和洛阳（今河南洛阳）']]],
+    ['怎么组织', '中央是三省六部制。地方把隋朝后期的郡改回州，恢复州、县两级。各州在十个道里：点一个道看。', '推定', [['w96046571', '唐朝政治為三省六部制'], ['w96046571', '唐又改郡為州，恢復州縣二級制']]],
+  ] });
+  note('tang', { names: ['十道'], title: '十道', rows: [['', tang.dao.say, tang.dao.grade, tang.dao.ev], ['', '放大或点“唐”，十个道各是一片颜色；点一个道看它的州。', '', null]] });
+  note('tang', { names: ['羁縻州'], rows: [['', tang.jimi.say, tang.jimi.grade, tang.jimi.ev], ['羁縻是什么', '羁縻是古代笼络、控制周边部族的办法：名义上归朝廷，实际由当地首领自己管。', '推定', [['w95947118', '羁縻，是中國古代籠絡、控制周邊部族的一種方式'], ['w95947118', '实行羁縻政策的地区名义上从属朝廷，实际由当地原住民首领自行统治']]]] });
 }
