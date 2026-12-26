@@ -436,14 +436,22 @@ function drawRealm(k, realm = seen()) {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  // 落在别国颜色里的小国：在都城四周涂一小团它自己的颜色。只表示“这是另一个国家”，不是它的范围
+  if (era?.islets) units.filter(u => u.now.spots[0]?.lon !== undefined && !realm.states.some(s => s.name === u.name) && !gone(u.name, year)).forEach((u, i) => {
+    const [x, y] = project(u.now.spots[0]), r = Math.max(34, 15 / k), g = ctx.createRadialGradient(x, y, 0, x, y, r), c = era.islets[i % era.islets.length];
+    g.addColorStop(0, c); g.addColorStop(.55, c); g.addColorStop(1, c + '00');
+    ctx.globalAlpha = pale() ? .8 : .6; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
   if (pale()) {
-    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5);
+    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]);
     ctx.setLineDash([]);
     return line;
   }
   line('州', 'rgba(255,255,255,.85)', 3.4); line('州', '#5b3a4a', 1.3, [7, 4]);
   line('界', 'rgba(255,255,255,.9)', 5); line('界', '#7b1f3a', 2.4);
+  line('推', 'rgba(255,255,255,.9)', 4); line('推', '#7b1f3a', 1.8, [6, 5]);   // 推出来的界线：虚线
   ctx.setLineDash([]);
   return line;
 }
@@ -925,7 +933,7 @@ function setEra(id) {
 // 随时期、简繁和按钮状态变的几处文字
 function caption() {
   write('intro', era ? era.intro : '这一段还没有资料');
-  write('keyRealm', snapNow?.inner ? '整个疆域据现代图集。走近看到的各镇颜色是大概范围：把每一处算给离它最近的、查到今地的州，同一镇的并成一片；界线是推的，所以不画' : era?.extent ? '各王的颜色是大概范围：照今人名单里各王所领的秦郡拼的，郡界是推的，所以不画界线' : realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? '疆域是大致位置，据现代图集；四周族名是大致方位' : era ? '史书没有写明疆界，所以没有画疆域' : '');
+  write('keyRealm', snapNow?.inner ? '整个疆域据现代图集。走近看到的各镇颜色是大概范围：把每一处算给离它最近的、查到今地的州，同一镇的并成一片；界线是推的，所以不画' : era?.extent ? '各王的颜色是大概范围：照今人名单里各王所领的秦郡拼的，郡界是推的，所以不画界线' : realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? `疆域是大致位置，据现代图集；四周族名是大致方位${era?.islets ? '。小国没有画范围，只在都城四周涂一小团它自己的颜色' + (realm.kinds['推'] ? '；虚线是推出来的界线' : '') : ''}` : era ? '史书没有写明疆界，所以没有画疆域' : '');
   $('keyDots').hidden = !era;
   if (era) { const w = era.rank?.words || {}; write('keyDots', [w[1] && `<span><i class="k1"></i>${w[1]}</span>`, `<span><i></i>${w[2] || era.unit}</span>`, w[3] && `<span><i class="k3"></i>${w[3]}</span>`, era.units.some(isYi) && '<span><i class="yi"></i>位置有几种说法，点开看</span>', (era.capital || era.units.some(u => u.cap)) && '<span class="cap"><svg class="capk" viewBox="-9 -9 18 18" width="13" height="13" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="' + CAP + '"/></svg>都城</span>', typeof MORE !== 'undefined' && MORE.fates.rows.some(f => f.era === era.id) && '<span><i class="k0"></i>淡的：这一年不在</span>', eventsOf(era.id).length && '<span class="cap"><i class="kev"></i>大事</span>'].filter(Boolean).join('')); }
   for (const a of ['aria-label', 'title']) $('fold').setAttribute(a, say(document.body.classList.contains('folded') ? '展开资料栏' : '收起资料栏'));

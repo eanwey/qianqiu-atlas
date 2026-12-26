@@ -45,6 +45,7 @@ const SOURCES = {
   sj39: { by: '汉·司马迁', title: '《史記》卷39·晋世家', site: WS, rev: 14097065 },
   sj40: { by: '汉·司马迁', title: '《史記》卷40·楚世家', site: WS, rev: 14097066 },
   sj41: { by: '汉·司马迁', title: '《史記》卷41·越王勾践世家', site: WS, rev: 14097067 },
+  gy20: { by: '旧题左丘明，三国吴·韦昭注', title: '《國語》卷20·越語上', site: WS, rev: 1968461 },
   sj42: { by: '汉·司马迁', title: '《史記》卷42·郑世家', site: WS, rev: 14097068 },
   sj43: { by: '汉·司马迁', title: '《史記》卷43·赵世家', site: WS, rev: 14097069 },
   sj44: { by: '汉·司马迁', title: '《史記》卷44·魏世家', site: WS, rev: 14097081 },
