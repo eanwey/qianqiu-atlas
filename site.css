@@ -1,0 +1,30 @@
+/* 网站本身的东西：名字、介绍、仓库入口、全站搜索、时间播放。地图和资料栏的样式在 style.css */
+[hidden] { display: none !important; }
+.tools .link { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 14px; color: var(--ink); text-decoration: none; }
+.tools .link:hover { background: var(--wash); }
+/* 资料栏收起来以后，网站的名字和搜索还在左上角 */
+#brand { display: none; position: fixed; z-index: 2; left: 16px; top: 16px; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
+.folded #brand { display: flex; }
+#brand b { display: block; font: 700 22px/1.25 var(--serif); letter-spacing: .08em; }
+#brand small { display: block; font-size: 12px; line-height: 1.4; color: var(--soft); }
+#brand button { height: 36px; padding: 0 14px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-size: 14px; }
+#brand button:hover { background: var(--wash); }
+
+#about { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgba(40, 30, 15, .45); }
+#about::backdrop { background: rgba(38, 34, 29, .45); }
+#about .in { padding: 24px 28px 26px; }
+#about header { display: flex; justify-content: space-between; align-items: flex-start; }
+#about h2 { margin: 0 0 0 -.25em; font-size: 38px; }
+#about .big { margin: 6px 0 0; font-size: 17px; }
+#about ul { margin: 4px 0 0; padding-left: 1.2em; }
+#about li { margin: 2px 0; }
+#about .do { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+#about .do button { height: 40px; padding: 0 18px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-weight: 700; }
+#about .do button:first-child { border-color: var(--main); background: var(--main); color: #fff; }
+
+/* 别的时期里搜到的：搜索框空着就不显示 */
+.panel:has(#q:placeholder-shown) #else { display: none; }
+
+.when #run { flex: none; display: grid; place-items: center; width: 34px; background: var(--main); color: #fff; }
+.when #run:hover { background: #4a423a; }
+#pace { flex: none; height: 28px; padding: 0 4px; border: 1px solid #cfc6b5; border-radius: 6px; background: #fff; font: 13px var(--sans); color: var(--ink); }

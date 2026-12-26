@@ -60,6 +60,8 @@
 
 ## 功能
 
+- **全站搜索**：古名、今名都可以；各时期的地名、国家、君主、年号、大事，今天的城市和山河，一处就能找；按 / 键直接开始。
+- **播放**：按时间轴左边的三角形，年份自己往后走，快慢可选。
 - **十七个时期**：
   - 夏：史书上先后的八座都城。各王没有可靠的在位年份，所以说不出哪一年用的是哪一座。
   - 商：先后的八座都城，加上周和另外十一个方国。拖时间轴，图上只把那一年在用的都城画成大圆点，迁走的和还没迁来的变淡；迁都的年份是约数，两部书说法不同的都写出来。
@@ -96,7 +98,6 @@
 - **今城市**：图上方框标的今天的城市可以点，列出这里在所看的时期和别的时期是什么。按距离从本站已有的资料里找，不全。
 - **音乐**：右上角的音符，点了才载入、才开始放；有播放、暂停、下一首、音量，开没开会记住。先放两首中国风的管弦乐（PeriTune，CC BY 4.0），再是两首古琴录音；曲目和许可见 `NOTICE.txt`。
 - **图上的大名字**：朝代的名字（例如“秦”“唐”）点开是这个朝代的简介：起止、都城、制度、君主，以及图上画的是哪一年；四周的族名和邻国点开是一小段有出处的介绍。没有介绍的名字写得淡，不能点。
-- **搜索**：古名、今名都可以，例如“江州”“昆明”“河南”。只搜正在看的时期。
 - **图层**：疆域、山河名、今天的城市可以分别开关，在右下角打勾。
 - **看大图**：左边的资料栏可以收起（点它右边的小箭头），也可以全屏；点一个郡国，资料栏会再打开。按 Esc 关掉年份卡片，或取消选中。
 - **链接**：每个时期、州和郡国有自己的网址，例如 [#qin](https://eanwey.github.io/qianqiu-atlas/#qin) 是秦，[#ba](https://eanwey.github.io/qianqiu-atlas/#ba) 是东汉巴郡。
@@ -158,6 +159,7 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | 文件 | 内容 |
 | --- | --- |
 | `index.html`、`style.css`、`app.js` | 页面结构、样式、地图和搜索。`index.html` 先列第一幅图要用的文件，其余的列在 `LATER` 里，画出第一幅图以后才载入 |
+| `site.js`、`site.css` | 网站介绍、仓库入口、全站搜索、时间播放 |
 | `data/` | 郡国、引文和出处。东汉每州一个文件，其余时期各一个；公用的在 `common.js`，年号和君主在 `nianhao.js`，简繁对照在 `fanti.js` |
 | `coast.js` | 今天的海岸线。网页照它把海再涂一遍，疆域的颜色就不会画到海上；`terrain/sea.webp` 和 `terrain/sat/sea.webp` 是涂海用的颜色 |
 | `basemap.js`、`basemap-near.js`、`terrain/` | 河流、湖泊、山名、城市和地形图；最细的河流在 `basemap-near.js`，近看才画；里面的 `flat/`、`plain/`、`sat/` 是素色、起伏、卫星三套 |
@@ -200,7 +202,7 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 
 | 范围 | 许可 |
 | --- | --- |
-| 代码：`index.html`、`style.css`、`app.js`、`check.js`、`tools/` | [MIT](LICENSE) |
+| 代码：`index.html`、`style.css`、`app.js`、`site.js`、`site.css`、`check.js`、`tools/` | [MIT](LICENSE) |
 | 整理的资料和说明：`data/`、README | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
 | 第三方数据：`basemap.js`、`basemap-near.js`、`terrain/`、`portraits/`、`emblems/`、`realm*.js`、`coast.js`、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
 

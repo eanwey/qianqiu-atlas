@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1280">
 <title>千秋舆图</title>
+<meta name="description" content="千秋舆图：网页版中国历史地图，从夏到五代。拖动时间轴看各时期的疆域、都城和大事，每一处都能点开看出处。">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
 <!-- 第一幅图的底图，和脚本一起下载 -->
 <link rel="preload" as="image" href="terrain/flat/china.webp">
 </head>
@@ -22,20 +24,25 @@
         <span id="mMore" hidden><button id="mNext" aria-label="下一首" title="下一首"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l7 5-7 5zM11.5 3h1.8v10h-1.8z" fill="currentColor"/></svg></button><input id="mVol" type="range" min="0" max="1" step="0.05" aria-label="音量" title="音量"><button id="mInfo" aria-expanded="false" aria-controls="mAbout" title="曲目和许可"></button></span>
         <div id="mAbout" hidden></div>
       </div>
+      <button class="grp link" data-about title="这个网站是什么、怎么用、资料从哪来">介绍</button>
+      <a class="grp link" href="https://github.com/eanwey/qianqiu-atlas" target="_blank" rel="noopener" title="代码和资料都在 GitHub 仓库里"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>仓库</a>
       <button id="zi" class="grp" aria-label="简体、繁体切换"><span>简</span><span>繁</span></button>
       <button id="full" class="grp"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="fullText">全屏</span></button>
     </div>
     <div class="grp zoom"><button id="in" aria-label="放大" title="放大">+</button><button id="out" aria-label="缩小" title="缩小">−</button><button id="china" aria-label="回到全国" title="回到全国">全国</button></div>
   </div>
+  <!-- 资料栏收起来时，网站的名字留在这里 -->
+  <div id="brand"><div><b>千秋舆图</b><small>中国历史地图，夏到五代</small></div><button data-search title="按 / 键也可以">搜索</button></div>
   <main class="panel" id="panel">
   <div class="head">
     <h1><ruby>千<rt>qiān</rt></ruby><ruby>秋<rt>qiū</rt></ruby><ruby>舆<rt>yú</rt></ruby><ruby>图<rt>tú</rt></ruby></h1>
     <p id="intro"></p>
-    <input id="q" type="search" autocomplete="off" aria-label="查地名" placeholder="查古名或今名，如 江州、昆明">
+    <input id="q" type="search" autocomplete="off" aria-label="全站搜索" placeholder="搜地名、国家、君主、大事">
   </div>
   <div class="body" id="body">
     <p id="found" role="status"></p>
     <div id="view"></div>
+    <div id="else"></div>
   </div>
 </main>
 
@@ -43,6 +50,7 @@
 
 <div class="time" id="time">
   <div class="when">
+    <button id="run" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path id="runIcon" d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"/></svg></button><select id="pace" aria-label="播放快慢" title="播放快慢"><option value="1">每秒 1 年</option><option value="5">每秒 5 年</option><option value="10" selected>每秒 10 年</option><option value="30">每秒 30 年</option><option value="100">每秒 100 年</option></select>
     <button id="prev" aria-label="早一年" title="早一年">‹</button><input id="year" autocomplete="off" inputmode="numeric" title="点这里输入年份，按回车" aria-label="输入年份，例如“前 206”或“140”"><button id="next" aria-label="晚一年" title="晚一年">›</button>
     <p id="tell" role="status"></p>
   </div>
@@ -69,6 +77,26 @@
   </details>
 </div>
 
+<dialog id="about" aria-labelledby="aboutName"><div class="in">
+  <header><div>
+    <h2 id="aboutName"><ruby>千<rt>qiān</rt></ruby><ruby>秋<rt>qiū</rt></ruby><ruby>舆<rt>yú</rt></ruby><ruby>图<rt>tú</rt></ruby></h2>
+    <p class="big">网页版中国历史地图，从夏到五代。拖动时间轴，看各时期的疆域、都城和大事；每一处都能点开看出处。</p>
+  </div><button class="x" data-shut aria-label="关闭" title="关闭（Esc）"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <div class="do"><button data-shut autofocus>开始看图</button><button id="fromStart">从夏朝开始播放</button><button data-search>搜索</button></div>
+  <h3>怎么用</h3>
+  <ul>
+    <li>拖动下面的时间轴，或直接输入年份；按三角形的播放键，年份会自己往后走。</li>
+    <li>点图上的国名、地名、今天的城市和山河，左边会写它是什么、今天在哪、依据是什么。</li>
+    <li>搜索可以找各个时期的地名、国家、君主、年号和大事，写今天的地名也行；按 / 键直接开始搜。</li>
+  </ul>
+  <h3>资料从哪来</h3>
+  <p class="gloss">古书引文出自维基文库和维基百科的固定版本，每条都有链接。疆域据现代历史图集，是大致位置。拿不准的写明“推定”或“异说”，查不到的写“不详”。</p>
+  <h3>请注意</h3>
+  <p class="gloss">这是试做版。内容由 AI 整理，还没有人工核对，请不要当作权威资料引用。北宋以后还没有做。</p>
+  <h3>仓库</h3>
+  <p class="gloss">代码和资料都公开在 <a href="https://github.com/eanwey/qianqiu-atlas" target="_blank" rel="noopener">GitHub 仓库</a>，许可也写在那里。发现错误，可以在<a href="https://github.com/eanwey/qianqiu-atlas/issues" target="_blank" rel="noopener">问题页</a>告诉我们。</p>
+</div></dialog>
+
 <script src="data/fanti.js"></script>
 <script src="data/common.js"></script>
 <script src="data/pinyin.js"></script>
@@ -94,5 +122,6 @@
 <!-- 资料多的时期：点开那个时期才载入。次序不能乱 -->
 <script>const HEAVY = { tang: ["data/tangzhou.js", "data/tang.js", "realm-tang.js"] };</script>
 <script src="app.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
