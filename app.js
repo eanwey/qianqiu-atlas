@@ -807,8 +807,10 @@ const faces = () => typeof PORTRAITS === 'undefined' ? {} : PORTRAITS.of;
 const face = name => { const p = faces()[name]; return p ? `<figure class="face"><img src="portraits/${p[0]}" alt="${name}的画像" width="96" loading="lazy"><figcaption>《古帝王图》里题作“${p[2].split('……')[1]}”的一段。<a href="https://commons.wikimedia.org/w/index.php?oldid=${p[1]}" target="_blank" rel="noopener noreferrer">图片出处</a>（公有领域）</figcaption></figure>` : ''; };
 // 两汉的年号对过本纪（data/benji.js）：对的结果写在年号下面，引文归到“出处原文”
 const benji = (r, e) => typeof BENJI === 'undefined' ? null : BENJI.find(b => b[0] === r.name && b[1] === e.x[0] && b[2] === e.x[1]);
-const benjiSay = b => { const book = (b[5][0]?.[0] || (b[0] === '西汉' ? 'han' : 'hhs')).startsWith('han') ? '《汉书》' : '《后汉书》', alias = b[6] ? `名单写作“${b[1]}”，本纪只写“${b[6]}”；` : '';
-  return b[3] === '相符' ? `${alias}对过${book}的本纪：本纪里这个年号数到${nth(b[4])}年，和名单的起止年相符` : b[3] === '名字' ? `${book}的本纪里有这个年号，没有单独记年，只对了名字` : `${book}的本纪里没有找到这个年号，没有对`; };
+// 各朝的年号对的是哪部史书的哪几卷
+const BENJI_BOOK = { 西汉: '《汉书》的本纪', 东汉: '《后汉书》的本纪', 曹魏: '《三国志·魏书》的帝纪', 蜀汉: '《三国志·蜀书》的先主传、后主传', 孙吴: '《三国志·吴书》的吴主传、三嗣主传', 西晋: '《晋书》的帝纪', 东晋: '《晋书》的帝纪', 隋朝: '《隋书》的帝纪' };
+const benjiSay = b => { const book = BENJI_BOOK[b[0]], alias = b[6] ? `名单写作“${b[1]}”，史书只写“${b[6]}”；` : '';
+  return b[3] === '相符' ? `${alias}对过${book}：那里这个年号数到${nth(b[4])}年，和名单的起止年相符` : b[3] === '名字' ? `${book}里有这个年号，没有单独记年，只对了名字` : `${book}里没有找到这个年号，没有对`; };
 function yearBox(y) {
   const all = reigning(y), xia = periodOf(y).name === '夏', link = k => `<a href="${SOURCES[k].site}${SOURCES[k].rev}" target="_blank" rel="noopener">${SOURCES[k].title}</a>`;
   return `<header><h2>${said(y)}</h2><button class="x" id="shut" aria-label="关闭" title="关闭（Esc）"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><div class="scroll" tabindex="-1">
@@ -825,7 +827,7 @@ function yearBox(y) {
   ${lostAt(y).length && era.id === periodOf(y).era ? `<h3>${lostAt(y).some(x => fate(x[0]).kind) ? '这一年的都城' : '这一年的各国'}</h3>${lostAt(y).map(([n, g]) => `<p class="why"><b>${named(n)}</b> ${g.word}：${g.say}。${g.why || ''}${g.grade ? badge(g.grade) : ''}</p>${evidence('', g.ev)}`).join('')}<p class="note">${MORE.fates.say}</p>` : ''}
   ${all.some(r => r.name === '西楚') ? `<p class="why">${MORE.chuhan.say}${badge(MORE.chuhan.grade)}</p>${evidence('', MORE.chuhan.ev)}` : ''}
   ${all.some(r => r.rulers.some(k => k.x[4])) ? '<p class="why">出处在这些年份前写着“约”，不是确数，这里照出处写。</p>' : ''}
-  <p class="note">君主和年号照抄 ${link('wNianhao')}和${link('wJunzhu')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。汉武帝以前只有商、周、称王以后的战国七国、秦和西汉。春秋图上的诸侯国照抄 ${link('wZhuhou')}的固定版本，只收在位到前 770 年以后、起止年都写明的君主；一格里写了两种年份的，取前一种，另一种留在引文里。楚武王以前的楚君没有收。两汉的 78 个年号对过《汉书》《后汉书》的本纪：70 个名字和年数都相符，6 个只对了名字，居摄、初始两个本纪里没有；其余朝代的年号和各朝君主的在位年份还没有对。名字上的拼音照今天辞书的通行读法，由脚本的词典给出，没有逐个引出处；读法没有把握的 9 个名字和带括号的名字没有注音。</p>
+  <p class="note">君主和年号照抄 ${link('wNianhao')}和${link('wJunzhu')}的固定版本，一行对一行。只收了各政权自己的年号表：各朝境内其他势力的年号、起讫写着“？”的年号都没有收。汉武帝以前只有商、周、称王以后的战国七国、秦和西汉。春秋图上的诸侯国照抄 ${link('wZhuhou')}的固定版本，只收在位到前 770 年以后、起止年都写明的君主；一格里写了两种年份的，取前一种，另一种留在引文里。楚武王以前的楚君没有收。两汉、三国、两晋、隋的 153 个年号对过《汉书》《后汉书》《三国志》《晋书》《隋书》的纪传：136 个名字和年数都相符，12 个只对了名字，5 个没有找到；南北朝、唐和以后各朝的年号，以及各朝君主的在位年份，还没有对。名字上的拼音照今天辞书的通行读法，由脚本的词典给出，没有逐个引出处；读法没有把握的 9 个名字和带括号的名字没有注音。</p>
   ${all.length ? `<details><summary>出处原文</summary>${all.map(r => evidence(r.name, [...r.rulers, ...r.eras].flatMap(k => [[k.src, k.x[3]], ...(k.x[6] ? [[k.src, k.x[6]]] : []), ...(r.eras.includes(k) && benji(r, k) ? benji(r, k)[5] : [])]))).join('')}</details>` : ''}</div>`;
 }
 function showYear() {
