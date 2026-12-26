@@ -1,0 +1,24 @@
+// 第二遍补今地（gen.cjs 之后运行，直接改 data/tangzhou.js）。第一遍的自动规则没收的州：
+// 人先说出今地，程序在取回的维基百科词条（州、县、今地、搜到的相关词条，固定版本）里找出下面“句子里的几个字”所在的那一句，
+// 人逐条看过才收进这张表。坐标照维基数据；离图上本道界线 40 公里以上、又不在图上别的道里的不用。溱州、珍州各有两个词条说法不同，没有收。SAME 是《旧唐书》明说是汉朝旧县、以前时期已经核对过的同名治所。
+// 用法：node more.cjs <取回的词条所在文件夹>（要有 grep.cjs、pages.json、now.json、tmap.json）
+const fs = require('fs'), path = require('path'), dir = process.argv[2], root = path.join(__dirname, '../..'), G = require('./geo.cjs');
+const PICK = `原州|废平凉郡复置原州|固原市 会州|治所在会宁县（今甘肃省靖远县东北）|靖远县 汝州|治所在梁县（今河南省汝州市东）|汝州市 颍州|治所在汝阴县（在今安徽省阜阳市境）|阜阳市 泗州|泗州的治所临淮县就在境内|盱眙县 兖州|今兖州区古称瑕丘|兖州区 齐州|改冀州置齐州，治所在历城县|济南市 青州|移治于东阳城，即今青州市|青州市 汾州|州治迁至西河郡隰城县兹氏城|汾阳市 泽州|州治由端氏迁晋城|晋城市 沁州|故治在沁源县|沁源县 蔚州|下辖兴唐县、灵丘县（今山西省灵丘县）|灵丘县 忻州|设置忻州，治所在秀容县|忻州市 云州|置云州，治定襄县，后改名云中县|大同市 赵州|升赵州置，治所在平棘县|赵县 景州|贞元二年（786年）置，治所在弓高县|东光县 易州|唐仍为易州治|易县 瀛州|改瀛州为河间郡，治河间县|河间市 檀州|移治密云县（即今北京市密云区）|密云区 平州|唐为平州治|卢龙县 顺州|复置顺州，治宾义县|顺义区 营州|治所在龙城县（隋朝时改名柳城县|朝阳市 巴州|是巴州州治，后置为巴中县|巴州区 渝州|改楚州置，治所在巴县（今重庆市）|重庆市 唐州|比阳为州治|泌阳县 均州|软禁在均州（今|丹江口市 房州|唐为房州治|房县 郢州|仙芝转攻郢州（今湖北钟祥）|钟祥市 襄州|襄阳历来为府|襄阳市 硖州|治所在夷陵县（今湖北省宜昌市西北|宜昌市 楚州|十二年移治山阳县（今淮安区）|淮安区 滁州|州城治新昌县（即清流县）|滁州市 和州|始置和州，历阳县为其州治|和县 黄州|治所均在旧“黄州”城|新洲区 安州|是为今安陆市|安陆市 舒州|唐朝武德四年（621年）改同安郡置，治所在怀宁县|潜山市 常州|大业初年改为毗陵郡，移治晋陵县|常州市 衢州|置，治所在信安县（咸通中改名西安县|衢州市 睦州|改睦州置，治所在建德县|建德市 处州|改称丽水县，为处州治所|丽水市 福州|置泉州（即今福州），州治在闽县|福州市 建州|迁建州州治于建安县|建瓯市 汀州|治所最初在「新罗古城」|长汀县 抚州|将抚州州治与临川县治迁至樊水西陲|抚州市 吉州|移治今江西省吉安市吉州|吉州区 袁州|治所在宜春县（江西省宜春市袁州区）|袁州区 鄂州|改郢州置，治所在江夏县|武昌区 潭州|改湘州为潭州，奠定了|长沙市 永州|由零陵郡置，治所在零陵县|永州市 连州|设置连州，治所在桂阳县|连州市 辰州|改置辰州，治所迁至现址|沅陵县 锦州|治所在卢阳县（今湖南麻阳|麻阳苗族自治县 业州|治所在峨山县|新晃侗族自治县 播州|改原牂柯县为遵义县（治所在今遵义市绥阳县境）|绥阳县 南州|治所在南川县（今重庆市綦江区）|綦江区 秦州|后历称上邽县、成纪县、秦州|天水市 成州|移治上禄县（今礼县南）|礼县 河州|治所在枹罕县（今甘肃省临夏市）|临夏市 武州|为武州州治，即今武都县|武都区 廓州|后改为化成县、广威县|化隆回族自治县 瓜州|置晋昌县，治今甘肃省瓜州县东南锁阳城|瓜州县 彭州|分益州置彭州，治所在九陇县|彭州市 眉州|改眉州置，治所在通义县|眉山市 普州|改普州为安岳郡，治所在安岳县|安岳县 陵州|治所在普宁县（今四川省仁寿县）|仁寿县 荣州|移治大牢县（今四川省荣县西南）|荣县 简州|析益州置，治所在阳安县|简阳市 翼州|治所在卫山县|茂县 松州|武德元年（618年），设置松州，治所在嘉诚|松潘县 文州|唐朝恢复文州，治所在曲水县|文县 扶州|南北朝到唐朝和元朝的州，在今九寨沟附近|九寨沟县 龙州|治所在江油县（今四川省平武县|平武县 保州|定廉县（今四川省理县朴头乡）|理县 真州|下辖真符县（今四川省茂县|茂县 霸州|安信县（今四川省理县上孟乡木尼村）|理县 新州|治所在新兴县（今广东省新兴县）|新兴县 封州|治所在封川县|封开县 富州|龙平县（今广西昭平县）|昭平县 象州|复置，治所在武德县（今象州县西北）|象州县 贵州|州治郁林县，县治在今天的贵港市城区|贵港市 罗州|罗州州治由石龙县（即今化州市）迁移至此|廉江市 牢州|南流县（原牢州，今玉林市玉州区）|玉林市 山州|治所在龙池县|博白县 安南都督府|治所位于宋平县（今越南河内）|河内市 武峨州|治所在武峨县（今越南太原省武崖）|太原省 笼州|始置羁縻笼州|扶绥县 宁州|狄仁杰出任宁州（今甘肃宁县、正宁一带）刺史|宁县 单于都护府|治所迁入单于都护府城|和林格尔县 梧州|以静州的苍梧县、豪静县、开江县置，治所在苍梧县|梧州市 黎州:汉源|治所在汉源县（今四川省汉源县北九襄镇）|汉源县 夷州|绥阳县（今凤冈县）|凤冈县`.split(' ').map(x => x.split('|'));
+const SAME = { 徐州: ['pengcheng', '东汉', '彭城国'], 荆州: ['nan', '东汉', '南郡'], 苏州: ['xj-wu', '西晋', '吴郡'] };
+const { S } = require(path.join(dir, 'grep.cjs')), N = JSON.parse(fs.readFileSync(path.join(dir, 'now.json'), 'utf8')), T = G.load(path.join(root, 'realm-tang.js'), '640');
+const file = path.join(root, 'data/tangzhou.js'), nl = fs.readFileSync(file, 'utf8').includes('\r\n') ? '\r\n' : '\n', lines = fs.readFileSync(file, 'utf8').split(nl), far = [], bad = [];
+const f = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]).filter(x => x !== 'fanti.js' && !x.startsWith('pinyin'));
+const X = new Function(f.map(x => fs.readFileSync(path.join(root, 'data', x), 'utf8')).join('\n') + '\nreturn {ERAS}')();
+let n = 0;
+const put = (name0, make) => { const [name, seat] = name0.split(':');   // 同名的州用“州名:第一个县”分开
+  const i = lines.findIndex(l => { if (!l.startsWith('    ["tang-')) return false; const r = JSON.parse(l.replace(/,$/, '')); return r[2] === name && (!seat || r[5] === seat) && !r[14]; }); if (i < 0) return bad.push(name + '：没有这一行或已有今地');
+  const r = JSON.parse(lines[i].replace(/,$/, '')), at = make(r, T.R.states.find(s => s.name === r[1])); if (!at) return; r[14] = at; lines[i] = '    ' + JSON.stringify(r) + (lines[i].endsWith(',') ? ',' : ''); n++; };
+for (const [name, key, place] of PICK) put(name, (r, st) => { const hit = S.filter(x => x[2].includes(key)), p = N[place];
+  if (!hit.length || new Set(hit.map(h => h[1])).size > 1) return void bad.push(`${name}：“${key}”找到 ${new Set(hit.map(h => h[1])).size} 句`); if (!p || p.lon === undefined) return void bad.push(name + '：今地没有坐标');
+  const xy = G.project(p.lon, p.lat), km = G.kmTo(T, st, xy), other = T.R.states.find(s => G.inState(T, s, xy));
+  if (km > 40 && !other) return void far.push(`${name}→${place} ${km}km`);   // 落在图上别的道里的照收（页面会说图和《旧唐书》归属不同）；落在疆域外的不用
+  return [hit[0][0].rev, hit[0][0].title, hit[0][1], p.title, p.lon, p.lat, p.wd, km, 'o']; });
+for (const [name, [id, era, unit]] of Object.entries(SAME)) put(name, (r, st) => { const u = Object.values(X.ERAS).flatMap(e => e.units).find(u => u.id === id), sp = u && u.now.spots[0];
+  if (!sp || u.seat.name !== r[5]) return void bad.push(name + '：' + id + ' 对不上'); return [id, era, unit, G.kmTo(T, st, G.project(sp.lon, sp.lat))]; });
+fs.writeFileSync(file, lines.join(nl));
+console.log('补上', n, '；离本道 40 公里以上不用：', far.join(' ') || '无', '；有问题：', bad.join(' ') || '无');
