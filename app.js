@@ -603,6 +603,8 @@ function drawMarks() {
   const mine0 = (units.find(u => u.id === picked)?.pts || []).map(s => at(s.p)), several = mine0.length > 1;   // 选中的有几种说法：别的圆点都变淡，免得把这一说认成旁边的地方
   for (const u of drawn) if (u.id === picked || rankOf(u) < 3) for (const s of spots(u)) taken.push(dotBox(s, u));
   const shown = [];   // 已经画了的圆点
+  // 窗口里的圆点多过三十个：普通的圆点和名字都画小一号，让州名和都城先被看见（老地图集也是这样分大小的）
+  const busy = !zhou && drawn.filter(u => { const [x, y] = at(u.main.p); return x > left && x < W && y > 0 && y < H; }).length > 30;
   const unbox = u => { const i = taken.findIndex(t => t.join() === dotBox(u.main, u).join()); if (rankOf(u) < 3 && i >= 0) taken.splice(i, 1); };
   // 小国的名字：用国名的字体写在小圆片旁边，远看也有；四个方向都放不下就放上面
   const isletNames = (show.realm ? units.filter(isIslet) : []).map(u => { const [x, y] = at(u.main.p), r = Math.max(26 * k, 11), w = 15 * u.name.length + 6;
@@ -614,9 +616,9 @@ function drawMarks() {
     if (!on && rank === 3 && !free(dotBox(u.main))) return '';
     if (!on && shown.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < q[2])) { unbox(u); return ''; }   // 压在更要紧的圆点上，会把名字认错：放大了再画
     if (!on && several && mine0.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < 16)) return '';   // 被选中的那一说盖住了
-    const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) ? 'gone' : '', 'r' + rank].join(' ');
+    const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) ? 'gone' : '', 'r' + rank, busy && !on && rank > 1 ? 'busy' : ''].join(' ');
     // 实心：平时画的那一点；空心：其他说法。最要紧的一等外面多一圈
-    const r = on ? 8 : [0, 7, far ? 4.5 : 6, far ? 3.5 : 4.5][rank];
+    const r = on ? 8 : busy && rank > 1 ? 3.6 : [0, 7, far ? 4.5 : 6, far ? 3.5 : 4.5][rank];
     const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/>${capNow(u) && seen[i] === u.main ? capMark(x, y, 1.1, 'dot') : ''}${capNow(u) ? '' : rank === 1 && seen[i] === u.main ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 4.5}"/>` : ''}${capNow(u) && seen[i] === u.main ? '' : `<circle class="dot ${seen[i] === u.main ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${r}"/>`}`).join('');
     let places = '';
     if (on) places = pts.map(([x, y], i) => {
@@ -632,7 +634,7 @@ function drawMarks() {
       taken.push(b);
       return `<text class="place halo" text-anchor="${['end', 'middle', 'start'][side + 1]}" x="${tx}" y="${ty}">${text}</text>`;
     }).join('');
-    const size = on || rank === 1 ? 16 : rank === 3 ? 13 : era.flat && far ? 14 : fs, h = size + 9, from = at(u.main.p);
+    const size = on || rank === 1 ? 16 : rank === 3 || busy ? 13 : era.flat && far ? 14 : fs, h = size + 9, from = at(u.main.p);
     let label = '';
     // 选中的名字先试上方和两侧，再试下方，免得压住旁边的圆点；都不行才放回上方
     const sides = on ? ['n', 'nw', 'ne', 'w', 'e', 's', 'sw', 'se', 'n'] : [u.label, ...Object.keys(LABEL)], home = realm && show.realm && named(u) ? homeOf(u) : null;
