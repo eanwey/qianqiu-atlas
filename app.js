@@ -614,7 +614,7 @@ function drawMarks() {
   const marks = isletNames + drawn.map(u => {
     const on = u.id === picked, seen = spots(u), pts = seen.map(s => at(s.p)), xs = pts.map(p => p[0]), main = pts.length === 1, rank = rankOf(u);
     if (!on && rank === 3 && !free(dotBox(u.main))) return '';
-    if (!on && shown.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < q[2])) { unbox(u); return ''; }   // 压在更要紧的圆点上，会把名字认错：放大了再画
+    if (!on && !capNow(u) && shown.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < q[2])) { unbox(u); return ''; }   // 压在更要紧的圆点上，会把名字认错：放大了再画
     if (!on && several && mine0.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < 16)) return '';   // 被选中的那一说盖住了
     const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) ? 'gone' : '', 'r' + rank, busy && !on && rank > 1 ? 'busy' : ''].join(' ');
     // 实心：平时画的那一点；空心：其他说法。最要紧的一等外面多一圈
@@ -650,7 +650,7 @@ function drawMarks() {
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
-    if (!label && !on) { unbox(u); return ''; }
+    if (!label && !on && !capNow(u)) { unbox(u); return ''; }   // 都城没有地方写名字，方框也照画
     shown.push([...from, rank === 1 ? 14 : 8]);
     if (rank === 3 && !on) taken.push(dotBox(u.main));
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
