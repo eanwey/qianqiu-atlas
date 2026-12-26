@@ -86,7 +86,9 @@ const MAPS = [
 const mapLinks = u => { const spots = plotted(u); return spots.length ? `<div class="maps"><b>在今天的地图上看</b>${spots.map(s => `<p>${spots.length > 1 ? `一说${s.place}：` : ''}${MAPS.map(([name, url]) => `<a href="${url(s.lat, s.lon, s.place)}" target="_blank" rel="noopener noreferrer">${name}</a>`).join(' · ')}</p>`).join('')}<p class="note">打开的位置和图上的圆点相同，是遗址或今天市县的坐标，不是古城的确切位置。</p></div>` : ''; };
 const seatWord = () => era.seat || '治所';
 const title = u => u.king ? `${u.name === '西楚' ? `${named('西楚')}霸王` : named(u.name) + '王'} ${named(u.king)}` : named(u.name);
-const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}"><i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i><b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord()}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
+const capIcon = '<svg class="capi" viewBox="-9 -9 18 18" width="14" height="14" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="M-7-7H7V7H-7Z M-4.2-4.2V4.2H4.2V-4.2Z M-2-2H2V2H-2Z"/></svg>';   // 名单里都城的记号，和地图上的一样
+const kindOf = (e, u) => u.cap ? `都城（${u.cap.map(([a, b]) => a === b ? yr(a) : `${yr(a)}—${yr(b)}`).join('、')} 年）` : e.unit === '州府' ? (u.name.endsWith('府') ? '府' : '州') : e.unit;   // 这一处是什么：都城、府、州，不一律叫这个时期的单位名
+const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}">${u.cap ? capIcon : `<i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i>`}<b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord()}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
 const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
 const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--main)';
 function listView() {
@@ -140,7 +142,7 @@ function unitView(u) {
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
   ${extentView(u)}${era.flat ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
-  <h3>${seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
+  <h3>${u.cap ? '都城' : seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
   <p class="why">${now.why}${apart(u)}</p>
   ${mapLinks(u)}
@@ -151,7 +153,7 @@ function unitView(u) {
   <details><summary>全部依据</summary>
     ${now.spots.map(s => evidence(`今地：${s.place}`, s.ev) + (s.note ? `<p class="note">${s.note}</p>` : '')).join('')}
     ${now.ev ? evidence('今地', now.ev) : ''}
-    ${evidence(`${seatWord()}：${seat.name}`, seat.ev)}
+    ${evidence(`${u.cap ? '都城' : seatWord()}：${seat.name}`, seat.ev)}
     ${sound(u.name)}${seat.name === u.name ? '' : sound(seat.name)}
     ${founded ? `<p class="why">${founded.say}${badge(founded.grade)}</p>${evidence('', founded.ev)}` : ''}
   </details>`;
@@ -187,7 +189,7 @@ function cityView(name) {
   // 河：标名字的各点连成线（隔得太远的两点之间不连），算到这条线的距离
   const far = nat ? s => Math.min(...nat.pts.map((p, i) => { const q = nat.pts[i + 1]; return q && Math.hypot(q[0] - p[0], q[1] - p[1]) < 250 ? toLine(s.p, p, q) : Math.hypot(s.p[0] - p[0], s.p[1] - p[1]); })) : s => Math.hypot(s.p[0] - c[1], s.p[1] - c[2]);
   const hit = e => e.units.filter(u => u.zhou !== '' && u.pts.some(s => far(s) < (nat ? nat.near : 25) || !nat && s.place.replace(/[市县区]$/, '') === name));
-  const line = (e, u) => `<li><a href="#${u.id}"><i></i><b>${named(u.name)}</b><span>${e.unit}${u.seat.name === u.name ? '' : `，${e.seat || '治所'}${u.seat.name}`}，${u.now.say}</span></a></li>`;
+  const line = (e, u) => `<li><a href="#${u.id}">${u.cap ? capIcon : '<i></i>'}<b>${named(u.name)}</b><span>${kindOf(e, u)}${u.seat.name === u.name ? '' : `，${e.seat || '治所'}${u.seat.name}`}，${u.now.say}</span></a></li>`;
   const here = hit(era), best = here.length ? null : units.filter(u => u.main).sort((a, b) => far(a.main) - far(b.main))[0];
   const st = !nat && realm && !realm.rough && realm.states.find(s => probe.isPointInPath(s.path, c[1], c[2], 'evenodd'));
   const others = Object.keys(ERAS).filter(id => id !== era.id).map(prepare).sort((a, b) => a.at - b.at).map(e => [e, hit(e)]).filter(x => x[1].length);
@@ -205,10 +207,10 @@ function cityView(name) {
 /* ---------- 音乐 ---------- */
 // 访客点了才开始，在这以前什么都不载入；开没开、第几首、音量记在这台电脑上。曲目和许可见 NOTICE.txt
 const MUSIC = [
-  { file: 'music/wuxia.mp3', title: 'Wuxia', by: '作曲、制作：PeriTune（むつき醒 Sei Mutsuki），2018 年；中国风的管弦乐，电脑制作', page: 'https://peritune.com/blog/2018/06/24/wuxia/', lic: 'CC BY 4.0' },
-  { file: 'music/wuxia2.mp3', title: 'Wuxia2', by: '作曲、制作：PeriTune（むつき醒 Sei Mutsuki），2018 年；中国风的管弦乐，电脑制作', page: 'https://peritune.com/blog/2018/10/13/wuxia2/', lic: 'CC BY 4.0' },
-  { file: 'music/yangguan.mp3', title: '阳关三叠', by: '古曲，谱据《琴学入门》（1867 年）；古琴：Charlie Huang', page: 'https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg', lic: 'CC BY-SA 3.0' },
-  { file: 'music/zuiyu.mp3', title: '醉渔唱晚', by: '古曲，谱据《天闻阁琴谱》（1876 年）；古琴：Charlie Huang', page: 'https://commons.wikimedia.org/wiki/File:Guqin-Zuiyu_Changwan.ogg', lic: 'CC BY-SA 3.0' },
+  { file: 'music/wuxia.mp3', title: 'Wuxia', label: '管弦乐一 · Wuxia', orig: '原题是拉丁字母写的“武侠”', by: '作曲、制作：PeriTune（むつき醒 Sei Mutsuki），2018 年；中国风的管弦乐，电脑制作', page: 'https://peritune.com/blog/2018/06/24/wuxia/', lic: 'CC BY 4.0' },
+  { file: 'music/wuxia2.mp3', title: 'Wuxia2', label: '管弦乐二 · Wuxia2', orig: '原题是拉丁字母写的“武侠”加数字 2，和上一首是同一位作者的两首曲子', by: '作曲、制作：PeriTune（むつき醒 Sei Mutsuki），2018 年；中国风的管弦乐，电脑制作', page: 'https://peritune.com/blog/2018/10/13/wuxia2/', lic: 'CC BY 4.0' },
+  { file: 'music/yangguan.mp3', title: '阳关三叠', label: '古琴一 · 阳关三叠', by: '古曲，谱据《琴学入门》（1867 年）；古琴：Charlie Huang', page: 'https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg', lic: 'CC BY-SA 3.0' },
+  { file: 'music/zuiyu.mp3', title: '醉渔唱晚', label: '古琴二 · 醉渔唱晚', by: '古曲，谱据《天闻阁琴谱》（1876 年）；古琴：Charlie Huang', page: 'https://commons.wikimedia.org/wiki/File:Guqin-Zuiyu_Changwan.ogg', lic: 'CC BY-SA 3.0' },
 ];
 {
   let audio = null, mem = {};
@@ -219,8 +221,8 @@ const MUSIC = [
     const on = !!audio && !audio.paused, t = MUSIC[i];
     $('mPlay').setAttribute('aria-pressed', on); $('mPlay').setAttribute('aria-label', say(on ? '暂停音乐' : '播放音乐')); $('mPlay').title = say(on ? '暂停' : '音乐');
     $('mIcon').setAttribute('d', on ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M6 12.5a2 2 0 1 1-1.2-1.8V3.2l7-1.4v8.9a2 2 0 1 1-1.2-1.8V4.6L6 5.5z');
-    $('mMore').hidden = !audio; $('mInfo').textContent = say(t.title);
-    $('mAbout').innerHTML = say(`<b>${t.title}</b><br>${t.by}<br><a href="${t.page}" target="_blank" rel="noopener">录音来源</a> · ${t.lic} · 本站转成了 mp3`);
+    $('mMore').hidden = !audio; $('mInfo').textContent = say(t.label);   // 按钮上写“哪一类第几首 · 原题”，四首一眼分得开
+    $('mAbout').innerHTML = say(`<b>${t.title}</b>${t.orig ? `（${t.orig}）` : ''}<br>第 ${MUSIC.indexOf(t) + 1} 首，共 ${MUSIC.length} 首<br>${t.by}<br><a href="${t.page}" target="_blank" rel="noopener">录音来源</a> · ${t.lic} · 本站转成了 mp3`);
   };
   const play = () => {
     if (!audio) { audio = new Audio(); audio.onended = () => { i = (i + 1) % MUSIC.length; play(); }; audio.onplay = audio.onpause = () => { shown(); keep(); }; }
@@ -256,8 +258,10 @@ function eventView(e) {
   ${evidence('出处', [...e.ev, ...(e.steps || []).map(s => [s[3], s[4]])])}
   <p class="note">${EVENTS.basis.say}</p>`;
 }
+let lastSel = '', pulseAt = 0;   // 选中的东西换了：资料栏的标题闪一下，地图上选中的圆点外面荡开一圈
 function showPanel() {
   stale = true;
+  { const now = [picked, zhou, noted, evented, citied].join('|'), v = $('view'); if (now !== lastSel) { lastSel = now; v.classList.remove('fresh'); void v.offsetWidth; if (now.length > 4) { v.classList.add('fresh'); pulseAt = performance.now(); } } }
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   shownIn = inside();
   write('view', citied ? cityView(citied) : e ? eventView(e) : noted ? noteView(noted) : u ? unitView(u) : p ? zhouView(p) : listView());
@@ -636,7 +640,7 @@ function drawMarks() {
     shown.push([...from, rank === 1 ? 14 : 8]);
     if (rank === 3 && !on) taken.push(dotBox(u.main));
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
-  }).reverse().join('');
+  }).reverse().join('') + (mine && performance.now() - pulseAt < 2500 ? (([x, y]) => `<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`)(at(mine.p)) : '');
 
   if (!far && !era?.one && !era?.flat) nameStates();
   if (era && show.realm && k < 1.3) for (const [name, p] of era.around) {
