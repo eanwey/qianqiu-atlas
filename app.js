@@ -344,6 +344,7 @@ function buildRealm(R) {
   const line = d => { const p = []; for (let i = 0, x = 0, y = 0; i < d.length; i += 2) p.push([(x += d[i]) / 10, (y += d[i + 1]) / 10]); return p; };
   const lines = R.edges.map(e => line(e[1])), kinds = {};
   R.edges.forEach(([kind], i) => { const path = kinds[kind] ??= new Path2D(); lines[i].forEach((p, j) => j ? path.lineTo(...p) : path.moveTo(...p)); });
+  const all = lines.flat(), bbox = [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0])), Math.min(...all.map(p => p[1])), Math.max(...all.map(p => p[1]))];   // 疆域的外框，取景用
   const states = R.states.map(s => {
     const path = new Path2D();
     for (const ring of s.rings) { ring.flatMap(i => i < 0 ? [...lines[~i]].reverse() : lines[i]).forEach((p, j) => j ? path.lineTo(...p) : path.moveTo(...p)); path.closePath(); }
@@ -351,7 +352,7 @@ function buildRealm(R) {
     return { ...s, path };
   });
   const rivers = (R.rivers || []).map(r => { const path = new Path2D(); trace(path, r.line); return { ...r, path }; });
-  return { kinds, states, rivers, rough: R.rough, fade: R.fade || 90 };
+  return { kinds, states, rivers, rough: R.rough, fade: R.fade || 90, bbox };
 }
 
 // 一个时期有几张疆域图的（snaps），y 年用年份最近的那一张
@@ -381,13 +382,15 @@ const base = () => $('time').getBoundingClientRect().top;
 
 // 不让画面跑到地形图外面
 // 竖着的窗口（例如手机）比图还高，就让图居中，上下留空
-const least = () => Math.max(W / BOX[2], Math.min(H, W) / BOX[3]);
+const least0 = () => Math.max(W / BOX[2], Math.min(H, W) / BOX[3]);
+// 又宽又矮的窗口里，一个时期的疆域要整片看得见，图就得比窗口窄：最小只缩到刚好看全这一时期
+const least = () => { const w = whole(); return w.k ? Math.min(least0(), w.k) : least0(); };
 // 屏幕上一个网页像素合几个真的像素（手机把网页缩小了看，就不到 1）
 const density = () => Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.visualViewport?.scale || 1));
 // 最多放大到每公里几个像素。卫星图最细 200 米一格，再放大就糊，所以只到图上一格合屏幕 1.2 格为止
 const most = () => show.base === 'sat' ? 6 / Math.max(1, density()) : 9;
 function clamp(v) {
-  const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view) => size * k <= view ? a + size / 2 : Math.min(a + size - view / 2 / k, Math.max(a + view / 2 / k, v));
+  const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view) => { const lo = a + view / 2 / k, hi = a + size - view / 2 / k; return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v)); };   // 图比窗口大：不露出图外；图比窗口小：整张图留在窗口里
   return { k, x: hold(v.x, x, w, W), y: hold(v.y, y, h, H) };
 }
 function fit(pts, minSpan) {
@@ -461,7 +464,14 @@ const focusZhou = p => {
   // 一个圆点都没有的州，看图上那一州的中间一块
   return fit(pts.length || !s ? pts : [[s.at[0] - s.r, s.at[1] - s.r], [s.at[0] + s.r, s.at[1] + s.r]], 300);
 };
-const whole = () => { const k = least(); return { x: -cover() / 2 / k, y: -300 + (H - base()) / 2 / k, k: 0 }; };
+// 打开一个时期先看哪里：整片疆域都落在资料栏右边、时间轴上面、右边那列按钮左边。没有疆域图的时期看全图
+const whole = () => {
+  const b = (seen() || realm)?.bbox, left = cover(), low = base(), k0 = least0();
+  if (!b || W < 700) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
+  const top = 12, right = 64, pad = 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
+  const k = Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h);
+  return { k, x: (b[0] + b[1]) / 2 - (left - right) / 2 / k, y: (b[2] + b[3]) / 2 - (top + low - H) / 2 / k };
+};
 
 function drawLand() {
   // 手机把 1280 宽的网页缩小了看，屏幕上没有那么多像素：照屏幕真有的像素画，不多画
@@ -471,6 +481,8 @@ function drawLand() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.x * k), dpr * (H / 2 - view.y * k));
   ctx.imageSmoothingQuality = 'high';
+  // 图比窗口窄时两边露出图外：西边、北边是陆地，涂成陆地的底色；东边、南边是海，留着页面的蓝色
+  ctx.fillStyle = { flat: '#f3f0e7', plain: '#ecebe6', color: '#d3d9bd', sat: '#5b6650' }[show.base]; ctx.fillRect(BOX[0] - 9000, BOX[1] - 9000, 9000, BOX[3] + 9000); ctx.fillRect(BOX[0], BOX[1] - 9000, BOX[2], 9000);
   ctx.save(); ctx.beginPath(); ctx.rect(...BOX); ctx.clip();   // 图以外不画
   if (base0().img.naturalWidth) ctx.drawImage(base0().img, ...BOX);
   const near = Math.min(1, Math.max(0, (k - .3) / .15));
@@ -613,10 +625,9 @@ function drawMarks() {
     if (named(u)) place: for (const name of names) for (const strict of home ? [1, 0] : [0]) for (const [i, side] of sides.entries()) {
       const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 6;
       const [dx, dy, ax] = LABEL[side], out = rank === 1 && !on ? 4 : 0, x = from[0] + dx + Math.sign(dx) * out + ax * w, y = from[1] + dy + Math.sign(dy) * out - h / 2;
-      // 选中的一定要写名字：都被挡住时放回上方
       const b = [x - 2, y - 1, x + w + 2, y + h + 1];
       if (strict && !within(b.map(v => v * z), home)) continue;
-      if (!claim(b)) { if (on && !strict && name === names[names.length - 1] && i === sides.length - 1) taken.push(b); else continue; }
+      if (!claim(b)) { if ((on || capNow(u)) && !strict && name === names[names.length - 1] && i === sides.length - 1) taken.push(b); else continue; }   // 选中的和都城一定要画：都被挡住也写上
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
@@ -656,7 +667,7 @@ function drawMarks() {
   } else if (era) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) tag(w.p, e.name, '', e.id); }
 
   const [cx, cy] = era?.capital ? at(era.capital.p) : [-99, -99], cw = 64;
-  if (claim([cx - 8, cy - 8, cx + 10 + cw, cy + 8])) out.push(`${capMark(cx, cy)}<text class="place halo" x="${cx + 12}" y="${cy + 5}">${era.capital.name}</text>`);
+  if (era?.capital) { claim([cx - 8, cy - 8, cx + 10 + cw, cy + 8]); out.push(`${capMark(cx, cy)}<text class="place halo" x="${cx + 12}" y="${cy + 5}">${era.capital.name}</text>`); }   // 都城一定画，不管旁边有什么字
 
   const word = (cls, text, x, y, w, h, extra = '') => claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2]) && out.push((t => cls === 't岸' ? t : `<a href="#nat-${text}" class="nat${citied === '~' + text ? ' on' : ''}" aria-label="${text}，看它旁边有哪些地方"><rect class="hit" x="${x - text.length * 8}" y="${y - 10}" width="${text.length * 16}" height="20" ${extra}/>${t}</a>`)(`<text class="halo ${cls}" text-anchor="middle" x="${x}" y="${y + h * .3}" ${extra}>${text}</text>`));
   if (realm && show.realm && k > .2) for (const { name, at: [x, y, ang] } of realm.rivers) {
@@ -743,7 +754,7 @@ function target() {
   if (e) { const pts = [e.at, ...(e.steps || []).map(s => s[1])].map(placeOf2).filter(w => w?.p).map(w => w.p); if (pts.length) return fit(pts, 500); }
   // 没有疆域图的时期，圆点挤在中原：先看圆点所在的一片，名字才写得下
   const pts = era && !realm ? units.flatMap(u => u.main ? [u.main.p] : []) : [];
-  return u ? focus(u) : p ? focusZhou(p) : pts.length ? fit(pts, 320) : home;
+  return u ? focus(u) : p ? focusZhou(p) : pts.length ? fit(pts, 320) : (home = whole());
 }
 let roamed = false;   // 自己拖过或缩放过，就不再替人重新取景
 function resize() {
@@ -1139,6 +1150,7 @@ home = whole();
 mark(year);
 pick();
 resize();
+new ResizeObserver(() => { knob.style.left = placeOf(year) + 'px'; }).observe($('time'));   // 时间轴变宽变窄（收起资料栏、改窗口、换字号）：滑块跟着挪
 new ResizeObserver(() => { if ($('map').clientWidth !== W || $('map').clientHeight !== H) resize(); mark(year); }).observe($('map'));
 // 手机先按 1280 宽排好再缩小，缩放比例定下来以后照新的像素数重画
 let zoomedPage;
