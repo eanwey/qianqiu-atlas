@@ -647,8 +647,14 @@ function drawMarks() {
   }).reverse().join('') + (mine && performance.now() - pulseAt < 2500 ? (([x, y]) => `<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`)(at(mine.p)) : '');
 
   if (!far && !era?.one && !era?.flat) nameStates();
-  if (era && show.realm && k < 1.3) for (const [name, p] of era.around) {
-    const [x, y] = at(p), px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1;
+  // 四周的族名不能压在别人的疆域上：字的四角和中心有一处落在某一片颜色里，就顺着离开疆域中心的方向往外挪，一次 25 公里
+  const outside = (name, p, hw, hh) => { const r = realm && show.realm && !realm.rough && seen(), b = r?.bbox; if (!b) return p;
+    const cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2, d = Math.hypot(p[0] - cx, p[1] - cy) || 1, ux = (p[0] - cx) / d, uy = (p[1] - cy) / d;
+    for (let i = 0; i < 24; i++) { const q = [p[0] + ux * 25 * i, p[1] + uy * 25 * i];
+      if (![[0, 0], [-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [-hw, 0], [hw, 0]].some(([dx, dy]) => r.states.some(s => probe.isPointInPath(s.path, q[0] + dx, q[1] + dy, 'evenodd')))) return q; }
+    return p; };
+  if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {
+    const px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1, [x, y] = at(outside(name, p0, w / 2 / k, h / 2 / k));
     if (!claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
     // 有介绍的才是链接；没有的写得淡一些，不像能点
     const text = `<text class="halo t邻${noteOf(name) ? noted === name ? ' on' : '' : ' off'}" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${name}</text>`;
