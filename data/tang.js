@@ -21,7 +21,8 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
   const DAO = [['关内道', 'tang-guannei'], ['河南道', 'tang-henan'], ['河东道', 'tang-hedong'], ['河北道', 'tang-hebei'], ['山南道', 'tang-shannan'], ['陇右道', 'tang-longyou'], ['淮南道', 'tang-huainan'], ['江南道', 'tang-jiangnan'], ['剑南道', 'tang-jiannan'], ['岭南道', 'tang-lingnan']];
   const OTHER = '未归镇的州';
   const zhenOf = name => TANG_ZHOU.zhen.find(z => z[0] === name);
-  const ZHOU = TANG_ZHOU.rows.map(([id, dao, name, trad, v, seat, seatTrad, xian, hu, kou, which, text, old, zhen, at, xq]) => {
+  // 《旧唐书》这一条的标题是“北京太原府”。图上写太原府，免得看成今天的北京
+  const ZHOU = TANG_ZHOU.rows.map(r => r[2] === '北京' ? [...r.slice(0, 2), '太原府', '太原府', ...r.slice(4)] : r).map(([id, dao, name, trad, v, seat, seatTrad, xian, hu, kou, which, text, old, zhen, at, xq]) => {
     const src = 'jts' + v, first = `《旧唐书》这一${name.endsWith('府') ? '府' : '州'}排在第一的县是${seat}`, z = zhenOf(zhen);
     const now = id === 'tang-jingzhaofu' ? sameAs('sui-daxing', `${first}，万年县就在京城里；${also}`, ON)
       : id === 'tang-henanfu' ? sameAs('sui-dongdu', `${first}，河南县就在东都洛阳城里；${also}`, ON)
@@ -38,7 +39,7 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
     return {
       id, zhou: dao, at: { 640: dao, 813: zhen || (dao === '陇右道' ? '' : OTHER) }, name, trad,
       rk: { 640: name.endsWith('府') ? 2 : 3, 813: z?.[2] === name || name.endsWith('府') ? 2 : 3 }, lead: z?.[2] === name ? { 813: z[0] } : undefined, src, text, nText: text.split('……').pop(), n: [null, xian, hu, kou],
-      origin: `${dao}的${name.endsWith('府') ? '府' : '州'}。县数和户口是《旧唐书》记的${which === '天宝' ? '天宝年间的数' : which === '旧领' ? '“旧领”，就是贞观十三年（639 年）簿册上的数' : '数，没有写是哪一年'}。${old ? '' : '《旧唐书》没有写它的“旧领”，贞观十三年的簿册里大概还没有它。'}${z ? `元和年间属${z[1]}，理所在${z[2]}。` : ''}`,
+      origin: `${dao}的${name.endsWith('府') ? '府' : '州'}。${id === 'tang-beijing' ? '《旧唐书》这一条的标题写作“北京太原府”：天宝元年（742 年）起，唐朝把太原叫作北京，不是今天的北京。' : ''}县数和户口是《旧唐书》记的${which === '天宝' ? '天宝年间的数' : which === '旧领' ? '“旧领”，就是贞观十三年（639 年）簿册上的数' : '数，没有写是哪一年'}。${old ? '' : '《旧唐书》没有写它的“旧领”，贞观十三年的簿册里大概还没有它。'}${z ? `元和年间属${z[1]}，理所在${z[2]}。` : ''}`,
       founded: z && { grade: '有载', say: `元和年间（806—820 年）这个州属${z[1]}。`, ev: [['yh' + z[3], z[5]], ...(z[6] ? [['yh' + z[3], z[6]]] : [])] },
       seat: { name: seat, trad: seatTrad, ev: [[src, xq, '州下面排在第一的县。']] },
       now: now.grade === '有载' ? { ...now, grade: '推定' } : now,

@@ -19,7 +19,7 @@ Object.assign(SOURCES, {
 });
 const EVENTS = (() => {
   const T = 'w96046571', A = 'w96124967', H = 'w94598441', QS = 'w91544997';
-  const TONGGUAN = { place: '潼关县', lon: 110.2408, lat: 34.54433, wd: 'Q733141' }, MAWEI = { place: '兴平市', lon: 108.48158, lat: 34.29987, wd: 'Q1201091' };
+  const TONGGUAN = { old: '潼关', place: '潼关县', lon: 110.2408, lat: 34.54433, wd: 'Q733141' }, MAWEI = { old: '马嵬坡', place: '兴平市', lon: 108.48158, lat: 34.29987, wd: 'Q1201091' };
   const CA = 'tang-changan', LY = 'tang-luoyang', FY = 'tang-youzhou2', MZ = 'tang-mozhou';
   return {
     // 收哪些事

@@ -189,7 +189,7 @@ function cityView(name) {
   ${st ? `<p class="gloss">在图上，这里画在${st.name === era.one?.name || !groups.some(g => g.name === st.name) ? '' : era.name}${st.name}的范围里。</p>` : realm && !realm.rough ? `<p class="gloss">在图上，这里不在${era.name}的范围里。</p>` : ''}
   <h3>别的时期</h3>
   ${others.map(([e, list]) => `<h4>${e.name}</h4><ul class="rows">${list.map(u => line(e, u)).join('')}</ul>`).join('') || '<p class="gloss">别的时期里没有找到。</p>'}
-  ${waiting.length ? `<p class="note">${waiting.map(id => PERIODS.find(p => p.era === id).name).join('、')}的资料还没有载入，点开那个时期以后这里才有。</p>` : ''}
+  ${waiting.length ? `<p class="note">${waiting.map(id => PERIODS.find(p => p.era === id).name).join('、')}的资料正在载入。</p>` : ''}
   <p class="note">这一页是按距离找的：治所在这座城市 25 公里以内，或今地写着这座城市的，都列出来。今地没有查到的不在里面，所以不全；同一座城在各时期叫什么，以各条的出处为准。</p>`;
 }
 /* ---------- 音乐 ---------- */
@@ -230,7 +230,7 @@ const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e
 const eventNow = () => evented && EVENTS.rows.find(e => e.id === evented);
 const years = e => e.y[0] === e.y[1] ? `${e.y[0]} 年` : `${e.y[0]}—${e.y[1]} 年`;
 // 大事的地点：州府的编号，或自带今地和坐标。返回 { p 图上的位置, name 名字, id 州府的编号 }；今地不详的州没有位置
-const placeOf2 = a => { if (!a) return null; if (typeof a !== 'string') return { p: a.p ||= project(a), name: `今${a.place}` }; const u = era.units.find(u => u.id === a); return u && { p: u.main?.p, name: u.name, id: u.id }; };
+const placeOf2 = a => { if (!a) return null; if (typeof a !== 'string') return { p: a.p ||= project(a), name: `今${a.place}`, old: a.old }; const u = era.units.find(u => u.id === a); return u && { p: u.main?.p, name: u.name, id: u.id }; };
 const eventRows = list => `<ul class="rows ev">${list.map(e => `<li><a href="#${e.id}"><i class="evi"></i><b>${named(e.name)}</b><span>${years(e)}${placeOf2(e.at) ? `，${placeOf2(e.at).name}` : ''}</span></a></li>`).join('')}</ul>`;
 function eventView(e) {
   const at = a => { const w = placeOf2(a); return !w ? '' : w.id ? ` <a href="#${w.id}">${w.name}</a>` : `（${w.name}）`; };
@@ -248,7 +248,7 @@ function showPanel() {
   stale = true;
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   write('view', citied ? cityView(citied) : e ? eventView(e) : noted ? noteView(noted) : u ? unitView(u) : p ? zhouView(p) : listView());
-  if (citied) { $('back').onclick = clearPick; return; }
+  if (citied) { $('back').onclick = clearPick; const h = Object.keys(HEAVY).find(id => !ERAS[id]); if (h) fetchEra(h, () => citied && showPanel()); return; }
   if (e) { $('back').onclick = clearPick; for (const b of document.querySelectorAll('.steps button')) b.onclick = () => setYear(+b.dataset.y); return; }
   if (u && !era.flat && !noted) $('back').onclick = () => { location.hash = zhouOf(u.zhou).id; };
   else if (u || p || noted) $('back').onclick = clearPick;
@@ -630,7 +630,7 @@ function drawMarks() {
     const seenAt = new Map();
     for (const [y, a] of ev.steps || [[ev.y[0], ev.at]]) { const w = placeOf2(a); if (w?.p) (seenAt.get(w.name) || seenAt.set(w.name, { w, ys: [] }).get(w.name)).ys.push(y); }
     for (const { w } of seenAt.values()) { const [x, y] = at(w.p); taken.push([x - 12, y - 12, x + 12, y + 12]); }   // 先占住各个圈，名字才不会压在别的圈上
-    for (const { w, ys } of seenAt.values()) tag(w.p, `${w.name} ${[...new Set(ys)].join('、')}`, ys[0] > year ? 'later' : '', '', w.name);
+    for (const { w, ys } of seenAt.values()) tag(w.p, `${w.old || w.name} ${[...new Set(ys)].join('、')}`, ys[0] > year ? 'later' : '', '', w.old || w.name);
   } else if (era) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) tag(w.p, e.name, '', e.id); }
 
   const [cx, cy] = era?.capital ? at(era.capital.p) : [-99, -99], cw = 64;
