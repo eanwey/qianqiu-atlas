@@ -1,7 +1,7 @@
-// 载入站点全部资料（不含 app.js）：const X=require('./ld.cjs')(repo)
+// 载入站点全部资料（不含 src/ 里的页面脚本）：const X=require('./ld.cjs')(repo)
 const fs=require('fs'),vm=require('vm'),path=require('path');
 module.exports=repo=>{const html=fs.readFileSync(path.join(repo,'index.html'),'utf8');
- const first=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>f!=='app.js');
+ const first=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>!f.startsWith('src/'));
  const later=JSON.parse('['+html.match(/const LATER = \[([\s\S]*?)\]/)[1].replace(/,\s*$/,'')+']');
  const c={console};vm.createContext(c);let src='';
  for(const f of [...first,...later]) if(!/app\.js/.test(f)) src+=fs.readFileSync(path.join(repo,f),'utf8')+'\n';

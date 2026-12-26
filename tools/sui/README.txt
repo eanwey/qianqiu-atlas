@@ -1,4 +1,4 @@
-隋朝的郡（data/suijun.js）是怎么生成的。这些脚本在仓库外的临时文件夹里跑过，放在这里是为了说明做法；
+隋朝的郡（data/periods/suijun.js）是怎么生成的。这些脚本在仓库外的临时文件夹里跑过，放在这里是为了说明做法；
 要重跑，在一个空文件夹里建 wiki 和 sui 两个子文件夹，把脚本放进 sui（getw.mjs、getb.mjs 放在外面一层），在外面一层运行。
 请求之间都隔 7 秒，User-Agent 是 atlas-check/0.1。做法和 tools/tang 一样。
 
@@ -11,5 +11,5 @@
 6. d.cjs     人逐条看过以后的取舍：DROP 是那一句说的不是隋朝这个治所的（多是同名的别处）；HAND 是人说出今地、再在词条里找到写明这一点的一句。
 7. wd.mjs    今地名 → 维基数据编号和坐标。
 8. names.py  繁体 → 简体，郡名配拼音编号。
-9. gen.cjs   合成 data/suijun.js。FIX 是维基文库这一版的错字（彤陽郡、鼓水、安樂），名字照维基百科的表写，引文照原样。
-然后：python tools/tangzhen.py sui   把九州的大概范围写进 realm-sui.js 的 "609z"。
+9. gen.cjs   合成 data/periods/suijun.js。FIX 是维基文库这一版的错字（彤陽郡、鼓水、安樂），名字照维基百科的表写，引文照原样。
+然后：python tools/map/tangzhen.py sui   把九州的大概范围写进 map/realm/sui.js 的 "609z"。

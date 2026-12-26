@@ -21,7 +21,7 @@ function toNumber(han) {
   }
   return total + section + last;
 }
-need(files.length === fs.readdirSync(path.join(__dirname, 'data')).length, 'data 里的文件和网页引用的对不上');
+need(files.length === fs.readdirSync(path.join(__dirname, 'data'), { recursive: true }).filter(f => f.endsWith('.js')).length, 'data 里的文件和网页引用的对不上');
 need(toNumber('百八萬六千四十九') === 1086049 && toNumber('千九百九十') === 1990 && toNumber('萬七千三百五十二') === 17352, '数字换算自检失败');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');
@@ -86,30 +86,30 @@ for (const [kind, list] of [['国', MORE.states], ['州', MORE.zhou]]) for (cons
   need(SOURCES[g.src]?.rev && g.facts[0][0] && found.length && (g.only || g.eras || []).every(e => found.includes(e)), `更多情况 ${g.names[0]}：没有出处，或那几个时期里没有这个${kind}`);
   for (const [, quote] of g.facts) quotes.push({ where: `更多情况 ${g.names[0]}`, src: g.src, quote });
 }
-// 画像：君主要在名单里，图要在 portraits/ 里，表里那一行要在出处里
+// 画像：君主要在名单里，图要在 media/portraits/ 里，表里那一行要在出处里
 addEvidence('画像', PORTRAITS.ev);
 for (const [name, [file, rev, quote]] of Object.entries(PORTRAITS.of)) {
-  need(REGIMES.some(r => r.rulers.some(k => k[0] === name)) && rev > 0 && fs.existsSync(path.join(__dirname, 'portraits', file)), `画像 ${name}：名单里没有这位君主，或没有图`);
+  need(REGIMES.some(r => r.rulers.some(k => k[0] === name)) && rev > 0 && fs.existsSync(path.join(__dirname, 'media', 'portraits', file)), `画像 ${name}：名单里没有这位君主，或没有图`);
   quotes.push({ where: `画像 ${name}`, src: PORTRAITS.src, quote });
 }
-need(fs.readdirSync(path.join(__dirname, 'portraits')).length === Object.keys(PORTRAITS.of).length, 'portraits 里的图和 data/portraits.js 对不上');
-// 旗帜和本国文字的国号：政权要在名单里，图要在 emblems/ 里，引文要在出处里
+need(fs.readdirSync(path.join(__dirname, 'media', 'portraits')).length === Object.keys(PORTRAITS.of).length, 'portraits 里的图和 data/shared/portraits.js 对不上');
+// 旗帜和本国文字的国号：政权要在名单里，图要在 media/emblems/ 里，引文要在出处里
 addEvidence('旗帜', EMBLEMS.flag.ev);
 for (const [name, file, rev, , src, quote, from, to] of EMBLEMS.rows) {
-  need(REGIMES.some(r => r.name === name) && fs.existsSync(path.join(__dirname, 'emblems', file)) && (rev > 0 || EMBLEMS.text[file]) && (from === undefined || from <= to), `旗帜和国号 ${name}：名单里没有这个政权，或没有图`);
+  need(REGIMES.some(r => r.name === name) && fs.existsSync(path.join(__dirname, 'media', 'emblems', file)) && (rev > 0 || EMBLEMS.text[file]) && (from === undefined || from <= to), `旗帜和国号 ${name}：名单里没有这个政权，或没有图`);
   addEvidence(`旗帜和国号 ${name}`, [[src, quote]]);
 }
-need(fs.readdirSync(path.join(__dirname, 'emblems')).length === EMBLEMS.rows.length, 'emblems 里的图和 data/emblems.js 对不上');
+need(fs.readdirSync(path.join(__dirname, 'media', 'emblems')).length === EMBLEMS.rows.length, 'emblems 里的图和 data/shared/emblems.js 对不上');
 // 一个时期有几张图的：每张的年份都在这个朝代里，平时用的那一张（at）要在其中
 for (const [id, e] of Object.entries(ERAS)) if (e.snaps) { const p = PERIODS.find(p => p.era === id); need(e.snaps.every(s => s.at >= p.from && s.at <= p.to && s.when && s.say && (!s.from || s.from > p.from && s.from <= s.at)) && e.snaps.some(s => s.at === e.at && s.when === e.when), `${id}：几张图的年份不对`); }
-// 图上的大名字（data/notes.js）：朝代的介绍、十道、西域等，引文都要有出处；名字不能和这一时期的国、州重名
+// 图上的大名字（data/shared/notes.js）：朝代的介绍、十道、西域等，引文都要有出处；名字不能和这一时期的国、州重名
 for (const [id, e] of Object.entries(ERAS)) for (const n of e.notes || []) {
   need(n.names?.length && n.rows?.length, `${e.name} 的介绍：缺名字或内容`);
   need(!n.names.some(x => e.groups.some(g => g.name === x) || e.units.some(u => u.name === x)), `${e.name} 的介绍 ${n.names}：和国、州重名`);
   need(!n.dyn || (n.title && n.kings?.every(k => k === '夏' || REGIMES.some(r => r.name === k))), `${e.name} 的介绍：朝代要有标题，君主名单要对得上`);
   for (const [, text, grade, ev] of n.rows) { need(text && (ev ? GRADES.includes(grade) : !grade), `${e.name} 的介绍 ${n.names[0]}：有引文才标等级`); if (ev) addEvidence(`${e.name} 的介绍 ${n.names[0]}`, ev); }
 }
-// 大事（data/events.js）：年份在那个时期里，地点是那个时期的州府或带维基数据坐标的今地，每句话有出处
+// 大事（data/shared/events.js）：年份在那个时期里，地点是那个时期的州府或带维基数据坐标的今地，每句话有出处
 addEvidence('大事收哪些', EVENTS.basis.ev);
 const eventSpots = [];
 for (const e of EVENTS.rows) {
@@ -130,7 +130,7 @@ for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还�
 for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
 // 疆域图上每一块的名字都要点得开：是国、是州，或者有介绍
 {
-  const text = fs.readdirSync(__dirname).filter(f => /^realm.*\.js$/.test(f)).map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const text = fs.readdirSync(path.join(__dirname, 'map', 'realm')).map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f), 'utf8')).join('\n');
   const R = new Function(`${text}\nreturn { ${[...text.matchAll(/^const (REALM\w*) =/gm)].map(m => m[1]).join(', ')} };`)();
   const maps = { donghan: R.REALM, ...R.REALM_EARLY, xin: { states: [{ name: '新' }, { name: '西域' }] } };
   for (const [k, v] of Object.entries(R)) if (k !== 'REALM' && k !== 'REALM_EARLY') maps[k.slice(6).toLowerCase()] = v;

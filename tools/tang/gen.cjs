@@ -1,4 +1,4 @@
-// 生成 data/tangzhou.js：唐朝的州府（《旧唐书·地理志》），每州的治所、户口、今地、元和年间属哪个镇
+// 生成 data/periods/tangzhou.js：唐朝的州府（《旧唐书·地理志》），每州的治所、户口、今地、元和年间属哪个镇
 const fs = require('fs'), G = require('./geo.cjs'), T = G.load('../../realm-tang.js', '640'), X = require('./ld.cjs')(process.env.BASE || '../..'); const R = JSON.parse(fs.readFileSync('m3.json', 'utf8')), ID = JSON.parse(fs.readFileSync('slugs.json', 'utf8'));
 const J = JSON.parse(fs.readFileSync('jts.json', 'utf8')), Y = JSON.parse(fs.readFileSync('yh.json', 'utf8')), Z = JSON.parse(fs.readFileSync('yh-zhen.json', 'utf8')), TY = JSON.parse(fs.readFileSync('t2s-y.json', 'utf8')), sy = s => TY[s] ?? s;
 const D = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
@@ -40,7 +40,7 @@ ${zhens.map(z => '    ' + JSON.stringify([z.name, z.full, z.seat, z.v, z.rev, z.
   ],
 };
 `;
-fs.writeFileSync('../../data/tangzhou.js', body);
+fs.writeFileSync('../../data/periods/tangzhou.js', body);
 const st = rows.reduce((a, r) => { a.placed += r[14] ? 1 : 0; a.same += r[14] && typeof r[14][0] === 'string' ? 1 : 0; a.zhen += r[13] ? 1 : 0; a.nohu += r[8] ? 0 : 1; return a; }, { placed: 0, same: 0, zhen: 0, nohu: 0 });
 console.log(rows.length, st, body.length, '字节；镇', zhens.length, zhens.map(z => z.name + z.list.length).join(' '));
 console.log('没有归镇：', rows.filter(r => !r[13]).map(r => r[2]).join(' '));

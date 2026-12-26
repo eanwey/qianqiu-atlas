@@ -1,4 +1,4 @@
-// 生成 data/suijun.js：隋朝的郡（《隋书·地理志》），每郡的州、统县数、户数、治所、今地。node gen.cjs 输出文件
+// 生成 data/periods/suijun.js：隋朝的郡（《隋书·地理志》），每郡的州、统县数、户数、治所、今地。node gen.cjs 输出文件
 const fs = require('fs'), R = JSON.parse(fs.readFileSync('sui/d.json', 'utf8')), A = JSON.parse(fs.readFileSync('sui/a.json', 'utf8')), W = JSON.parse(fs.readFileSync('sui/wd.json', 'utf8')), N = JSON.parse(fs.readFileSync('sui/names2.json', 'utf8'));
 const D = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 const cn = s => { if (!s) return null; let n = 0, sec = 0, d = 0; for (const c of s) { if (D[c]) d = D[c]; else if (c === '十') { sec += (d || 1) * 10; d = 0; } else if (c === '百') { sec += (d || 1) * 100; d = 0; } else if (c === '千') { sec += (d || 1) * 1000; d = 0; } else if (c === '萬') { n += (sec + d || 1) * 10000; sec = 0; d = 0; } } return n + sec + d; };

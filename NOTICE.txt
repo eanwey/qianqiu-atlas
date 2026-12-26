@@ -1,13 +1,13 @@
 ﻿千秋舆图 Qianqiu Atlas：第三方数据声明 / Third-party notices
 
-basemap.js、basemap-near.js、coast.js、terrain/、realm*.js、portraits/、emblems/、music/ 和 docs/images/ 含有第三方数据，不在本项目的
+map/basemap.js、map/basemap-near.js、map/coast.js、media/terrain/、map/realm/*.js、media/portraits/、media/emblems/、media/music/ 和 docs/images/ 含有第三方数据，不在本项目的
 MIT 和 CC BY-SA 4.0 许可范围内，按下面各自的条件使用。
-basemap.js, basemap-near.js, coast.js, terrain/, realm*.js, portraits/, emblems/, music/ and docs/images/ contain third-party material.
+map/basemap.js, map/basemap-near.js, map/coast.js, media/terrain/, map/realm/*.js, media/portraits/, media/emblems/, media/music/ and docs/images/ contain third-party material.
 They are not covered by this project's MIT and CC BY-SA 4.0 licences and stay
 under the terms below.
 
 
-1. 河流 / Rivers (basemap.js: RIVERS; basemap-near.js: RIVERS_NEAR)
+1. 河流 / Rivers (map/basemap.js: RIVERS; map/basemap-near.js: RIVERS_NEAR)
 
 HydroRIVERS v1.0, simplified and reprojected. It may be used as part of this
 map. It may not be distributed as a stand-alone product.
@@ -33,19 +33,19 @@ License agreement: HydroSHEDS Technical Documentation v1.4,
 https://data.hydrosheds.org/file/technical-documentation/HydroSHEDS_TechDoc_v1_4.pdf
 
 
-2. 云南和四川的湖 / Lakes in Yunnan and Sichuan (basemap.js: LAKES)
+2. 云南和四川的湖 / Lakes in Yunnan and Sichuan (map/basemap.js: LAKES)
 
 滇池、洱海、抚仙湖、泸沽湖、邛海、程海、阳宗海、杞麓湖、星云湖、异龙湖
 © OpenStreetMap contributors, Open Database License (ODbL) 1.0
 https://www.openstreetmap.org/copyright
 
 
-海岸线 / Coastline (coast.js)：
+海岸线 / Coastline (map/coast.js)：
 © OpenStreetMap contributors，Open Database License (ODbL) 1.0。
 取自 https://osmdata.openstreetmap.de 的 simplified land polygons（2026-12-24 版），
 本站裁到图框以内，换成亚尔勃斯投影，化简到约 80 米，去掉 0.3 平方公里以下的小岛
-（tools/coast.py）。realm*.js 里各州向海多出的一圈（more）、terrain/sea.webp、
-terrain/sat/sea.webp，以及 terrain/、terrain/flat/、terrain/plain/ 里岸边补成陆地
+（tools/map/coast.py）。map/realm/*.js 里各州向海多出的一圈（more）、media/terrain/sea.webp、
+media/terrain/sat/sea.webp，以及 media/terrain/、media/terrain/flat/、media/terrain/plain/ 里岸边补成陆地
 的地方，都是照这条海岸线算的。
 Coastline from the simplified land polygons at https://osmdata.openstreetmap.de
 (version of 2026-12-24), © OpenStreetMap contributors, ODbL 1.0. Clipped to the
@@ -59,30 +59,30 @@ Natural Earth, public domain. https://www.naturalearthdata.com/
 部分山名的坐标 / Some mountain coordinates: Wikidata, CC0.
 
 
-4. 地形 / Relief (terrain/)
+4. 地形 / Relief (media/terrain/)
 
 Rendered from Mapzen Terrain Tiles on AWS. SRTM and GMTED2010 terrain data
 courtesy of the U.S. Geological Survey. ETOPO1 terrain data: U.S. National
 Oceanic and Atmospheric Administration.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 
-卫星图 / Satellite (terrain/sat/, terrain/thumb/sat.webp)：
+卫星图 / Satellite (media/terrain/sat/, media/terrain/thumb/sat.webp)：
 Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains
 modified Copernicus Sentinel data 2016), released under the Creative Commons
 Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/
 本站的改动：换成亚尔勃斯投影，切成小块，调亮，压缩成 WebP；大范围的颜色照
-NASA Blue Marble Next Generation（公有领域）调过，tools/sat-colour.webp 是它
+NASA Blue Marble Next Generation（公有领域）调过，tools/map/sat-colour.webp 是它
 模糊以后的样子。
 Changes made here: reprojected to an Albers projection, cut into tiles,
 brightened and compressed to WebP; broad colours (features larger than about
 16 km) are matched to NASA Blue Marble Next Generation (public domain), of which
-tools/sat-colour.webp is a blurred copy.
+tools/map/sat-colour.webp is a blurred copy.
 We acknowledge the use of imagery provided by services from NASA's Global
 Imagery Browse Services (GIBS), part of NASA's Earth Observing System Data and
 Information System (EOSDIS).
 
 
-5. 疆域、州界、东汉黄河 / Territory, provincial borders, Han Yellow River (realm*.js)
+5. 疆域、州界、东汉黄河 / Territory, provincial borders, Han Yellow River (map/realm/*.js)
 
 照一本现代图集的《夏商周三代圖》《周初封建圖》《春秋列國圖》《戰國七雄圖》《秦代統一圖》《西漢疆域圖》《東漢疆域圖》《三國鼎立圖》《西晉統一圖》《東晉後趙成漢圖》《東晉燕秦圖》《東晉後燕後秦圖》《東晉與北方諸國圖》《南北朝圖》四张、《隋代統一圖》《唐代十道圖》《唐代藩鎮圖》《五代圖》（四张）描绘，图集的版权属于原作者。
 本项目不对这一部分授予任何许可。
@@ -94,17 +94,17 @@ This project grants no licence for this part.
 
 史书原文是公有领域。维基文库的整理和维基百科的引文按 CC BY-SA 4.0 使用，
 每一句的来源和固定版本都写在 data/ 里。
-data/nianhao.js 的君主和年号照抄维基百科《中国年号列表》《中国君主列表》
+data/shared/nianhao.js 的君主和年号照抄维基百科《中国年号列表》《中国君主列表》
 《周朝诸侯国君主列表》的
 固定版本，同样按 CC BY-SA 4.0 使用。
 The old histories are in the public domain. Editing by Chinese Wikisource and
 quotations from Chinese Wikipedia are used under CC BY-SA 4.0; data/ names
 the source and the fixed revision of each.
-The rulers and era names in data/nianhao.js are copied row by row from fixed
+The rulers and era names in data/shared/nianhao.js are copied row by row from fixed
 revisions of two Chinese Wikipedia lists, also under CC BY-SA 4.0.
 
 
-7. 君主画像 / Portraits of rulers (portraits/)
+7. 君主画像 / Portraits of rulers (media/portraits/)
 
 《古帝王图》（又称《历代帝王图》）的十三段，阎立本（7 世纪）画，波士顿美术馆藏。
 公有领域。图取自维基共享资源，缩小到 300 像素宽；下面是每张的原文件和固定版本。
@@ -112,42 +112,42 @@ Thirteen sections of the Thirteen Emperors Scroll, by Yan Liben (7th century),
 Museum of Fine Arts, Boston. Public domain. Taken from Wikimedia Commons and
 scaled to 300 pixels wide; original files and fixed revisions:
 
-portraits/liu-fuling.webp  File:HanZhaoDiLiuFuling.jpg  https://commons.wikimedia.org/w/index.php?oldid=1082070154
-portraits/liu-xiu.webp  File:Han Guangwu Di.jpg  https://commons.wikimedia.org/w/index.php?oldid=1301798222
-portraits/cao-pi.webp  File:Cao Pi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1113005419
-portraits/sun-quan.webp  File:Sun Quan Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1041051963
-portraits/liu-bei.webp  File:Liu Bei Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1163628633
-portraits/sima-yan.webp  File:Jin Wu Di.jpg  https://commons.wikimedia.org/w/index.php?oldid=1222619718
-portraits/chen-xu.webp  File:Chen Xuandi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121877106
-portraits/chen-qian.webp  File:Chen Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121876953
-portraits/chen-bozong.webp  File:Chen Feidi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1084200032
-portraits/chen-shubao.webp  File:Chen Shubao.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121875919
-portraits/yuwen-yong.webp  File:Zhou Wu Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529497
-portraits/yang-jian.webp  File:Sui Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1323686450
-portraits/yang-guang.webp  File:Sui Yangdi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529473
+media/portraits/liu-fuling.webp  File:HanZhaoDiLiuFuling.jpg  https://commons.wikimedia.org/w/index.php?oldid=1082070154
+media/portraits/liu-xiu.webp  File:Han Guangwu Di.jpg  https://commons.wikimedia.org/w/index.php?oldid=1301798222
+media/portraits/cao-pi.webp  File:Cao Pi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1113005419
+media/portraits/sun-quan.webp  File:Sun Quan Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1041051963
+media/portraits/liu-bei.webp  File:Liu Bei Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1163628633
+media/portraits/sima-yan.webp  File:Jin Wu Di.jpg  https://commons.wikimedia.org/w/index.php?oldid=1222619718
+media/portraits/chen-xu.webp  File:Chen Xuandi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121877106
+media/portraits/chen-qian.webp  File:Chen Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121876953
+media/portraits/chen-bozong.webp  File:Chen Feidi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1084200032
+media/portraits/chen-shubao.webp  File:Chen Shubao.jpg  https://commons.wikimedia.org/w/index.php?oldid=1121875919
+media/portraits/yuwen-yong.webp  File:Zhou Wu Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529497
+media/portraits/yang-jian.webp  File:Sui Wendi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1323686450
+media/portraits/yang-guang.webp  File:Sui Yangdi Tang.jpg  https://commons.wikimedia.org/w/index.php?oldid=1000529473
 
 
-8. 旗帜和本国文字的国号 / Flags and state names in their own scripts (emblems/)
+8. 旗帜和本国文字的国号 / Flags and state names in their own scripts (media/emblems/)
 
 取自维基共享资源，缩小过；下面是每张的原文件、作者、许可和固定版本。
 From Wikimedia Commons, scaled down; original file, author, licence and fixed revision:
 
-emblems/shang.png  File:Shang (Chinese characters).svg  White whirlwind  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1084858851
-emblems/zhou.png  File:周-bronze.svg  Digital file creation, see the contributor names shown in the “User” column of t  Public domain  https://commons.wikimedia.org/w/index.php?oldid=709168003
-emblems/xixia.png  File:Western Xia 1.svg  Stevenliuyi  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1157569107
-emblems/liao.png  File:契丹國.png  User:Jason22  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1288888034
-emblems/jin.png  File:Amba-an Ancu-un.svg  Zhanglide  CC BY-SA 4.0  https://commons.wikimedia.org/w/index.php?oldid=1165505238
-emblems/qing-flag.webp  File:Flag of China (1889–1912).svg  Original: zh:清朝政府 Vector:  Sodacan  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1319430549
+media/emblems/shang.png  File:Shang (Chinese characters).svg  White whirlwind  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1084858851
+media/emblems/zhou.png  File:周-bronze.svg  Digital file creation, see the contributor names shown in the “User” column of t  Public domain  https://commons.wikimedia.org/w/index.php?oldid=709168003
+media/emblems/xixia.png  File:Western Xia 1.svg  Stevenliuyi  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1157569107
+media/emblems/liao.png  File:契丹國.png  User:Jason22  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1288888034
+media/emblems/jin.png  File:Amba-an Ancu-un.svg  Zhanglide  CC BY-SA 4.0  https://commons.wikimedia.org/w/index.php?oldid=1165505238
+media/emblems/qing-flag.webp  File:Flag of China (1889–1912).svg  Original: zh:清朝政府 Vector:  Sodacan  Public domain  https://commons.wikimedia.org/w/index.php?oldid=1319430549
 
 CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/  CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 
-emblems/qing-script.png, emblems/yuan-script.png：本站照维基百科“清朝”“元朝”固定版本里的满文、蒙古文，
-用 Windows 自带的 Mongolian Baiti 字体排成图片，文字见 data/emblems.js。
+media/emblems/qing-script.png, media/emblems/yuan-script.png：本站照维基百科“清朝”“元朝”固定版本里的满文、蒙古文，
+用 Windows 自带的 Mongolian Baiti 字体排成图片，文字见 data/shared/emblems.js。
 Typeset here from the Manchu and Mongolian text in fixed revisions of the Chinese
 Wikipedia articles on the Qing and Yuan, using the Mongolian Baiti system font.
 
 
-音乐 / Music (music/)
+音乐 / Music (media/music/)
 四首。前两首是 PeriTune（むつき醒 Sei Mutsuki）作曲、制作的中国风管弦乐，取自作者自己的网站 peritune.com，曲目页上写着
 “This work is licensed under a Creative Commons Attribution 4.0 International License.”；网站的“ご利用について”页说 2026 年 2 月以前
 公开的曲子继续适用 CC BY 4.0（2026-12-26 读到）。本站改过：码率降到 96 kbps，音量调低到 -18 LUFS，去掉了文件里的标签。
@@ -159,19 +159,19 @@ Two guqin solos, recorded and uploaded to Wikimedia Commons by the performer und
 CC BY-SA 3.0. Converted here from Ogg to MP3 (mono, 64 kbps), otherwise unchanged;
 the converted files are offered under the same licence.
 
-music/wuxia.mp3  Wuxia  作曲、制作 / composed and produced by: PeriTune（むつき醒 Sei Mutsuki），2018-06-24  CC BY 4.0  https://peritune.com/blog/2018/06/24/wuxia/
-music/wuxia2.mp3  Wuxia2  作曲、制作 / composed and produced by: PeriTune（むつき醒 Sei Mutsuki），2018-10-13  CC BY 4.0  https://peritune.com/blog/2018/10/13/wuxia2/
-music/yangguan.mp3  《阳关三叠》 Yangguan Sandie  古曲，谱据《琴学入门》（1867 年）/ traditional, score from Qinxue Rumen (1867)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185464 (File:Guqin-Yangguan Sandie.ogg)
-music/zuiyu.mp3  《醉渔唱晚》 Zuiyu Changwan  古曲，谱据《天闻阁琴谱》（1876 年）/ traditional, score from Tianwen Ge Qinpu (1876)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185480 (File:Guqin-Zuiyu Changwan.ogg)
+media/music/wuxia.mp3  Wuxia  作曲、制作 / composed and produced by: PeriTune（むつき醒 Sei Mutsuki），2018-06-24  CC BY 4.0  https://peritune.com/blog/2018/06/24/wuxia/
+media/music/wuxia2.mp3  Wuxia2  作曲、制作 / composed and produced by: PeriTune（むつき醒 Sei Mutsuki），2018-10-13  CC BY 4.0  https://peritune.com/blog/2018/10/13/wuxia2/
+media/music/yangguan.mp3  《阳关三叠》 Yangguan Sandie  古曲，谱据《琴学入门》（1867 年）/ traditional, score from Qinxue Rumen (1867)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185464 (File:Guqin-Yangguan Sandie.ogg)
+media/music/zuiyu.mp3  《醉渔唱晚》 Zuiyu Changwan  古曲，谱据《天闻阁琴谱》（1876 年）/ traditional, score from Tianwen Ge Qinpu (1876)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185480 (File:Guqin-Zuiyu Changwan.ogg)
 
 
-隋的郡和大事 / Sui commanderies and events (data/suijun.js, data/sui.js, data/events.js)
+隋的郡和大事 / Sui commanderies and events (data/periods/suijun.js, data/periods/sui.js, data/shared/events.js)
 引文取自维基文库《隋書》卷29—31 和中文维基百科“隋朝行政区划”等词条的固定版本（CC BY-SA 4.0），
 版本号写在各条出处里；坐标取自维基数据（CC0）。
 Quotations from fixed revisions of zh.wikisource (Sui shu ch. 29–31) and zh.wikipedia (CC BY-SA 4.0);
 revision ids are given with each citation. Coordinates from Wikidata (CC0).
 
-唐的州府和大事 / Tang prefectures and events (data/tangzhou.js, data/tang.js, data/events.js)
+唐的州府和大事 / Tang prefectures and events (data/periods/tangzhou.js, data/periods/tang.js, data/shared/events.js)
 引文取自维基文库《舊唐書》卷38—41、《元和郡縣圖志》和中文维基百科各词条的固定版本（CC BY-SA 4.0），
 版本号写在各条出处里；坐标取自维基数据（CC0）。
 Quotations from fixed revisions of zh.wikisource (Jiu Tang shu ch. 38–41, Yuanhe junxian tuzhi)

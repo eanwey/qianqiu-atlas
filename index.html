@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=1280">
 <title>千秋舆图</title>
 <meta name="description" content="千秋舆图：网页版中国历史地图，从夏到五代。拖动时间轴看各时期的疆域、都城和大事，每一处都能点开看出处。">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/site.css">
 <!-- 第一幅图的底图，和脚本一起下载 -->
-<link rel="preload" as="image" href="terrain/flat/china.webp">
+<link rel="preload" as="image" href="media/terrain/flat/china.webp">
 </head>
 <body>
 <div class="map" id="map">
@@ -63,10 +63,10 @@
 <div class="key">
   <div class="ticks" role="group" aria-label="图上显示"><button id="tRealm" aria-pressed="true">疆域</button><button id="tNature" aria-pressed="true">山河名</button><button id="tCity" aria-pressed="true">今城市</button></div>
   <div id="bases" role="group" aria-label="底图">
-    <button data-base="flat"><img src="terrain/thumb/flat.webp" alt="" width="48" height="36"><span>素色</span></button>
-    <button data-base="plain"><img src="terrain/thumb/plain.webp" alt="" width="48" height="36"><span>起伏</span></button>
-    <button data-base="color"><img src="terrain/thumb/color.webp" alt="" width="48" height="36"><span>地形</span></button>
-    <button data-base="sat"><img src="terrain/thumb/sat.webp" alt="" width="48" height="36"><span>卫星</span></button>
+    <button data-base="flat"><img src="media/terrain/thumb/flat.webp" alt="" width="48" height="36"><span>素色</span></button>
+    <button data-base="plain"><img src="media/terrain/thumb/plain.webp" alt="" width="48" height="36"><span>起伏</span></button>
+    <button data-base="color"><img src="media/terrain/thumb/color.webp" alt="" width="48" height="36"><span>地形</span></button>
+    <button data-base="sat"><img src="media/terrain/thumb/sat.webp" alt="" width="48" height="36"><span>卫星</span></button>
   </div>
   <div id="keyDots"></div>
   <details id="keyMore"><summary>图上画的是什么</summary>
@@ -97,31 +97,31 @@
   <p class="gloss">代码和资料都公开在 <a href="https://github.com/eanwey/qianqiu-atlas" target="_blank" rel="noopener">GitHub 仓库</a>，许可也写在那里。发现错误，可以在<a href="https://github.com/eanwey/qianqiu-atlas/issues" target="_blank" rel="noopener">问题页</a>告诉我们。</p>
 </div></dialog>
 
-<script src="data/fanti.js"></script>
-<script src="data/common.js"></script>
-<script src="data/pinyin.js"></script>
-<script src="data/sili.js"></script>
-<script src="data/yuzhou.js"></script>
-<script src="data/jizhou.js"></script>
-<script src="data/yanzhou.js"></script>
-<script src="data/xuzhou.js"></script>
-<script src="data/qingzhou.js"></script>
-<script src="data/jingzhou.js"></script>
-<script src="data/yangzhou.js"></script>
-<script src="data/yizhou.js"></script>
-<script src="data/liangzhou.js"></script>
-<script src="data/bingzhou.js"></script>
-<script src="data/youzhou.js"></script>
-<script src="data/jiaozhou.js"></script>
-<script src="data/sanguo.js"></script>
-<script src="basemap.js"></script>
-<script src="realm.js"></script>
-<script src="realm-sanguo.js"></script>
+<script src="data/text/fanti.js"></script>
+<script src="data/shared/common.js"></script>
+<script src="data/text/pinyin.js"></script>
+<script src="data/periods/donghan/sili.js"></script>
+<script src="data/periods/donghan/yuzhou.js"></script>
+<script src="data/periods/donghan/jizhou.js"></script>
+<script src="data/periods/donghan/yanzhou.js"></script>
+<script src="data/periods/donghan/xuzhou.js"></script>
+<script src="data/periods/donghan/qingzhou.js"></script>
+<script src="data/periods/donghan/jingzhou.js"></script>
+<script src="data/periods/donghan/yangzhou.js"></script>
+<script src="data/periods/donghan/yizhou.js"></script>
+<script src="data/periods/donghan/liangzhou.js"></script>
+<script src="data/periods/donghan/bingzhou.js"></script>
+<script src="data/periods/donghan/youzhou.js"></script>
+<script src="data/periods/donghan/jiaozhou.js"></script>
+<script src="data/periods/sanguo.js"></script>
+<script src="map/basemap.js"></script>
+<script src="map/realm/donghan.js"></script>
+<script src="map/realm/sanguo.js"></script>
 <!-- 画出第一幅图以后再载入的：年号、其他时期、近看才画的小河。次序不能乱 -->
-<script>const LATER = ["data/nianhao.js", "data/benji.js", "data/pinyin-names.js", "data/portraits.js", "data/emblems.js", "data/more.js", "data/events.js", "data/xihan.js", "data/xin.js", "data/qin.js", "data/chuhan.js", "data/zhanguo.js", "data/chunqiu.js", "data/xizhou.js", "data/shang.js", "data/xia.js", "data/xijin.js", "data/dongjin.js", "data/nanbeichao.js", "data/suijun.js", "data/sui.js", "data/wudai.js", "data/notes.js", "basemap-near.js", "coast.js", "realm-xihan.js", "realm-xijin.js", "realm-dongjin.js", "realm-nanbeichao.js", "realm-sui.js", "realm-wudai.js", "realm-qin.js", "realm-zhanguo.js", "realm-chunqiu.js", "realm-chuhan.js", "realm-early.js"];</script>
+<script>const LATER = ["data/shared/nianhao.js", "data/shared/benji.js", "data/text/pinyin-names.js", "data/shared/portraits.js", "data/shared/emblems.js", "data/shared/more.js", "data/shared/events.js", "data/periods/xihan.js", "data/periods/xin.js", "data/periods/qin.js", "data/periods/chuhan.js", "data/periods/zhanguo.js", "data/periods/chunqiu.js", "data/periods/xizhou.js", "data/periods/shang.js", "data/periods/xia.js", "data/periods/xijin.js", "data/periods/dongjin.js", "data/periods/nanbeichao.js", "data/periods/suijun.js", "data/periods/sui.js", "data/periods/wudai.js", "data/shared/notes.js", "map/basemap-near.js", "map/coast.js", "map/realm/xihan.js", "map/realm/xijin.js", "map/realm/dongjin.js", "map/realm/nanbeichao.js", "map/realm/sui.js", "map/realm/wudai.js", "map/realm/qin.js", "map/realm/zhanguo.js", "map/realm/chunqiu.js", "map/realm/chuhan.js", "map/realm/early.js"];</script>
 <!-- 资料多的时期：点开那个时期才载入。次序不能乱 -->
-<script>const HEAVY = { tang: ["data/tangzhou.js", "data/tang.js", "realm-tang.js"] };</script>
-<script src="app.js"></script>
-<script src="site.js"></script>
+<script>const HEAVY = { tang: ["data/periods/tangzhou.js", "data/periods/tang.js", "map/realm/tang.js"] };</script>
+<script src="src/map.js"></script>
+<script src="src/site.js"></script>
 </body>
 </html>
