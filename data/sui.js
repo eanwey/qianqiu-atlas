@@ -1,4 +1,4 @@
-// 隋（581–619 年）。只画两座京城和约 609 年（大业五年）的疆域一片；《隋书·地理志》的一百九十郡没有收。
+// 隋（581–619 年）。两座京城，约 609 年（大业五年）的疆域，和《隋书·地理志》的一百九十郡（data/suijun.js，由 tools/sui/ 生成）。
 // 起止年、京城照维基百科“隋朝”词条开头的表格。改完请运行：node check.js --online
 // 许可：CC BY-SA 4.0，见 LICENSE-DATA。
 Object.assign(SOURCES, {
@@ -7,13 +7,41 @@ Object.assign(SOURCES, {
   w92235432: { by: '今人', title: '维基百科“隋唐洛阳城遗址”', site: WP, rev: 92235432 },
   sui29: { by: '唐·魏徵等', title: '《隋書》（维基文库点校本）卷二十九·地理志上', site: WS, rev: 14167942 },
   sui30: { by: '唐·魏徵等', title: '《隋書》（维基文库点校本）卷三十·地理志中', site: WS, rev: 14167945 },
+  sui31: { by: '唐·魏徵等', title: '《隋書》（维基文库点校本）卷三十一·地理志下', site: WS, rev: SUI_JUN.rev[31] },
+  ['w' + SUI_JUN.table]: { by: '今人', title: '维基百科“隋朝行政区划”', site: WP, rev: SUI_JUN.table },
 });
+for (const r of SUI_JUN.rows) if (r[12]) SOURCES['w' + r[12][0]] = { by: '今人', title: `维基百科“${r[12][1]}”`, site: WP, rev: r[12][0] };
 
 {
   const T = 'w96076244', ON = '图集标了这座城。';
+  // 《隋书·地理志》的九州
+  const ZHOU = [['雍州', 'sui-z-yong'], ['梁州', 'sui-z-liang'], ['豫州', 'sui-z-yu'], ['兖州', 'sui-z-yan'], ['冀州', 'sui-z-ji'], ['青州', 'sui-z-qing'], ['徐州', 'sui-z-xu'], ['扬州', 'sui-z-yang'], ['荆州', 'sui-z-jing']];
+  const ZNOTE = '《隋书·地理志》把各郡排在九个州名下。这是照《禹贡》九州的说法分的，不是隋朝真有的一级官府。';
+  const NOAT = '隋朝的图没有照描九个州的界线，所以没有对照。';
+  const HOW = { x: () => '维基百科这个县的词条写了它在今天什么地方', n: () => '在维基百科上，这个县名转到今天这个市县的词条，词条里提到了它', z: () => '维基百科这个郡的词条写了治所在今天什么地方；词条写的治所县名，和《隋书》的不一定是同一个名字', o: t => `今地是第二遍补查的：先由人说出今地，再在维基百科“${t}”词条里找到这样说的一句；这一句有的讲的是别的朝代的同一个县` };
+  // 两座京城所在的郡：圆点和京城同一处。出处是《隋书》在这一郡下写的话
+  const SAME = { 'sui-jingzhao': ['大兴城', 108.9, 34.26667, 'Q10923028', '隋大兴唐长安城遗址', 'w96108184', '其遗址位于今陕西省西安市的大片地带', '城東西十八裡一百一十五步，南北十五裡一百七十五步', '《隋书》在京兆郡下写的是京城的大小和城门'],
+    'sui-henan': ['东都', 112.45409, 34.68134, 'Q15931216', '隋唐洛阳城遗址', 'w92235432', '隋唐洛阳城遗址位于河南省洛阳市近郊', '大業元年移都，改曰豫州', '《隋书》在河南郡下写大业元年移都到这里'] };
+  const JUN = SUI_JUN.rows.map(([id, zhou, name, trad, v, seat, seatTrad, xian, hu, text, dai, seatQ, at, fix]) => {
+    const src = 'sui' + v, same = SAME[id], first = dai ? `《隋书》在${seat}县下写了“帶郡”，就是郡治所在的县` : `《隋书》这一郡排在第一的县是${seat}，这里把它当作治所`;
+    const now = same ? { grade: '推定', say: `和${same[0]}同一处，今${same[4]}`, why: `${first}。${same[8]}，本站把郡治和${same[0]}画在同一处。`, atlas: ON, spots: [{ place: same[4], lon: same[1], lat: same[2], wd: same[3], ev: [[same[5], same[6]], [src, same[7]]] }] }
+      : at ? { grade: '推定', say: `约在今${at[3]}一带`,
+        why: `${first}。${HOW[at[7]](at[1])}（原话见出处）。圆点画在今${at[3]}的坐标上（照维基数据），不是古城的确切位置。词条那句话说的不一定是隋朝这一年，本站没有另外核对。`,
+        atlas: NOAT, spots: [{ place: at[3], lon: at[4], lat: at[5], wd: at[6], ev: [['w' + at[0], at[2]]] }] }
+      : { grade: '不详', say: '今地还没有查证', why: `${first}。它在今天什么地方，本站还没有找到可以逐字引用的出处，所以没有画圆点。查过的：维基百科这个县和这个郡的词条。`, atlas: '治所不从图上读位置，所以没有对照。', spots: [] };
+    return {
+      id, zhou, name, trad, src, text, n: [null, xian, hu, null],
+      origin: `《隋书·地理志》排在${zhou}名下的郡。${hu === null ? '《隋书》只写了它管几个县，没有写户数。' : '县数和户数是《隋书》记的，大约是大业五年（609 年）的数。'}`,
+      founded: fix ? { grade: '推定', say: `维基文库这一版《隋书》把${fix.endsWith('郡') ? '这个郡' : '治所'}写作“${fix.endsWith('郡') ? trad : seatTrad}”，维基百科“隋朝行政区划”的表写作“${fix}”。本站认为前一种是抄错的字，名字照后一种写，引文照原样。`, ev: [['w' + SUI_JUN.table, fix]] } : undefined,
+      seat: { name: seat, trad: seatTrad, ev: [[src, seatQ, dai ? '原文在这个县下写了“帶郡”。' : '郡下面排在第一的县。']] },
+      now,
+    };
+  });
   addEra('sui', {
-    name: '隋', at: 609, when: '约 609 年', intro: '隋朝的两座京城和疆域，约 609 年',
-    top: '隋朝', unit: '京城', seat: '京城', flat: true,
+    name: '隋', at: 609, when: '约 609 年', intro: '隋朝的两座京城和一百九十郡，约 609 年',
+    top: '隋朝', unit: '郡', city: '县', one: { name: '隋', color: '#d9925a' }, solid: true,
+    rank: { words: { 2: '郡' } },
+    snaps: [{ at: 609, inner: '609z', part: '州', when: '约 609 年', say: '各州的颜色是大概范围，照各郡的位置推的，不是界线' }],
     atlas: atlasOf('《隋代統一圖》', '第 43—44 页'),
     around: [['东突厥', 110, 44], ['西突厥', 84, 45], ['吐谷浑', 97.5, 34.5], ['高句丽', 126.5, 41], ['百济', 127, 36.3], ['新罗', 129, 36], ['契丹', 121, 44], ['靺鞨', 128, 45.5], ['流求', 121, 23.7], ['真腊', 105, 13]],
     shared: {
@@ -29,7 +57,7 @@ Object.assign(SOURCES, {
       },
       nine: {
         grade: '推定',
-        say: '《隋书·地理志》把各郡分在雍、梁、豫、兖、冀、青、徐、扬、荆九个州名下，图集照样涂成九种颜色。本站只画隋朝一片，没有画这九个州的界线，也没有收一百九十个郡的名单。',
+        say: '《隋书·地理志》把各郡分在雍、梁、豫、兖、冀、青、徐、扬、荆九个州名下，图集照样涂成九种颜色。这九个州是照《禹贡》的说法分的，不是隋朝真有的一级官府。本站收了一百九十个郡的名单；图集上九个州的界线没有照描，走近看到的各州颜色是另外推的大概范围：把每一处算给离它最近的、查到今地的郡，同一州的并成一片。',
         ev: [['sui29', '大凡郡一百九十，縣一千二百五十五'], ['sui30', '兗州于《禹貢》為濟、河之地']],
       },
       end: {
@@ -43,7 +71,7 @@ Object.assign(SOURCES, {
         ev: [[T, '時期1-京城1年份 = 581年－605年'], [T, '時期1-京城2年份 = 605年－619年']],
       },
     },
-    groups: [{ name: '京城', id: 'sui-jing', count: 2 }],
+    groups: [{ name: '京城', id: 'sui-jing', count: 2, du: true }, ...ZHOU.map(([name, id]) => ({ name, id, count: JUN.filter(u => u.zhou === name).length, note: ZNOTE }))],
     units: [
       {
         id: 'sui-daxing', cap: [[581, 605]], zhou: '京城', name: '大兴城', trad: '大興城', src: T, text: '時期1-京城1 = 大興城（長安）……時期1-京城1年份 = 581年－605年',
@@ -67,6 +95,7 @@ Object.assign(SOURCES, {
         },
         find: '河南洛阳市 洛阳 东京',
       },
+      ...JUN,
     ],
   });
 }

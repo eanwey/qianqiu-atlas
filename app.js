@@ -602,7 +602,7 @@ function drawMarks() {
   // 写得下名字的才画圆点：没有名字的圆点认不出是谁。要紧的先占位置，其余的放大了再出来；名单和搜索里都有
   const drawn = sorted.filter(u => u.pts.length && !absent(u) && (u.id === picked || named(u)) && (!evented || capNow(u)));   // 看大事时只留都城，别的圆点让开
   const mine0 = (units.find(u => u.id === picked)?.pts || []).map(s => at(s.p)), several = mine0.length > 1;   // 选中的有几种说法：别的圆点都变淡，免得把这一说认成旁边的地方
-  const top = u => u.id === picked || capNow(u), capNames = [], hidden = new Set();
+  const top = u => u.id === picked || capNow(u), capNames = [], lbls = [], hidden = new Set();
   for (const b of eraCaps) taken.push(b);
   for (const u of drawn) if (top(u)) for (const s of spots(u)) taken.push(dotBox(s, u));
   let rest = false;
@@ -657,11 +657,13 @@ function drawMarks() {
       const [dx, dy, ax] = LABEL[side], out = (rank === 1 && !on ? 4 : 0) + (rings.some(q => Math.hypot(q[0] - from[0], q[1] - from[1]) < 6) ? 7 : 0),   // 圆点上有大事的红圈：名字写在圈外
        x = from[0] + dx + Math.sign(dx) * out + ax * w, y = from[1] + dy + Math.sign(dy) * out - h / 2;
       const b = [x - 2, y - 1, x + w + 2, y + h + 1];
+      if (!(on && name === names[names.length - 1] && i === sides.length - 1) && lbls.some(q => b[1] < q[3] && q[1] < b[3] && b[0] - 9 < q[2] && q[0] < b[2] + 9)) continue;   // 和别的名字挨着写在一行，会被读成一个名字
       if (strict && !within(b.map(v => v * z), home)) continue;
       const last = !strict && name === names[names.length - 1] && i === sides.length - 1;
       if (!(on && last) && centres.some(([v, q]) => v !== u && !hidden.has(v) && (!top(u) || top(v)) && q[0] > b[0] - 9 && q[0] < b[2] + 9 && q[1] > b[1] - 5 && q[1] < b[3] + 5)) continue;   // 贴着别的圆点：会被认成那个圆点的名字
       if (!claim(b)) { if (on && last) taken.push(b); else continue; }   // 选中的一定要写；别的（都城也是）写不下就先不写，方框照画
       if (top(u)) capNames.push(b);
+      lbls.push(b);
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
