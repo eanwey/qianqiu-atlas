@@ -27,7 +27,7 @@ Object.assign(SOURCES, {
 
   addEra('nanbeichao', {
     name: '南北朝', at: 471, when: '471 年', intro: '南朝宋齐梁陈和北朝魏齐周，420—589 年，四张图',
-    top: '南北朝', caps: true, unit: '国', seat: '都城', flat: true,
+    top: '南北朝', caps: true, chief: 'all', unit: '国', seat: '都城', flat: true,
     // 四张图各画哪一年；拖动时间轴，用年份最近的一张
     snaps: [
       { at: 471, when: '471 年', say: '宋和北魏' },

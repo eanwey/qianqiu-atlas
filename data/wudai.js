@@ -47,7 +47,7 @@ Object.assign(SOURCES, {
 
   addEra('wudai', {
     name: '五代', at: 918, when: '约 918 年', intro: '梁唐晋汉周五代和四周的十国，907—960 年，五张图',
-    top: '五代十国', caps: true, unit: '国', seat: '都城', flat: true,
+    top: '五代十国', caps: true, chief: ['后梁', '后唐', '后晋', '后汉', '后周'], chiefWord: '五代的都城', unit: '国', seat: '都城', flat: true,
     // 五张图各画哪一年，从哪一年起用（from）：取年份最近的一张；后汉那一张从 947 年起用（它和后晋在图集里是同一张图）
     snaps: [
       { at: 918, when: '约 918 年', say: '后梁和晋、岐、前蜀、吴等国' },
