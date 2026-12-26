@@ -180,6 +180,10 @@ button:active { filter: brightness(.9); }
 .key i.k1 { margin: 0 8px 0 3px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.6px var(--main); }
 .key i.k3 { width: 7px; height: 7px; margin-left: 2px; vertical-align: 1px; }
 .key i.k0 { opacity: .42; }
+.key i.kev { background: none; border: 2.5px solid #a8140b; box-sizing: border-box; }
+#keyMore summary { color: var(--link); cursor: pointer; font-size: 12px; }
+#keyMore p + p { margin-top: 3px; }
+.t岸 { fill: #6b655c; font-size: 12px; font-style: italic; }
 .key .star { margin-right: 4px; color: #c2261b; }
 .kings { margin: 6px 0; padding: 0; list-style: none; columns: 2; line-height: 1.9; }
 .kings small { color: var(--soft); }
@@ -199,6 +203,9 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .t州, .t邻 { fill: #fff; stroke: #000; stroke-width: .15em; stroke-linejoin: round; paint-order: stroke; font-family: var(--serif); font-weight: 700; }
 .t州 { letter-spacing: .14em; }
 .sq { fill: #fff; stroke: #37464c; stroke-width: 1.4; }
+svg a.city:hover .t城, a.city.on .t城 { fill: #7a3b12; text-decoration: underline; }
+a.city.on .sq { fill: #ffc74a; }
+#view h4 { margin: 14px 0 0; font-size: 14px; color: var(--soft); }
 .dot { fill: var(--main); stroke: #fff; stroke-width: 2.4; }
 .yi .dot { fill: #fff; stroke: var(--main); stroke-width: 2.6; }
 .yi.on .dot:not(.maybe) { fill: var(--main); }
