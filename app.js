@@ -394,8 +394,8 @@ const density = () => Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.v
 // 最多放大到每公里几个像素。卫星图最细 200 米一格，再放大就糊，所以只到图上一格合屏幕 1.2 格为止
 const most = () => show.base === 'sat' ? 6 / Math.max(1, density()) : 9;
 function clamp(v) {
-  const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view) => { const lo = a + view / 2 / k, hi = a + size - view / 2 / k; return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v)); };   // 图比窗口大：不露出图外；图比窗口小：整张图留在窗口里
-  return { k, x: hold(v.x, x, w, W), y: hold(v.y, y, h, H) };
+  const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view, before, after) => { const lo = a + (view / 2 - before) / k, hi = a + size - (view / 2 - after) / k; return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v)); };   // 图比窗口大：不露出图外（左栏和时间轴底下可以露，那里本来就看不见）；图比窗口小：整张图留在窗口里
+  return { k, x: hold(v.x, x, w, W, cover(), 0), y: hold(v.y, y, h, H, 0, H - base()) };
 }
 function fit(pts, minSpan) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), left = cover(), low = base();
