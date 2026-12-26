@@ -180,7 +180,7 @@ button:active { filter: brightness(.9); }
 #knob::before { content: ""; position: absolute; top: 0; left: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 #knob:focus-visible { outline: 0; }
 #knob:focus-visible::before { box-shadow: 0 0 0 3px #f0a92e; }
-.key { position: fixed; z-index: 1; right: 16px; bottom: 155px; width: 238px; padding: 8px 12px; background: rgba(255, 255, 255, .95); border-radius: 10px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
+.key { position: fixed; z-index: 1; right: 16px; bottom: 182px; width: 238px; padding: 8px 12px; background: rgba(255, 255, 255, .95); border-radius: 10px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
 #keyDots span { margin-right: 12px; white-space: nowrap; }
 #keyDots span:last-of-type { margin-right: 0; }
 #keyDots.nodots span:not(.cap) { display: none; }

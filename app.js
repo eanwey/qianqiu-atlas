@@ -530,12 +530,12 @@ function drawMarks() {
   const absent = u => era.snaps && u.id !== picked && !matches?.has(u.id) && gone(stateOf(u), year);
   // 州名：字随州的大小变，太小或放得太大就不写
   const nameStates = () => { const dots = era?.flat ? units.filter(u => u.main && rankOf(u) < 3 && !absent(u)).map(u => dotBox(u.main, u)) : []; if (realm && show.realm && k < 1.6) for (const s0 of seen().states) {
-    if (inn && s0.name === era.one?.name) continue;   // 已经在里面：不再写朝代的大名字
+    if ((inn || evented) && s0.name === era.one?.name) continue;   // 已经在里面，或正看一件大事：不再写朝代的大名字
     const whole = !inn && s0.name === era.one?.name, s = whole ? { ...s0, name: oneName() } : s0;
     const room = s.r * k / z * .55, px = Math.min(seen().states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
     const p = whole ? { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }), w = px * (s.name.length + .5), h = px * 1.35;
-    // 战国、春秋的国名要让开都城的圆点，在疆域里挪一挪
-    const open = room < 6 ? [] : (era.flat ? [[0, 0], [0, -.3], [0, .3], [-.3, 0], [.3, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]] : [[0, 0]]).map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
+    // 正中被资料栏、图例挡住，或压着都城的圆点（战国、春秋）：在疆域里挪一挪
+    const open = room < 6 ? [] : [[0, 0], [0, -.3], [0, .3], [-.3, 0], [.3, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]].map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
     const spot = open.find(([, , b]) => !dots.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3])) || open[0];   // 先找不压圆点的地方
     if (!spot) continue;
     const [x, y] = spot;
@@ -614,9 +614,10 @@ function drawMarks() {
   }
 
   // 大事：点开的一件画出经过（到这一年为止的实，以后的淡）；没点开时，这一年正在发生的各标一个红圈和名字
-  const ev = era && eventNow(), tag = (p, text, cls, href) => {
+  const ev = era && eventNow(), tag = (p, text, cls, href, short) => {
     const [x, y] = at(p), w = [...text].length * 14 + 6;
     const b = [[x + 14, y - 10, x + 14 + w, y + 10], [x - 14 - w, y - 10, x - 14, y + 10], [x - w / 2, y + 12, x + w / 2, y + 32], [x - w / 2, y - 32, x - w / 2 + w, y - 12], [x + 10, y + 10, x + 10 + w, y + 30], [x - 10 - w, y + 10, x - 10, y + 30], [x + 10, y - 30, x + 10 + w, y - 10], [x - 10 - w, y - 30, x - 10, y - 10]].find(free);
+    if (!b && short) return tag(p, short, cls, href);   // 连年份写不下：只写地名
     const ring = `<circle class="evring ${cls}" cx="${x}" cy="${y}" r="11"/>`, t = b ? `<text class="tevent halo ${cls}" x="${b[0] + 3}" y="${b[3] - 5}">${text}</text>` : '';
     if (b) taken.push(b);
     out.push(href ? `<a href="#${href}" aria-label="${text}，看这件事">${ring}<circle class="hit" cx="${x}" cy="${y}" r="16"/>${t}</a>` : ring + t);
@@ -629,7 +630,7 @@ function drawMarks() {
     const seenAt = new Map();
     for (const [y, a] of ev.steps || [[ev.y[0], ev.at]]) { const w = placeOf2(a); if (w?.p) (seenAt.get(w.name) || seenAt.set(w.name, { w, ys: [] }).get(w.name)).ys.push(y); }
     for (const { w } of seenAt.values()) { const [x, y] = at(w.p); taken.push([x - 12, y - 12, x + 12, y + 12]); }   // 先占住各个圈，名字才不会压在别的圈上
-    for (const { w, ys } of seenAt.values()) tag(w.p, `${w.name} ${[...new Set(ys)].join('、')}`, ys[0] > year ? 'later' : '');
+    for (const { w, ys } of seenAt.values()) tag(w.p, `${w.name} ${[...new Set(ys)].join('、')}`, ys[0] > year ? 'later' : '', '', w.name);
   } else if (era) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) tag(w.p, e.name, '', e.id); }
 
   const [cx, cy] = era?.capital ? at(era.capital.p) : [-99, -99], cw = 64;
@@ -870,7 +871,7 @@ function mark(y) {
   $('year').value = say(said(y));
   const cap = era?.id === p.era && lostAt(y).some(x => fate(x[0]).kind);   // 都城随年份变的时期：只说这一年的都城，话才写得下
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${cap ? '' : ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}${ERAS[p.era].undated ? '；' + ERAS[p.era].undated : ''}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${ERAS[p.era].snaps?.some(s => s.from) ? `这一时期有几张图，${ERAS[p.era].snaps.filter(s => s.from).map(s => s.from).join('、')} 年起换下一张` : ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : '疆界不随年份变'}`}${cap ? lostLine(y).slice(1) : lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${cap ? '' : ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}${ERAS[p.era].undated ? '；' + ERAS[p.era].undated : ''}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${ERAS[p.era].snaps?.some(s => s.from) ? `这一时期有几张图，${ERAS[p.era].snaps.filter(s => s.from > y).map(s => s.from).join('、') || '以后没有别的图'}${ERAS[p.era].snaps.some(s => s.from > y) ? ' 年起换下一张' : ''}` : ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : '疆界不随年份变'}`}${cap ? lostLine(y).slice(1) : lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
   const snap = era?.id === p.era && snapOf(era, y);
   if (snap && useSnap()) {   // 换一张图：各点落在哪一块要重算，图例和名单跟着换；选中的在这张图上没有，就放开
     const lost = (picked && !units.some(u => u.id === picked)) || (zhou && !groups.some(g => g.id === zhou));
