@@ -12,7 +12,7 @@ for (const z of Z) { let list = z.zhou; const p = Y['元和郡縣圖志/卷' + S
   for (const x of list) zhenOf[sy(x)] = name; }
 const ALIAS = { 梁州: '兴元府', 镇州: '恒州', 北京: '太原府', 随州: '隋州', 磁州: '礠州', 泸州: '沪州', 松州: '松州', 安南都督府: '交州', 硖州: '峡州' };
 const rows = R.map((r, i) => { const j = J.find(j => j.name === r.trad && j.v === r.v && j.xian[0] === r.seatTrad), h = j.head.replace(/\{\{YL\|([^}]*)\}\}/g, '$1').replace(/\{\{專\|\{\{\+\|([^}]*)\}\}\}\}/g, '$1');
-  const NUM = '[一二三四五六七八九十百千萬]+', q = [], mo = h.match(new RegExp('舊[^，。]{0,3}領縣(' + NUM + ')[^，。]*，戶(' + NUM + ')，*口(' + NUM + ')')), mt = h.match(new RegExp('天寶[^戶。]{0,8}戶(' + NUM + ')，口(' + NUM + ')')), mtx = h.match(new RegExp('天寶[，領]*縣(' + NUM + ')')), mp = h.match(new RegExp('(?:^|[^舊寶])(領縣(' + NUM + ')，戶(' + NUM + ')(?:，口(' + NUM + '))?)'));
+  const NUM = '[一二三四五六七八九十百千萬]+', q = [], mo = h.match(new RegExp('舊[^，。]{0,3}領縣(' + NUM + ')[^。戶]*[，；]戶(' + NUM + ')，*口(' + NUM + ')')), mt = h.match(new RegExp('天寶[^戶。]{0,8}戶(' + NUM + ')，口(' + NUM + ')')), mtx = h.match(new RegExp('天寶[，領]*縣(' + NUM + ')')), mp = h.match(new RegExp('(?:^|[^舊寶])(領縣(' + NUM + ')，戶(' + NUM + ')(?:，口(' + NUM + '))?)'));
   if (mo) q.push(mo[0]); if (mt) q.push(mt[0]); if (!mo && !mt && mp) q.push(mp[1]);
   const nq = q[q.length - 1], xq0 = nq.match(new RegExp('縣(' + NUM + ')'));
   const which = mt ? '天宝' : mo ? '旧领' : '所领', xian = cn(xq0?.[1]), hu = mt ? cn(mt[1]) : mo ? cn(mo[2]) : cn(mp[3]), kou = mt ? cn(mt[2]) : mo ? cn(mo[3]) : cn(mp[4]);

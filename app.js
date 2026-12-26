@@ -744,7 +744,8 @@ function pick() {
   const evt = typeof EVENTS === 'undefined' ? null : EVENTS.rows.find(e => e.id === hash);
   const id = Object.keys(ERAS).find(id => id === (nEra || hash) || evt?.era === id || ERAS[id].units.some(u => u.id === hash) || [...ERAS[id].groups, ...(ERAS[id].snaps || []).flatMap(s => s.groups || [])].some(p => p.id === hash));
   if (y) { setYear(+y[1]); return; }
-  if (hash.startsWith('city-') && era && CITIES.some(c => c[0] === hash.slice(5))) { citied = hash.slice(5); picked = zhou = noted = evented = ''; showPanel(); $('body').scrollTop = 0; return draw(); }
+  if (hash.startsWith('city-') && CITIES.some(c => c[0] === hash.slice(5))) { if (!era) setEra('donghan');   // 直接打开今城市的网址：先到默认的时期
+    citied = hash.slice(5); picked = zhou = noted = evented = ''; showPanel(); $('body').scrollTop = 0; return draw(); }
   citied = '';
   const heavy = Object.keys(HEAVY).find(h => !ERAS[h] && (nEra || hash).split('-')[0] === h);
   if (heavy) return fetchEra(heavy, pick);

@@ -8,7 +8,7 @@ for (const v of [38, 39, 40, 41]) { const pg = JSON.parse(fs.readFileSync(`wiki/
     const paras = body.split(/\n+/).map(s => s.trim()).filter(Boolean), head = paras[0] || '';
     const xian = paras.slice(1).map(p => p.match(/^\{\{專\|\{\{\+\|([^}|]+)\}\}\}\}/)?.[1]).filter(Boolean);
     const m = k => head.match(new RegExp(k + '領縣(' + NUM + ')(?:，戶(' + NUM + '))?(?:，口(' + NUM + '))?'));
-    const xq = (paras.slice(1).find(p => /^\{\{專\|\{\{\+\|/.test(p)) || '').replace(/\{\{專\|\{\{\+\|([^}|]+)\}\}\}\}/g, '$1').replace(/\{\{YL\|([^}]*)\}\}/g, '$1').replace(/\{\{[^{}]*\}\}/g, '').replace(/[^\u4e00-\u9fff]/g, '').slice(0, 12);
+    const xq = (paras.slice(1).find(p => /^\{\{專\|\{\{\+\|/.test(p)) || '').replace(/\{\{專\|\{\{\+\|([^}|]+)\}\}\}\}/g, '$1').replace(/\{\{YL\|([^}]*)\}\}/g, '$1').replace(/\{\{!\|([^{}|]*)\|[^{}]*\}\}/g, '$1').replace(/\{\{\*\|([^{}]*)\}\}/g, '$1').replace(/\{\{[^{}]*\}\}/g, '').replace(/[^\p{Script=Han}]/gu, '').slice(0, 12);
     out.push({ v, rev: pg.rev, dao, name, lv, head, xian, xq, old: m('舊')?.slice(1), tb: m('天寶')?.slice(1) });
   } }
 if (process.argv[2] === '-v') { let d = ''; for (const o of out) { if (o.dao !== d) { d = o.dao; console.log('\n■', d, out.filter(x => x.dao === d).length); } process.stdout.write(`${o.name}(${o.xian[0] || '?'}${o.old ? '' : '·无旧领'}${o.tb ? '' : '·无天宝'}) `); } console.log('\n总数', out.length); }
