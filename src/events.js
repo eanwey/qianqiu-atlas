@@ -23,7 +23,8 @@ function showPanel() {
   { const now = [picked, zhou, noted, evented, citied].join('|'), v = $('view'); if (now !== lastSel) { lastSel = now; v.classList.remove('fresh'); void v.offsetWidth; if (now.length > 4) { v.classList.add('fresh'); pulseAt = performance.now(); } } }
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   shownIn = inside();
-  write('view', citied ? cityView(citied) : e ? eventView(e) : noted ? noteView(noted) : u ? unitView(u) : p ? zhouView(p) : listView());
+  if (wen) wenLoad();
+  write('view', (wen && era ? wenNote() : '') + (citied ? cityView(citied) : e ? eventView(e) : noted ? noteView(noted) : u ? unitView(u) : p ? zhouView(p) : listView()));
   if (citied) { $('back').onclick = clearPick; const h = Object.keys(HEAVY).find(id => !ERAS[id]); if (h) fetchEra(h, () => citied && showPanel()); return; }
   if (e) { $('back').onclick = clearPick; for (const b of document.querySelectorAll('.steps button')) b.onclick = () => setYear(+b.dataset.y); return; }
   if (u && !era.flat && !noted) $('back').onclick = () => { location.hash = zhouOf(u.zhou).id; };

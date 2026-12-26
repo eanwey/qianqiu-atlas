@@ -68,7 +68,7 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .ev small { display: block; font-size: 13px; color: var(--soft); }
 
 .tools { position: fixed; z-index: 1; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-.tools .row { display: flex; gap: 10px; align-items: flex-start; }
+.tools .row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; align-items: flex-start; max-width: calc(100vw - 32px); }   /* 窄屏放不下一行就折到第二行 */
 .music { display: flex; align-items: center; position: relative; }
 .music button { border: 0; background: none; padding: 9px 10px; border-radius: 10px; color: var(--ink); cursor: pointer; display: flex; align-items: center; font: inherit; font-size: 13px; }
 .music button:hover { background: var(--wash); }
@@ -81,11 +81,14 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .tools { pointer-events: none; }   /* 按钮之间的空处不挡地图上的名字 */
 .tools .grp { pointer-events: auto; background: #fff; border: 0; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
 /* 页面的开关：简繁两个字都写出来，当前的一个涂黑；全屏带一个四角图标 */
-#zi { display: flex; height: 36px; padding: 4px; gap: 2px; font-size: 14px; }
+#zi, #wen { display: flex; height: 36px; padding: 4px; gap: 2px; font-size: 14px; }
+#wen span { width: 40px; line-height: 28px; border-radius: 7px; color: var(--soft); }
+#wen[data-on="白话"] span:first-child, #wen[data-on="文言"] span:last-child { background: var(--main); color: #fff; font-weight: 700; }
+.wen { margin: 0 0 10px; }
 #zi span { width: 28px; line-height: 28px; border-radius: 7px; color: var(--soft); }
 #zi[data-on="简"] span:first-child, #zi[data-on="繁"] span:last-child { background: var(--main); color: #fff; font-weight: 700; }
 #full { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 14px; }
-#zi:hover, #full:hover { background: var(--wash); }
+#zi:hover, #wen:hover, #full:hover { background: var(--wash); }
 /* 图上显示什么：打勾的方框，和图例放在一起 */
 .ticks { display: flex; justify-content: space-between; margin: 2px 0 8px; }
 .ticks button { display: flex; align-items: center; gap: 5px; padding: 2px 0; border: 0; background: none; font-size: 14px; }

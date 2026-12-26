@@ -34,6 +34,20 @@ function language() {
   $('zi').dataset.on = hant ? '繁' : '简';
   for (const f of fixed) f();
 }
+// 文言的对照表：规矩一份，每个做好的时期一份（index.html 里的 WENYAN_ERAS），打开文言才载入
+const wenFiles = {};
+function wenLoad() {
+  for (const f of ['rules', ...(era && WENYAN_ERAS.includes(era.id) ? [era.id] : [])]) if (!wenFiles[f]) {
+    wenFiles[f] = true; const s = document.createElement('script'); s.src = `data/text/wenyan/${f}.js`; s.async = false; s.onload = () => wen && showPanel(); document.head.append(s);
+  }
+}
+const wenNote = () => `<p class="note plain wen">${era && WENYAN_ERAS.includes(era.id) ? '文言是 AI 写的，还没有请懂文言的人看过。只换了本站自己写的话，古书引文没有动；还没有译的句子仍是白话。' : '这个时期还没有文言，先显示白话。'}</p>`;
+$('wen').dataset.on = wen ? '文言' : '白话';
+$('wen').onclick = () => {
+  wen = !wen;
+  try { localStorage.setItem('wen', wen ? '文言' : '白话'); } catch { /* 存不了就算了 */ }
+  $('wen').dataset.on = wen ? '文言' : '白话'; showPanel();
+};
 $('zi').onclick = () => {
   hant = !hant;
   try { localStorage.setItem('zi', hant ? '繁' : '简'); } catch { /* 存不了就算了 */ }

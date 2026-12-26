@@ -21,7 +21,19 @@ function toNumber(han) {
   }
   return total + section + last;
 }
-need(files.length === fs.readdirSync(path.join(__dirname, 'data'), { recursive: true }).filter(f => f.endsWith('.js')).length, 'data 里的文件和网页引用的对不上');
+// 文言文对照（data/text/wenyan/，打开文言才载入）：每个列出的时期有一份；一句对一句，数字、句末的标点、等级的字样两边要一样
+const WENYAN = require('./data/text/wenyan/rules.js');
+const wenEras = JSON.parse(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').match(/WENYAN_ERAS = (\[[^\]]*\])/)[1]);
+for (const id of wenEras) new Function('WENYAN', fs.readFileSync(path.join(__dirname, 'data', 'text', 'wenyan', id + '.js'), 'utf8'))(WENYAN);
+{
+  const nums = t => (t.match(/\d[\d,.]*/g) || []).join(' '), grades = t => (t.replace(/未详/g, '不详').match(/有载|推定|异说|不详/g) || []).join(' ');
+  for (const [where, rows] of [['共用', WENYAN.same], ...wenEras.map(id => [id, WENYAN.eras[id] || []])]) {
+    need(rows.length, `文言 ${where}：没有对照`);
+    for (const [a, b] of rows) need(a && b && nums(a) === nums(b) && grades(a) === grades(b) && (/[。；]$/.test(a) ? a.slice(-1) === b.slice(-1) : !/[。；]$/.test(b)) && !/[。；]./.test(a), `文言 ${where}“${a}”：数字、等级或句末标点和白话不一样，或一行不止一句`);
+  }
+  need(WENYAN.say('在京城雒阳以北 120 里。汉高帝设置。', 'donghan') === '在京师雒阳北 120 里。汉高帝置。' && WENYAN.say('建武十五年（39 年）改名。', '') === '建武十五年（公元 39 年）更名。' && WENYAN.say('没有对照的话。', '') === '没有对照的话。', '文言：规则换出来的不对');
+}
+need(files.length + 1 + wenEras.length === fs.readdirSync(path.join(__dirname, 'data'), { recursive: true }).filter(f => f.endsWith('.js')).length, 'data 里的文件和网页引用的对不上');
 need(toNumber('百八萬六千四十九') === 1086049 && toNumber('千九百九十') === 1990 && toNumber('萬七千三百五十二') === 17352, '数字换算自检失败');
 
 const hanOnly = s => s.replace(/[^\p{Script=Han}\d]/gu, '');

@@ -14,6 +14,8 @@ const pairs = [...SIMPLE], toSimple = new Map(pairs.filter((_, i) => i % 2 === 0
 const simple = s => [...s].map(c => toSimple.get(c) || c).join('');
 // 简体和繁体。资料写的是简体，繁体按 FANTI 换；古书引文（class="old"）存的就是原字，繁体下照原样显示
 let hant = false;
+let wen = false;   // 文言：只换资料栏里本站自己写的话，对照表在 data/text/wenyan/，用到才载入（search.js 的 wenLoad）
+try { wen = localStorage.getItem('wen') === '文言'; } catch { /* 同下 */ }
 try { hant = localStorage.getItem('zi') === '繁'; } catch { /* 有的浏览器不让网页存东西，那就每次从简体开始 */ }
 const words = new Map(FANTI.words.split(' ').map(w => [w.slice(0, w.length / 2), w.slice(w.length / 2)]));
 const inWords = new RegExp([...words.keys()].sort((a, b) => b.length - a.length).join('|'), 'g');
@@ -26,8 +28,9 @@ function say(s) {
   return out + chars(s.slice(at));
 }
 function speak(root) {
+  const classic = wen && root.id === 'view' && era && typeof WENYAN !== 'undefined';
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) { const n = walk.currentNode; n.data = n.parentElement.closest('.old') ? hant ? n.data : simple(n.data) : say(n.data); }
+  while (walk.nextNode()) { const n = walk.currentNode; n.data = n.parentElement.closest('.old') ? hant ? n.data : simple(n.data) : say(classic && !n.parentElement.closest('button, summary, a, .plain') ? WENYAN.say(n.data, era.id) : n.data); }
 }
 const write = (id, html) => { $(id).innerHTML = html; speak($(id)); };
 const isYi = u => u.now.grade === '异说';

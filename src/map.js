@@ -476,7 +476,7 @@ function drawMarks() {
   if (focused) svg.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
   marksAt = view; svg.style.transform = ''; stale = false;
   // 放大进到里面、缩小退出来：名单跟着换
-  if (era?.one && shownIn !== inside() && !(picked || zhou || noted || evented || citied || matches)) { shownIn = inside(); write('view', listView()); }
+  if (era?.one && shownIn !== inside() && !(picked || zhou || noted || evented || citied || matches)) { shownIn = inside(); write('view', (wen ? wenNote() : '') + listView()); }
 }
 function draw() { drawLand(); drawMarks(); }
 // 每帧最多重画一次：手指、鼠标和滚轮的事件比屏幕刷新密

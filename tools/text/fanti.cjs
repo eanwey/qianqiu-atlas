@@ -14,4 +14,6 @@ for(const e of Object.values(X.ERAS)){for(const g of [...e.groups,...(e.snaps||[
 add(X.EVENTS.basis.say);for(const e of X.EVENTS.rows){add(e.name);add(e.what);add(e.then);for(const s of e.steps||[])add(s[2]);for(const r of e.routes||[])add(r[0])}
 // 图上大名字的说明（data/shared/notes.js）
 for(const e of Object.values(X.ERAS))for(const n of e.notes||[]){add(n.title);n.names.forEach(add);for(const r of n.rows){add(r[0]);add(r[1])}}
+// 文言文对照的右边（data/text/wenyan/），繁体下也要转
+{const W=require(require('path').resolve('data/text/wenyan/rules.js'));for(const n of fs.readdirSync('data/text/wenyan'))if(n!=='rules.js')new Function('WENYAN',fs.readFileSync('data/text/wenyan/'+n,'utf8'))(W);for(const r of [...W.same,...Object.values(W.eras).flat()])add(r[1]);for(const r of W.rules)add(String(r[1]).replace(/\$\d/g,' '))}
 console.log(JSON.stringify([...S]))
