@@ -212,6 +212,7 @@ const REALMS = () => ({
   chuhan: typeof REALM_CHUHAN === 'undefined' ? null : REALM_CHUHAN,
   dongjin: typeof REALM_DONGJIN === 'undefined' ? null : REALM_DONGJIN,
   nanbeichao: typeof REALM_NANBEICHAO === 'undefined' ? null : REALM_NANBEICHAO,
+  sui: typeof REALM_SUI === 'undefined' ? null : REALM_SUI,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
 function buildRealm(R) {
