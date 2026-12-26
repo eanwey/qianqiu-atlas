@@ -762,14 +762,14 @@ function pick() {
   const id = Object.keys(ERAS).find(id => id === (nEra || hash) || evt?.era === id || ERAS[id].units.some(u => u.id === hash) || [...ERAS[id].groups, ...(ERAS[id].snaps || []).flatMap(s => s.groups || [])].some(p => p.id === hash));
   if (y) { setYear(+y[1]); return; }
   const nat = hash.startsWith('nat-') && natural(hash.slice(4)) ? '~' + hash.slice(4) : '';   // 山、河、湖的一页和今城市的一页是一个做法，名字前加 ~
-  if (nat || hash.startsWith('city-') && CITIES.some(c => c[0] === hash.slice(5))) { if (!era) setEra('donghan');   // 直接打开今城市的网址：先到默认的时期
+  if (nat || hash.startsWith('city-') && CITIES.some(c => c[0] === hash.slice(5))) { if (!era) setEra('sanguo');   // 直接打开今城市的网址：先到默认的时期
     citied = nat || hash.slice(5); picked = zhou = noted = evented = ''; showPanel(); $('body').scrollTop = 0; return draw(); }
   citied = '';
   const heavy = Object.keys(HEAVY).find(h => !ERAS[h] && (nEra || hash).split('-')[0] === h);
   if (heavy) return fetchEra(heavy, pick);
   if (hash && (!id || nName) && !loaded) { wait = pick; return; }   // 也许是还没载入的时期；介绍也在后来的资料里
   if (hash && !id) history.replaceState(null, '', location.pathname + location.search);
-  const want = id || 'donghan', same = era?.id === want;
+  const want = id || 'sanguo', same = era?.id === want;
   if (era?.id !== want) { setEra(want); if (periodOf(year)?.era !== want) mark(ERAS[want].at); }
   // 要看的州在另一张图上：换到那张图的年份
   const other = era.snaps?.find(s => s !== snapNow && ((s.groups || era.groups).some(g => g.id === hash) && !groups.some(g => g.id === hash) || era.units.some(u => u.id === hash && u.at && !u.at[snapNow.at] && u.at[s.at])));
@@ -787,7 +787,7 @@ function pick() {
   roamed = false;
   go(target());
 }
-const home0 = () => era && era.id !== 'donghan' ? '#' + era.id : location.pathname + location.search;
+const home0 = () => era && era.id !== 'sanguo' ? '#' + era.id : location.pathname + location.search;
 function clearPick() { clearTimeout(later); history.replaceState(null, '', era ? home0() : location.hash); const still = noted; const city = citied; picked = zhou = noted = evented = citied = ''; showPanel(); $('body').scrollTop = 0; if (still || city) return draw(); roamed = false; go(target()); }
 
 // 进到一个朝代里面：放大到看得见各道，都城留在原处
@@ -860,7 +860,7 @@ svg.addEventListener('click', e => {
 /* ---------- 时间轴 ---------- */
 const FIRST = PERIODS[0].from, LAST = PERIODS[PERIODS.length - 1].to;
 const said = y => y < 0 ? `前 ${-y} 年` : `公元 ${y} 年`, brief = y => y < 0 ? `前${-y}` : y;
-let year = ERAS.donghan.at;
+let year = ERAS.sanguo.at;
 const periodOf = y => PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代
 $('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}</small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
 const cells = [...$('ages').querySelectorAll('button')], knob = $('knob');
