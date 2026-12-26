@@ -466,7 +466,8 @@ const focusZhou = p => {
 };
 // 打开一个时期先看哪里：整片疆域都落在资料栏右边、时间轴上面、右边那列按钮左边。没有疆域图的时期看全图
 const whole = () => {
-  const b = (seen() || realm)?.bbox, left = cover(), low = base(), k0 = least0();
+  const b = (snapNow?.whole || realm)?.bbox,   // 不用 seen()：它要问 inside()，inside() 又要问这里
+   left = cover(), low = base(), k0 = least0();
   if (!b || W < 700) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
   const top = 12, right = 64, pad = 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
   const k = Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h);
