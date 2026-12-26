@@ -16,6 +16,8 @@ Object.assign(SOURCES, {
   w95252185: { by: '今人', title: '维基百科“西固区”', site: WP, rev: 95252185 },
   w95707775: { by: '今人', title: '维基百科“青州市”', site: WP, rev: 95707775 },
   w93649216: { by: '今人', title: '维基百科“统万城”', site: WP, rev: 93649216 },
+  w96212458: { by: '今人', title: '维基百科“桓溫北伐”', site: WP, rev: 96212458 },
+  w96212234: { by: '今人', title: '维基百科“淝水之戰”', site: WP, rev: 96212234 },
 });
 
 {
