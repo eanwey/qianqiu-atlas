@@ -16,6 +16,12 @@
 #about header { display: flex; justify-content: space-between; align-items: flex-start; }
 #about h2 { margin: 0 0 0 -.25em; font-size: 38px; }
 #about .big { margin: 6px 0 0; font-size: 17px; }
+/* 印和匾额只是装饰：名字先用普通的字写出来，印跟在后面 */
+.seal { margin-left: 10px; vertical-align: -5px; }
+#brand .seal { margin-left: 8px; vertical-align: -4px; }
+.board { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; }
+.board img { flex: none; max-width: 100%; height: auto; }
+.board figcaption { flex: 1 1 200px; font-size: 13px; color: var(--soft); }
 #about ul { margin: 4px 0 0; padding-left: 1.2em; }
 #about li { margin: 2px 0; }
 #about .do { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }

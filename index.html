@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=1280">
 <title>千秋舆图</title>
 <meta name="description" content="千秋舆图：网页版中国历史地图，从夏到五代。拖动时间轴看各时期的疆域、都城和大事，每一处都能点开看出处。">
+<link rel="icon" href="media/brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="src/style.css">
 <link rel="stylesheet" href="src/site.css">
 <!-- 第一幅图的底图，和脚本一起下载 -->
@@ -32,10 +33,10 @@
     <div class="grp zoom"><button id="in" aria-label="放大" title="放大">+</button><button id="out" aria-label="缩小" title="缩小">−</button><button id="china" aria-label="回到全国" title="回到全国">全国</button></div>
   </div>
   <!-- 资料栏收起来时，网站的名字留在这里 -->
-  <div id="brand"><div><b>千秋舆图</b><small>中国历史地图，夏到五代</small></div><button data-search title="按 / 键也可以">搜索</button></div>
+  <div id="brand"><div><b>千秋舆图<img class="seal" src="media/brand/seal.svg" alt="" width="26" height="26"></b><small>中国历史地图，夏到五代</small></div><button data-search title="按 / 键也可以">搜索</button></div>
   <main class="panel" id="panel">
   <div class="head">
-    <h1><ruby>千<rt>qiān</rt></ruby><ruby>秋<rt>qiū</rt></ruby><ruby>舆<rt>yú</rt></ruby><ruby>图<rt>tú</rt></ruby></h1>
+    <h1><ruby>千<rt>qiān</rt></ruby><ruby>秋<rt>qiū</rt></ruby><ruby>舆<rt>yú</rt></ruby><ruby>图<rt>tú</rt></ruby><img class="seal" src="media/brand/seal.svg" alt="" width="36" height="36"></h1>
     <p id="intro"></p>
     <input id="q" type="search" autocomplete="off" aria-label="全站搜索" placeholder="搜地名、国家、君主、大事">
   </div>
@@ -82,6 +83,7 @@
     <h2 id="aboutName"><ruby>千<rt>qiān</rt></ruby><ruby>秋<rt>qiū</rt></ruby><ruby>舆<rt>yú</rt></ruby><ruby>图<rt>tú</rt></ruby></h2>
     <p class="big">网页版中国历史地图，从夏到五代。拖动时间轴，看各时期的疆域、都城和大事；每一处都能点开看出处。</p>
   </div><button class="x" data-shut aria-label="关闭" title="关闭（Esc）"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <figure class="board"><img src="media/brand/board.svg" alt="小篆匾额" width="330" height="100"><figcaption>匾额上写的是小篆“千秋輿圖”，从右往左读。左下角是本站的印，也是这四个字。</figcaption></figure>
   <div class="do"><button data-shut autofocus>开始看图</button><button id="fromStart">从夏朝开始播放</button><button data-search>搜索</button></div>
   <h3>怎么用</h3>
   <ul>

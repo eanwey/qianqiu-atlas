@@ -176,3 +176,15 @@ revision ids are given with each citation. Coordinates from Wikidata (CC0).
 版本号写在各条出处里；坐标取自维基数据（CC0）。
 Quotations from fixed revisions of zh.wikisource (Jiu Tang shu ch. 38–41, Yuanhe junxian tuzhi)
 and zh.wikipedia (CC BY-SA 4.0); revision ids are given with each citation. Coordinates from Wikidata (CC0).
+
+印、匾额和标签页图标 / Seal, name board and tab icon (media/brand/)
+本站自己画的，不含第三方材料，按 CC BY-SA 4.0（LICENSE-DATA）提供。没有用字体，没有描任何图片。
+字的写法参照两部公有领域的书，在维基共享资源的扫描件上查的：
+《说文解字》大徐本，南宋初刻、宋元递修本，静嘉堂文库藏（File:SBL014 說文解字.pdf）；
+《选集汉印分韵》，袁日省辑，嘉庆年间刻本，哈佛大学藏（File:Harvard drs 45403076 選集漢印分韻 v.1.pdf 至 v.8.pdf）。
+“輿”“圖”两字的缪篆在后一部书里没有收，是本站照《说文》的结构拼的；详见 README“印和匾额”。
+Drawn for this project (tools/brand/make.cjs); no third-party material, no font, nothing traced. CC BY-SA 4.0.
+Character forms were checked against two public-domain books, read as scans on Wikimedia Commons:
+Shuowen jiezi (Xu Xuan recension, early Southern Song print, Seikado Bunko) and
+Xuanji Hanyin fenyun (Yuan Risheng, Jiaqing-era print, Harvard). The squared forms of 輿 and 圖 are not
+in the latter and were composed here from the Shuowen structure.
