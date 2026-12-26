@@ -1,6 +1,6 @@
 // 第二遍找今地：没有圆点的州，逐个在维基百科搜“州名 县名 治所”，把搜到的词条和县的词条取回来（固定版本），存 wiki2/；间隔 7 秒
 import fs from 'fs';
-const s = fs.readFileSync('D:/Workspace/Qianqiu-Atlas/s1/data/tangzhou.js', 'utf8'), c = {}; (await import('vm')).runInNewContext(s.replace(/^const (\w+) =/m, 'this.T ='), c);
+const s = fs.readFileSync('tangzhou.js', 'utf8'), c = {}; (await import('vm')).runInNewContext(s.replace(/^const (\w+) =/m, 'this.T ='), c);
 const rows = c.T.rows.filter(r => !r[14]), wait = () => new Promise(d => setTimeout(d, 7000));
 const get = async p => { for (let i = 0; i < 4; i++) { try { const r = await fetch('https://zh.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', ...p }), { headers: { 'User-Agent': 'atlas-check/0.1' } }); if (r.ok) return await r.json(); } catch {} await new Promise(d => setTimeout(d, 30000)); } return null; };
 const found = fs.existsSync('found.json') ? JSON.parse(fs.readFileSync('found.json', 'utf8')) : {};
