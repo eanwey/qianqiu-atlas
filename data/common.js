@@ -34,6 +34,8 @@ const SOURCES = {
   sj4: { by: '汉·司马迁', title: '《史記》卷4·周本纪', site: WS, rev: 14097075 },
   sj5: { by: '汉·司马迁', title: '《史記》卷5·秦本纪', site: WS, rev: 14097076 },
   sj6: { by: '汉·司马迁', title: '《史記》卷6·秦始皇本纪', site: WS, rev: 14097077 },
+  sj8: { by: '汉·司马迁', title: '《史記》卷8·高祖本纪', site: WS, rev: 14097042 },
+  js5: { by: '唐·房玄龄等', title: '《晉書》（维基文库点校本）卷5·孝怀帝、孝愍帝纪', site: WS, rev: 14158568 },
   sj7: { by: '汉·司马迁', title: '《史記》卷7·项羽本纪', site: WS, rev: 14097046 },
   sj14: { by: '汉·司马迁', title: '《史記》卷14·十二诸侯年表', site: WS, rev: 14097078 },
   sj31: { by: '汉·司马迁', title: '《史記》卷31·吴太伯世家', site: WS, rev: 14097059 },
