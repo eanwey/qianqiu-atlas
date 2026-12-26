@@ -110,6 +110,22 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .when p { margin: 0 0 0 8px; font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .when b { color: var(--ink); }
 /* 这一年的君主和年号：时间轴上写一行，点右边的按钮在上面展开全部政权和出处 */
+/* 大事 */
+#happen { margin: 3px 0 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#happen b { margin-right: 6px; color: #a3261b; font-size: 13px; }
+#happen a { color: var(--link); font-weight: 700; }
+.evi { background: none !important; border: 2.5px solid #c2261b; border-radius: 50%; box-sizing: border-box; }
+.when2 { margin: 2px 0 0; color: var(--dim, #6b655c); }
+.steps { margin: 8px 0 0; padding: 0; list-style: none; }
+.steps li { display: flex; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line, #e6dfd0); }
+.steps li.later { opacity: .5; }
+.steps button { flex: none; width: 4.2em; padding: 1px 0; border: 1px solid var(--line, #d8cfbc); border-radius: 6px; background: none; color: var(--link); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; align-self: flex-start; }
+.steps button:hover { background: var(--wash); }
+.evring { fill: rgba(255,255,255,.35); stroke: #a8140b; stroke-width: 3; }
+.tevent { fill: #5c0c07; font-weight: 700; font-size: 15px; }
+.sat .tevent { fill: #fff; }
+.route { fill: none; stroke: #a8140b; stroke-width: 2.6; stroke-dasharray: 7 5; stroke-linejoin: round; }
+:is(.route, .evring, .tevent).later { opacity: .45; }
 .who { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
 .who p { margin: 0; flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who p button { all: unset; cursor: pointer; border-radius: 4px; }

@@ -51,7 +51,7 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
   const DTEXT = '始于山河形便，分為十道：一曰關內道，二曰河南道，三曰河東道，四曰河北道，五曰山南道，六曰隴右道，七曰淮南道，八曰江南道，九曰劍南道，十曰嶺南道';
   addEra('tang', {
     name: '唐', at: 640, when: '640 年', intro: '唐朝的两座都城和疆域，618—907 年，两张图',
-    top: '唐朝', unit: '州府', city: '县', one: { name: '唐', color: '#c9634a', alt: [[691, 704, '周']] }, solid: true,
+    top: '唐朝', unit: '州府', city: '县', one: { name: '唐', color: '#d8a23c', alt: [[691, 704, '周']] }, solid: true,
     rank: { words: { 2: '府、节度使驻地', 3: '州' } },
     // 两张图；第二张从 from 那一年起用（不按“年份最近”算）
     snaps: [

@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -109,6 +109,22 @@ for (const [id, e] of Object.entries(ERAS)) for (const n of e.notes || []) {
   need(!n.dyn || (n.title && n.kings?.every(k => k === '夏' || REGIMES.some(r => r.name === k))), `${e.name} 的介绍：朝代要有标题，君主名单要对得上`);
   for (const [, text, grade, ev] of n.rows) { need(text && (ev ? GRADES.includes(grade) : !grade), `${e.name} 的介绍 ${n.names[0]}：有引文才标等级`); if (ev) addEvidence(`${e.name} 的介绍 ${n.names[0]}`, ev); }
 }
+// 大事（data/events.js）：年份在那个时期里，地点是那个时期的州府或带维基数据坐标的今地，每句话有出处
+addEvidence('大事收哪些', EVENTS.basis.ev);
+const eventSpots = [];
+for (const e of EVENTS.rows) {
+  const era = ERAS[e.era], p = PERIODS.find(p => p.era === e.era), where = `大事 ${e.name}`;
+  const place = a => { if (!a) return; if (typeof a === 'string') return need(era?.units.some(u => u.id === a), `${where}：没有 ${a} 这个州府`); need(a.place && a.wd && a.lon !== undefined, `${where}：今地要有名字、坐标和维基数据编号`); eventSpots.push(a); };
+  need(era && p && /^[a-z]+-e-[a-z0-9]+$/.test(e.id) && e.id.startsWith(e.era + '-e-'), `${where}：编号或时期不对`);
+  need(!Object.values(ERAS).some(x => x.units.some(u => u.id === e.id) || x.groups.some(g => g.id === e.id)) && EVENTS.rows.filter(x => x.id === e.id).length === 1, `${where}：编号和别的重了`);
+  need(e.name && e.what && e.then && e.y?.length === 2 && e.y[0] <= e.y[1] && p && e.y[0] >= p.from && e.y[1] <= p.to, `${where}：要有名字、经过、后来和这个时期以内的起止年`);
+  addEvidence(where, e.ev); place(e.at);
+  for (const [y, a, say, src, quote] of e.steps || []) { need(y >= e.y[0] && y <= e.y[1] && say, `${where} ${y}：年份要在这件事的起止年里`); addEvidence(`${where} ${y}`, [[src, quote]]); place(a); }
+  for (const [who, stops, y] of e.routes || []) { need(who && stops.length > 1 && y >= e.y[0] && y <= e.y[1], `${where}：路线要有名字、两个以上的地点和年份`); stops.forEach(place); }
+}
+// 做完了的时期（solid）：要有都城、里面的分区、大事，缺一样就不算通过；别的时期缺什么，在最后列出来
+const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
+for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还缺：${l.join('、')}`);
 // 四周的族名：有一句今人词条的才是链接；名字要在某个时期的图上
 for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
 // 疆域图上每一块的名字都要点得开：是国、是州，或者有介绍
@@ -208,7 +224,7 @@ async function online() {
       text[scans[i].rev] = hanOnly(j.parse.text.replace(/<style[\s\S]*?<\/style>|<[^>]+>|&#\d+;/g, ''));
     }
   }));
-  const spots = every.flatMap(u => u.now.spots).filter(s => s.wd);
+  const spots = [...every.flatMap(u => u.now.spots).filter(s => s.wd), ...eventSpots];
   const coords = async () => {
     const entities = {}, ids = [...new Set(spots.map(s => s.wd))];
     for (let i = 0; i < ids.length; i += 45) Object.assign(entities, (await api('www.wikidata.org', { action: 'wbgetentities', props: 'claims', ids: ids.slice(i, i + 45).join('|') })).entities);
@@ -237,4 +253,5 @@ async function online() {
   if (isOnline && !errors.length) await online();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   console.log(`通过：${Object.values(ERAS).map(e => `${e.name} ${e.units.length}`).join('，')}；${new Set(quotes.map(q => q.src + q.quote)).size} 句引文${isOnline ? '都在所注的固定版本里，坐标一致' : '都有出处（没有联网核对）'}`);
+  console.log(`${EVENTS.rows.length} 件大事。还没做完的时期：${lacks.map(([e, l]) => `${e.name}（缺${l.join('、')}）`).join('，') || '没有'}`);
 })();
