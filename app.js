@@ -911,7 +911,7 @@ function useSnap() {
   snapNow = s;
   if (!s) return true;
   realm = s.realm; groups = s.groups || era.groups;
-  for (const u of era.units) { if (u.at) u.zhou = u.at[s.at]; if (u.main) u.main.home = undefined; }
+  for (const u of era.units) { if (u.at) u.zhou = u.at[s.at]; if (u.main) u.main.home = undefined; if (u.as?.[s.at]) [u.name, u.trad] = u.as[s.at]; }   // 名字跟着年份换（640 年叫岐州，后来叫凤翔府）
   units = era.units.filter(u => u.zhou);
   return true;
 }

@@ -20,10 +20,23 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
   // 十道。《旧唐书》另列的河西道、桂管、邕管、容管、安南，照 640 年的图归到陇右道和岭南道（生成时已归好）
   const DAO = [['关内道', 'tang-guannei'], ['河南道', 'tang-henan'], ['河东道', 'tang-hedong'], ['河北道', 'tang-hebei'], ['山南道', 'tang-shannan'], ['陇右道', 'tang-longyou'], ['淮南道', 'tang-huainan'], ['江南道', 'tang-jiangnan'], ['剑南道', 'tang-jiannan'], ['岭南道', 'tang-lingnan']];
   const OTHER = '未归镇的州';
+  // 《旧唐书》的标题用的是后来的名字。640 年时叫什么：名字、原文写法、一句话、出处卷次、原话；没有名字的是 640 年还没有设
+  const WAS = {
+    'tang-jingzhaofu': ['雍州', '雍州', '640 年时叫雍州，开元元年（713 年）才改叫京兆府。', 38, '改雍州為京兆府，復隋舊名'],
+    'tang-henanfu': ['洛州', '洛州', '640 年时叫洛州，开元元年（713 年）才改叫河南府。', 38, '改洛州為河南府'],
+    'tang-fengxiangfu': ['岐州', '岐州', '640 年时叫岐州，后来才升为凤翔府。', 38, '武德元年，改為岐州'],
+    'tang-beijing': ['并州', '并州', '640 年时叫并州，开元十一年（723 年）才改叫太原府。', 39, '又置北都，改并州為太原府'],
+    'tang-hezhongfu': ['蒲州', '蒲州', '640 年时叫蒲州，开元八年（720 年）才第一次改叫河中府。', 39, '置中都，改蒲州為河中府'],
+    'tang-chengdufu': ['益州', '益州', '640 年时叫益州，后来才升为成都府。', 41, '武德四年，改為益州'],
+    'tang-annandudufu': ['交州', '交州', '640 年时叫交州，后来才设安南都护府。', 41, '武德五年，改為交州總管府'],
+    'tang-beitingdouhufu': ['庭州', '庭州', '640 年时叫庭州，长安二年（702 年）才改叫北庭都护府。', 40, '長安二年，改為北庭都護府'],
+    'tang-chanyudouhufu': ['', '', '640 年还没有：龙朔三年（663 年）才设云中都护府，第二年改叫单于大都护府。所以 640 年的图上没有它。', 39, '置雲中都護府'],
+    'tang-anbeidaduhufu': ['', '', '640 年还没有：《旧唐书》说它是后来分丰州、胜州的地方设的。所以 640 年的图上没有它。', 38, '分豐、勝二州界置瀚海都護府'],
+  };
   const zhenOf = name => TANG_ZHOU.zhen.find(z => z[0] === name);
   // 《旧唐书》这一条的标题是“北京太原府”。图上写太原府，免得看成今天的北京
   const ZHOU = TANG_ZHOU.rows.map(r => r[2] === '北京' ? [...r.slice(0, 2), '太原府', '太原府', ...r.slice(4)] : r).map(([id, dao, name, trad, v, seat, seatTrad, xian, hu, kou, which, text, old, zhen, at, xq]) => {
-    const src = 'jts' + v, first = `《旧唐书》这一${name.endsWith('府') ? '府' : '州'}排在第一的县是${seat}`, z = zhenOf(zhen);
+    const was = WAS[id], src = 'jts' + v, first = `《旧唐书》这一${name.endsWith('府') ? '府' : '州'}排在第一的县是${seat}`, z = zhenOf(zhen);
     const now = id === 'tang-jingzhaofu' ? sameAs('sui-daxing', `${first}，万年县就在京城里；${also}`, ON)
       : id === 'tang-henanfu' ? sameAs('sui-dongdu', `${first}，河南县就在东都洛阳城里；${also}`, ON)
       : at && typeof at[0] === 'string' ? sameAs(at[0], `${first}，《旧唐书》说它${at[4] ? `是汉朝的${at[4]}县，${at[1]}${at[2]}的治所就叫${at[4]}` : `是汉朝的县，和${at[1]}${at[2]}的治所同名`}，本站按同一座城算；今地的依据见那一条。`, at[3] ? `位置在图集所画的${dao}界线外约 ${at[3]} 公里，在描图的误差之内。` : `位置落在图集所画的${dao}范围内。`)
@@ -37,10 +50,10 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
         atlas: '治所不从图上读位置，所以没有对照。', spots: [],
       };
     return {
-      id, zhou: dao, at: { 640: dao, 813: zhen || (dao === '陇右道' ? '' : OTHER) }, name, trad,
+      id, zhou: dao, at: { 640: was && !was[0] ? '' : dao, 813: zhen || (dao === '陇右道' ? '' : OTHER) }, name, trad, as: was && was[0] ? { 640: [was[0], was[1]], 813: [name, trad] } : undefined,
       rk: { 640: name.endsWith('府') ? 2 : 3, 813: z?.[2] === name || name.endsWith('府') ? 2 : 3 }, lead: z?.[2] === name ? { 813: z[0] } : undefined, src, text, nText: text.split('……').pop(), n: [null, xian, hu, kou],
       origin: `${dao}的${name.endsWith('府') ? '府' : '州'}。${id === 'tang-beijing' ? '《旧唐书》这一条的标题写作“北京太原府”：天宝元年（742 年）起，唐朝把太原叫作北京，不是今天的北京。' : ''}县数和户口是《旧唐书》记的${which === '天宝' ? '天宝年间的数' : which === '旧领' ? '“旧领”，就是贞观十三年（639 年）簿册上的数' : '数，没有写是哪一年'}。${old ? '' : '《旧唐书》没有写它的“旧领”，贞观十三年的簿册里大概还没有它。'}${z ? `元和年间属${z[1]}，理所在${z[2]}。` : ''}`,
-      founded: z && { grade: '有载', say: `元和年间（806—820 年）这个州属${z[1]}。`, ev: [['yh' + z[3], z[5]], ...(z[6] ? [['yh' + z[3], z[6]]] : [])] },
+      founded: (z || was) && { grade: '有载', say: `${was ? was[2] : ''}${z ? `元和年间（806—820 年）这个州属${z[1]}。` : ''}`, ev: [...(was ? [['jts' + was[3], was[4]]] : []), ...(z ? [['yh' + z[3], z[5]], ...(z[6] ? [['yh' + z[3], z[6]]] : [])] : [])] },
       seat: { name: seat, trad: seatTrad, ev: [[src, xq, '州下面排在第一的县。']] },
       now: now.grade === '有载' ? { ...now, grade: '推定' } : now,
     };
@@ -56,7 +69,7 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
     rank: { words: { 2: '府、节度使驻地', 3: '州' } },
     // 两张图；第二张从 from 那一年起用（不按“年份最近”算）
     snaps: [
-      { at: 640, part: '道', when: '640 年', say: '贞观十四年的十道' },   // 分组照 groups
+      { at: 640, part: '道', when: '640 年', say: '贞观十四年的十道。州名照《旧唐书》的标题，多是后来的叫法；十个府已经改回当时的名字，其余的州没有逐个核对' },   // 分组照 groups
       { at: 813, part: '镇', from: 763, when: '元和年间（806—820 年）', say: '安史之乱以后，西北已归吐蕃；图集画的四十多个藩镇没有分开画', groups: [{ name: '都城', id: 'tang-du', count: 2, du: true }, ...ZHEN] },
     ],
     atlas: atlasOf('《唐代十道圖》《唐代藩鎮圖》两张', '第 45—48 页'),
