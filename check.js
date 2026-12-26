@@ -101,7 +101,7 @@ for (const [name, file, rev, , src, quote, from, to] of EMBLEMS.rows) {
 }
 need(fs.readdirSync(path.join(__dirname, 'emblems')).length === EMBLEMS.rows.length, 'emblems 里的图和 data/emblems.js 对不上');
 // 一个时期有几张图的：每张的年份都在这个朝代里，平时用的那一张（at）要在其中
-for (const [id, e] of Object.entries(ERAS)) if (e.snaps) { const p = PERIODS.find(p => p.era === id); need(e.snaps.every(s => s.at >= p.from && s.at <= p.to && s.when && s.say) && e.snaps.some(s => s.at === e.at && s.when === e.when), `${id}：几张图的年份不对`); }
+for (const [id, e] of Object.entries(ERAS)) if (e.snaps) { const p = PERIODS.find(p => p.era === id); need(e.snaps.every(s => s.at >= p.from && s.at <= p.to && s.when && s.say && (!s.from || s.from > p.from && s.from <= s.at)) && e.snaps.some(s => s.at === e.at && s.when === e.when), `${id}：几张图的年份不对`); }
 const every = Object.values(ERAS).flatMap(e => e.units);
 // 时期、州、郡国的编号都用在网址里，不能重复
 const ids = [...Object.keys(ERAS), ...Object.values(ERAS).flatMap(e => e.groups).map(g => g.id), ...every.map(u => u.id)];
@@ -141,7 +141,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['sui', 2], ['nanbeichao', 10], ['dongjin', 17], ['xijin', 172], ['sanguo', 16], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['tang', 2], ['sui', 2], ['nanbeichao', 10], ['dongjin', 17], ['xijin', 172], ['sanguo', 16], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
 for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);

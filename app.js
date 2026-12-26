@@ -213,6 +213,7 @@ const REALMS = () => ({
   dongjin: typeof REALM_DONGJIN === 'undefined' ? null : REALM_DONGJIN,
   nanbeichao: typeof REALM_NANBEICHAO === 'undefined' ? null : REALM_NANBEICHAO,
   sui: typeof REALM_SUI === 'undefined' ? null : REALM_SUI,
+  tang: typeof REALM_TANG === 'undefined' ? null : REALM_TANG,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
 function buildRealm(R) {
@@ -231,7 +232,8 @@ function buildRealm(R) {
 }
 
 // 一个时期有几张疆域图的（snaps），y 年用年份最近的那一张
-const snapOf = (e, y) => e?.snaps?.reduce((a, b) => Math.abs(b.at - y) < Math.abs(a.at - y) ? b : a);
+// 这一年用哪张图：写了 from 的，从那一年起用；没写的，用年份最近的一张
+const snapOf = (e, y) => e?.snaps?.reduce((a, b) => (b.from ? y >= b.from : Math.abs(b.at - y) < Math.abs(a.at - y)) ? b : a);
 // 每个时期第一次看到时才准备。main 是平时画的那一点：对照图集支持的一说，没有就用列在最前的一说
 const eras = {};
 function prepare(id) {
@@ -684,7 +686,7 @@ function mark(y) {
   for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
   $('year').value = say(said(y));
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : '疆界不随年份变'}`}${lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${ERAS[p.era].snaps?.some(s => s.from) ? `这一时期有几张图，${ERAS[p.era].snaps.filter(s => s.from).map(s => s.from).join('、')} 年起换下一张` : ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : '疆界不随年份变'}`}${lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
   const snap = era?.id === p.era && snapOf(era, y);
   if (snap && snap.realm !== realm) {   // 换一张图：各点落在哪一块要重算，图例和名单的颜色也跟着换
     realm = snap.realm; for (const u of units) if (u.main) u.main.home = undefined;
