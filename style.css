@@ -30,7 +30,7 @@ h1 { margin: 0; font: 700 30px/1.2 var(--serif); letter-spacing: .06em; }
 .rows a { display: grid; grid-template-columns: 14px 1fr; gap: 0 10px; padding: 11px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .rows a:hover { background: var(--wash); }
 .rows i { width: 12px; height: 12px; margin-top: 7px; border-radius: 50%; background: var(--main); }
-.rows i.yi { background: var(--amber); }
+.rows i.yi { background: #fff; box-shadow: inset 0 0 0 2.5px var(--main); }
 .rows.zhou i { border-radius: 3px; border: 1px solid rgba(0, 0, 0, .25); }
 .rows b { font-size: 17px; line-height: 1.5; }
 .rows span { grid-column: 2; font-size: 14px; color: var(--soft); line-height: 1.55; }
@@ -68,7 +68,8 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 
 .tools { position: fixed; z-index: 1; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
 .tools .row { display: flex; gap: 10px; align-items: flex-start; }
-.tools .grp { background: #fff; border: 0; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
+.tools { pointer-events: none; }   /* 按钮之间的空处不挡地图上的名字 */
+.tools .grp { pointer-events: auto; background: #fff; border: 0; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
 /* 页面的开关：简繁两个字都写出来，当前的一个涂黑；全屏带一个四角图标 */
 #zi { display: flex; height: 36px; padding: 4px; gap: 2px; font-size: 14px; }
 #zi span { width: 28px; line-height: 28px; border-radius: 7px; color: var(--soft); }
@@ -94,10 +95,12 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .zoom button + button { border-top: 1px solid var(--line); }
 .zoom #china { font-size: 13px; font-weight: 700; }
 .zoom button:hover { background: var(--wash); }
-#fold { position: fixed; z-index: 3; top: 30px; left: 320px; width: 64px; height: 34px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; }
+/* 收起、展开资料栏：贴在资料栏右边的小耳朵，地图网站常见的样子 */
+#fold { position: fixed; z-index: 3; top: 84px; left: min(400px, calc(100vw - 24px)); display: grid; place-items: center; width: 24px; height: 48px; padding: 0; border: 0; border-radius: 0 8px 8px 0; background: #fff; color: var(--ink); box-shadow: 5px 2px 8px rgba(40, 30, 15, .22); }
 #fold:hover { background: var(--wash); }
 .folded .panel { display: none; }
-.folded #fold { top: 16px; left: 16px; width: auto; height: 42px; padding: 0 16px; font-size: 15px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
+.folded #fold { left: 0; box-shadow: 2px 2px 10px rgba(40, 30, 15, .3); }
+.folded #fold svg { transform: rotate(180deg); }
 .time { position: fixed; z-index: 1; left: 416px; right: 16px; bottom: 16px; padding: 5px 12px 9px; background: rgba(255, 255, 255, .95); border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
 .folded .time { left: 16px; }
 .when { display: flex; align-items: center; gap: 6px; }
@@ -113,12 +116,18 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .who p button:hover { text-decoration: underline; }
 .who p button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 .who p b { margin-right: 3px; padding: 1px 7px; border-radius: 4px; background: var(--main); color: #fff; font-size: 13px; }
-#who { flex: none; height: 26px; padding: 0 10px; border: 1px solid #cfc6b5; border-radius: 13px; background: #fff; font-size: 13px; color: var(--link); }
-#who::after { content: " ▴"; }
-#who[aria-expanded="true"]::after { content: " ▾"; }
+#who { flex: none; height: 28px; padding: 0 12px; border: 1px solid #cfc6b5; border-radius: 6px; background: #fff; font-size: 13px; color: var(--ink); }
+#who[aria-expanded="true"] { background: #ece6da; }
 #who:hover { background: var(--wash); }
-#yearbox { position: absolute; left: 0; bottom: 100%; width: min(560px, 100%); max-height: min(520px, calc(100vh - 190px)); margin-bottom: 8px; padding: 6px 18px 16px; overflow-y: auto; background: #fff; border-radius: 12px; box-shadow: 0 10px 34px rgba(40, 30, 15, .32); }
-#yearbox h2 { font-size: 22px; }
+/* 卡片自己不滚，里面的一层滚：滚动条不会伸进圆角 */
+#yearbox { position: absolute; left: 0; bottom: 100%; display: flex; flex-direction: column; width: min(560px, 100%); max-height: min(520px, calc(100vh - 190px)); margin-bottom: 8px; overflow: hidden; background: #fff; border-radius: 12px; box-shadow: 0 10px 34px rgba(40, 30, 15, .32); }
+#yearbox[hidden] { display: none; }
+#yearbox header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--line); }
+#yearbox h2 { margin: 0; font-size: 22px; }
+#yearbox .scroll { overflow-y: auto; margin-bottom: 12px; padding: 0 18px 4px; }
+.x { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); }
+.x:hover { background: var(--wash); color: var(--ink); }
+button:active { filter: brightness(.9); }
 #yearbox h3 { margin-top: 12px; }
 .regs { display: grid; grid-template-columns: max-content 1fr; gap: 0 14px; margin: 10px 0 0; }
 .regs dt { padding: 8px 0; border-top: 1px solid var(--line); font-weight: 700; }
@@ -131,7 +140,6 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .face figcaption { font-size: 13px; color: var(--soft); }
 .emblem img { width: auto; max-width: 120px; max-height: 96px; padding: 4px; background: #fff; }
 .emblem .ev { margin-top: 2px; }
-#yearbox .back { float: right; margin: 8px -6px 0 0; }
 .ages { position: relative; display: flex; gap: 1px; margin-top: 3px; padding-top: 19px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
 .ages button { flex: 1 0 auto; min-width: 34px; padding: 3px 2px; border: 0; border-radius: 5px; background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }
 .ages .has { background: #e2dccf; color: var(--main); font-weight: 700; }
@@ -150,8 +158,17 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .key { position: fixed; z-index: 1; right: 16px; bottom: 155px; width: 238px; padding: 8px 12px; background: rgba(255, 255, 255, .95); border-radius: 10px; font-size: 13px; line-height: 1.7; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
 #keyDots span { margin-right: 12px; white-space: nowrap; }
 #keyDots span:last-of-type { margin-right: 0; }
+#keyDots.nodots span:not(.cap) { display: none; }
 .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--main); }
-.key i.yi { background: var(--amber); }
+.key i.yi { background: #fff; box-shadow: inset 0 0 0 2.5px var(--main); }
+.key i.k1 { margin: 0 8px 0 3px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.6px var(--main); }
+.key i.k3 { width: 7px; height: 7px; margin-left: 2px; vertical-align: 1px; }
+.key i.k0 { opacity: .42; }
+.key .star { margin-right: 4px; color: #c2261b; }
+.kings { margin: 6px 0; padding: 0; list-style: none; columns: 2; line-height: 1.9; }
+.kings small { color: var(--soft); }
+.lead { margin: 14px 0 0; }
+.lead a { font-weight: 700; }
 .key p { margin: 0; color: var(--soft); font-size: 12px; }
 
 svg text { font-family: var(--sans); pointer-events: none; }
@@ -167,14 +184,18 @@ svg text { font-family: var(--sans); pointer-events: none; }
 .t州 { letter-spacing: .14em; }
 .sq { fill: #fff; stroke: #37464c; stroke-width: 1.4; }
 .dot { fill: var(--main); stroke: #fff; stroke-width: 2.4; }
-.yi .dot { fill: var(--amber); }
+.yi .dot { fill: #fff; stroke: var(--main); stroke-width: 2.6; }
+.yi.on .dot:not(.maybe) { fill: var(--main); }
+.ring { fill: none; stroke: var(--main); stroke-width: 1.8; }
+.sat .ring, .sat .yi .dot { stroke: #fff; }
+.sat .yi .dot { fill: var(--main); stroke-dasharray: 3 2.2; }
+.r3 .pname { font-weight: 500; }
 .far .dot { stroke-width: 1.5; }
 .far .dot.maybe { stroke-width: 2; }
 .dot.maybe { fill: #fff; stroke: var(--amber); stroke-width: 3; }
 .hit { fill: transparent; }
 /* 郡国和小国的名字：圆点旁直接写粗体字，不垫色块；比今城市的字大一号 */
 .pname { fill: #17120f; font-weight: 700; }
-.yi .pname { fill: #7c3207; }
 .on .pname { fill: #8f1d14; text-decoration: underline; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
 .on .dot.maybe { stroke: var(--amber); }
@@ -189,6 +210,10 @@ svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
 .pale .t山, .pale .t地 { fill: #55514b; font-weight: 600; }
 .pale .t河, .pale .t湖 { fill: #134a86; }
 .t邻 { letter-spacing: .4em; }
+/* 大名字：能点的鼠标移上去变色；没有介绍的写得淡，不像能点 */
+.t邻.off { fill: #efeae0; stroke: #6b655c; stroke-width: .1em; font-weight: 400; opacity: .75; }
+svg a:hover :is(.t州, .t邻) { fill: #ffe7a0; }
+:is(.t州, .t邻).on { fill: #ffd76a; text-decoration: underline; }
 
 .sat { background: #2f669f; }
 .sat .halo { fill: #fff; }
@@ -212,3 +237,5 @@ h2 rt { font-size: 12px; }
 #tell button { all: unset; cursor: pointer; color: #8a3b12; }
 #tell button:hover { text-decoration: underline; }
 #tell button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+
+svg a { cursor: pointer; }

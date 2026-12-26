@@ -20,7 +20,7 @@
       <button id="zi" class="grp" aria-label="简体、繁体切换"><span>简</span><span>繁</span></button>
       <button id="full" class="grp"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="fullText">全屏</span></button>
     </div>
-    <div class="grp zoom"><button id="in" aria-label="放大">+</button><button id="out" aria-label="缩小">−</button><button id="china" aria-label="看全国">全国</button></div>
+    <div class="grp zoom"><button id="in" aria-label="放大" title="放大">+</button><button id="out" aria-label="缩小" title="缩小">−</button><button id="china" aria-label="回到全国" title="回到全国">全国</button></div>
   </div>
   <main class="panel" id="panel">
   <div class="head">
@@ -34,14 +34,14 @@
   </div>
 </main>
 
-<button id="fold" aria-controls="panel" aria-expanded="true">‹ 收起</button>
+<button id="fold" aria-controls="panel" aria-expanded="true" aria-label="收起资料栏" title="收起资料栏"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M7.5 2.5 2.5 8l5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <div class="time" id="time">
   <div class="when">
-    <button id="prev" aria-label="早一年">‹</button><input id="year" autocomplete="off" aria-label="输入年份，例如“前 206”或“140”"><button id="next" aria-label="晚一年">›</button>
+    <button id="prev" aria-label="早一年" title="早一年">‹</button><input id="year" autocomplete="off" aria-label="输入年份，例如“前 206”或“140”"><button id="next" aria-label="晚一年" title="晚一年">›</button>
     <p id="tell" role="status"></p>
   </div>
-  <div class="who"><p id="reign" role="status"></p><button id="who" aria-expanded="false" aria-controls="yearbox">出处和全部政权</button></div>
+  <div class="who"><p id="reign" role="status"></p><button id="who" aria-expanded="false" aria-controls="yearbox" title="这一年的全部政权、君主、年号和出处">查看详情</button></div>
   <section id="yearbox" hidden aria-label="这一年的君主和年号"></section>
   <div class="ages" id="ages"></div>
 </div>
@@ -54,7 +54,7 @@
     <button data-base="color"><img src="terrain/thumb/color.webp" alt="" width="48" height="36"><span>地形</span></button>
     <button data-base="sat"><img src="terrain/thumb/sat.webp" alt="" width="48" height="36"><span>卫星</span></button>
   </div>
-  <div id="keyDots"><span><i></i>位置一致</span><span><i class="yi"></i>有几种说法，点开看</span></div>
+  <div id="keyDots"></div>
   <p id="keyRealm"></p>
   <p>山川是今天的地形和水系，用今名</p>
 </div>
