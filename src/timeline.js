@@ -1,0 +1,76 @@
+/* ---------- 时间轴 ---------- */
+const FIRST = PERIODS[0].from, LAST = PERIODS[PERIODS.length - 1].to;
+const said = y => y < 0 ? `前 ${-y} 年` : `公元 ${y} 年`, brief = y => y < 0 ? `前${-y}` : y;
+let year = ERAS.sanguo.at;
+const periodOf = y => (era && PERIODS.find(p => p.era === era.id && p.from <= y && y <= p.to)) || PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代；正开着前一个朝代，就还算它
+$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}</small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
+const cells = [...$('ages').querySelectorAll('button')], knob = $('knob');
+const lastOf = i => PERIODS[i + 1] ? PERIODS[i + 1].from - 1 : PERIODS[i].to;
+const step = (y, d) => { const n = Math.min(LAST, Math.max(FIRST, y + d)); return n || Math.sign(d) || 1; };   // 没有公元 0 年
+function placeOf(y) {
+  const i = PERIODS.indexOf(periodOf(y)), c = cells[i], from = PERIODS[i].from;
+  return c.offsetLeft + 3 + (c.offsetWidth - 6) * Math.min(1, (y - from) / Math.max(1, lastOf(i) - from));
+}
+function yearAt(x) {
+  const i = Math.max(0, cells.findLastIndex(c => c.offsetLeft <= x)), c = cells[i], from = PERIODS[i].from;
+  return step(Math.round(from + Math.min(1, Math.max(0, (x - c.offsetLeft - 3) / (c.offsetWidth - 6))) * (lastOf(i) - from)), 0);
+}
+// 时间轴说明里的一句：这一年哪些国已经没了、哪些还没有（图上画灰斜线）。一行写不下太多，超过四个只写前三个和总数
+const lostLine = y => { const all = era?.id === periodOf(y).era ? lostAt(y) : [], list = w => { const n = all.filter(x => x[1].word === w).map(x => x[0]); return n.length > 4 ? `${n.slice(0, 3).join('、')}等 ${n.length} ${/迁/.test(w) ? '处' : '国'}` : n.join('、'); }; const used = all.some(x => fate(x[0]).kind) ? `这一年的都城：${era.units.filter(u => fate(u.name)?.kind && !gone(u.name, y)).map(u => u.name + (fate(u.name).by ? `（${fate(u.name).by}说）` : '')).join('、') || '不详'}（年份是约数）；` : '';
+  const rival = used.includes('说）');   // 两部书说法不同：只说都城，话才写得下；迁走和没迁来的看卡片
+  return all.length ? `。<button type="button" id="lost" title="看各国的年份和出处">${rival ? used.slice(4, -1) : used}${rival ? '' : [['已亡', '这一年已亡'], ['一度被灭', '这一年被灭'], ['还没有', '还没有'], ['已迁走', '已迁走'], ['还没迁来', '还没迁来']].filter(([w]) => list(w)).map(([w, t]) => `${t}：${list(w)}`).join('；')}</button>` : ''; };
+let lostKey = '';
+// 只动时间轴本身：滑块、年份框、说明
+function mark(y) {
+  year = y;
+  const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1], drawn = snapOf(ERAS[p.era], y) || ERAS[p.era];
+  cells.forEach((c, i) => PERIODS[i] === p ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'));
+  knob.style.left = placeOf(y) + 'px';
+  for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
+  $('year').value = say(said(y));
+  const cap = era?.id === p.era && lostAt(y).some(x => fate(x[0]).kind);   // 都城随年份变的时期：只说这一年的都城，话才写得下
+  const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
+  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${cap ? '' : ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}${ERAS[p.era].undated ? '；' + ERAS[p.era].undated : ''}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${(ERAS[p.era].gaps || []).filter(g => y >= g[0] && y <= g[1]).map(g => `<a href="#${p.era}">${g[2]}</a>，`).join('')}${ERAS[p.era].snaps?.some(s => s.from) ? `这一时期有几张图，${ERAS[p.era].snaps.filter(s => s.from > y).map(s => s.from).join('、') || '以后没有别的图'}${ERAS[p.era].snaps.some(s => s.from > y) ? ' 年起换下一张' : ''}` : ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : '疆界不随年份变'}`}${cap ? lostLine(y).slice(1) : lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  const snap = era?.id === p.era && snapOf(era, y);
+  if (snap && useSnap()) {   // 换一张图：各点落在哪一块要重算，图例和名单跟着换；选中的在这张图上没有，就放开
+    const lost = (picked && !units.some(u => u.id === picked)) || (zhou && !groups.some(g => g.id === zhou));
+    if (lost) { picked = zhou = ''; address(home0()); }
+    caption(); if (loaded && (lost || (!picked && !zhou && !matches))) showPanel();
+  }
+  { const list = eventsOf(p.era), on = list.filter(e => e.y[0] <= y && y <= e.y[1]), next = list.find(e => e.y[0] > y), link = e => `<a href="#${e.id}">${e.name}</a>（${years(e)}）`;
+    write('happen', list.length ? [on.length && `<b>这一年</b>${on.map(link).join('、')}`, next && `<b>下一件大事</b>${link(next)}`].filter(Boolean).join('　') : '');
+    $('happen').hidden = !list.length; }
+  for (const li of document.querySelectorAll('.steps li')) li.classList.toggle('later', +li.dataset.y > y);
+  const key = era ? (evented ? y : '') + eventsOf(era.id).filter(e => e.y[0] <= y && y <= e.y[1]).map(e => e.id) + (snap ? snap.at : '') + units.filter(capNow).map(u => u.id) + capsNow().map(c => c.name) + (era.one ? oneName() : '') + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
+  if (key !== lostKey) { lostKey = key; if (loaded) draw(); }
+  showYear();
+}
+// 有几张图的时期：这一年用哪一张；分组和名单跟着换（唐：640 年看十道，763 年起看藩镇）。换了返回 true
+function useSnap() {
+  const s = era?.snaps ? snapOf(era, year) : null;
+  if (s === snapNow) return false;
+  snapNow = s;
+  if (!s) return true;
+  realm = s.realm; groups = s.groups || era.groups;
+  for (const u of era.units) { if (u.at) u.zhou = u.at[s.at]; if (u.main) u.main.home = undefined; if (u.as?.[s.at]) [u.name, u.trad] = u.as[s.at]; }   // 名字跟着年份换（640 年叫岐州，后来叫凤翔府）
+  units = era.units.filter(u => u.zhou);
+  return true;
+}
+function setEra(id) {
+  era = id ? prepare(id) : null;
+  ({ units, groups, realm } = era || { units: [], groups: [], realm: null });
+  snapNow = null; useSnap();
+  picked = zhou = noted = evented = citied = ''; matches = null; $('q').value = ''; $('found').textContent = '';
+  caption();
+}
+// 随时期、简繁和按钮状态变的几处文字
+function caption() {
+  write('intro', era ? era.intro : '这一段还没有资料');
+  write('keyRealm', snapNow?.inner ? '整个疆域据现代图集。走近看到的各镇颜色是大概范围：把每一处算给离它最近的、查到今地的州，同一镇的并成一片；界线是推的，所以不画' : era?.extent ? '各王的颜色是大概范围：照今人名单里各王所领的秦郡拼的，郡界是推的，所以不画界线' : realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? `疆域是大致位置，据现代图集；四周族名是大致方位${era?.islets ? '。落在大国颜色里的小国画成一个带边的小圆片，旁边写着国名；圆片不是它的范围' + (realm.kinds['推'] ? '；虚线是推出来的界线' : '') : ''}` : era ? '史书没有写明疆界，所以没有画疆域' : '');
+  $('keyDots').hidden = !era;
+  if (era) { const w = era.rank?.words || {}; write('keyDots', [!era.caps && !era.capWord && w[1] && `<span><i class="k1"></i>${w[1]}</span>`, !era.caps && !(era.capZhou && era.groups.length === 1) && `<span><i></i>${w[2] || era.unit}</span>`, !era.caps && w[3] && `<span><i class="k3"></i>${w[3]}</span>`, era.caps && era.chief && era.chief !== 'all' && `<span class="cap">${capIcon}${era.chiefWord}</span>`, era.capWord && `<span class="cap">${era.chief || !era.capZhou ? capIcon : capIcon.replace('class="capi"', 'class="capi lesser"')}${era.capWord}</span>`, era.caps && `<span class="cap">${capIcon.replace('class="capi"', 'class="capi lesser"')}${era.chief === 'all' ? '各国的都城，中间是它的颜色' : '别国的都城，中间是它的颜色'}</span>`, era.caps && era.islets && '<span>只有国名、没有颜色：范围不详</span>', era.units.some(isYi) && '<span><i class="yi"></i>位置有几种说法，点开看</span>', (era.capital || !era.caps && !era.capWord && era.units.some(u => u.cap)) && '<span class="cap"><svg class="capk" viewBox="-9 -9 18 18" width="13" height="13" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="' + CAP + '"/></svg>都城</span>', typeof MORE !== 'undefined' && MORE.fates.rows.some(f => f.era === era.id) && '<span><i class="k0"></i>淡的：这一年不在</span>', eventsOf(era.id).length && '<span class="cap"><i class="kev"></i>大事</span>'].filter(Boolean).join('')); }
+  for (const a of ['aria-label', 'title']) $('fold').setAttribute(a, say(document.body.classList.contains('folded') ? '展开资料栏' : '收起资料栏'));
+  $('who').textContent = say($('yearbox').hidden ? '查看详情' : '收起详情');
+  $('fullText').textContent = say(wide ? '退出全屏' : '全屏');
+  document.title = say(`千秋舆图 · ${era ? era.name : periodOf(year).name}`);
+}
