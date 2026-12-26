@@ -67,7 +67,7 @@ addEra('chuhan', {
   ],
   units: [
     {
-      id: 'ch-chu', zhou: '西楚霸王', name: '西楚', trad: '西楚', king: '项羽', src: 'sj7', origin: '自立为西楚霸王，管九个郡。', n: [null, null, null, null],
+      id: 'ch-chu', zhou: '西楚霸王', name: '西楚', trad: '西楚', king: '项羽', cap: [[-206, -202]], src: 'sj7', origin: '自立为西楚霸王，管九个郡。', n: [null, null, null, null],
       text: '項王自立為西楚霸王，王九郡，都彭城。',
       seat: { name: '彭城', trad: '彭城', sure: true, ev: [['sj7', '都彭城', '原文直接写明。'], ['sanjia7', '彭城，徐州縣', '张守节《正义》']] },
       now: sameAs('pengcheng', '和东汉彭城国的治所是同一座城，今地的依据也相同。', '图集里没有画到这里的图。'),
