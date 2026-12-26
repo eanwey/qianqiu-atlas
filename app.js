@@ -429,7 +429,10 @@ function drawRealm(k, realm = seen()) {
   for (const s of realm.states) {
     ctx.fillStyle = gone(s.name, year) ? hatch(k) : s.color;   // 这一年还没有或已经亡了的国：不上色，画灰斜线。它的地方归了谁，图上不画
     if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出（一般 90 公里，楚汉 30 公里）
-      const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4), out = new Path2D(); out.rect(-1e5, -1e5, 2e5, 2e5); out.addPath(s.path);
+      const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4);
+      // 淡出的边只画在所有颜色的外面：邻居之间不再互相压出一道深色
+      if (!realm.outAll) { realm.outAll = new Path2D(); realm.outAll.rect(-1e5, -1e5, 2e5, 2e5); for (const t of realm.states) realm.outAll.addPath(t.path); }
+      const out = realm.outAll;
       if (pale()) ctx.globalCompositeOperation = 'multiply';
       ctx.globalAlpha = a; ctx.fill(s.path, 'evenodd');
       if (gone(s.name, year)) { ctx.globalCompositeOperation = 'source-over'; continue; }   // 亡了的国不留彩色的边
@@ -571,7 +574,8 @@ function drawMarks() {
   const nameStates = () => { const dots = era?.flat ? units.filter(u => u.main && rankOf(u) < 3 && !absent(u)).map(u => dotBox(u.main, u)) : []; if (realm && show.realm && k < 1.6) for (const s0 of seen().states) {
     if ((inn || evented) && s0.name === era.one?.name) continue;   // 已经在里面，或正看一件大事：不再写朝代的大名字
     const whole = !inn && s0.name === era.one?.name, s = whole ? { ...s0, name: oneName() } : s0;
-    const room = s.r * k / z * .55, px = Math.min(seen().states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const gap = s.name.startsWith('未归');   // 不是史书上的名字，是本站资料的缺口：字小，不和真的镇名争
+    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(seen().states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
     const p = whole ? { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }), w = px * (s.name.length + .5), h = px * 1.35;
     // 正中被资料栏、图例挡住，或压着都城的圆点（战国、春秋）：在疆域里挪一挪
     const open = room < 6 ? [] : [[0, 0], [0, -.3], [0, .3], [-.3, 0], [.3, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]].map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
