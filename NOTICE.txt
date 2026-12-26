@@ -165,6 +165,12 @@ music/yangguan.mp3  《阳关三叠》 Yangguan Sandie  古曲，谱据《琴学
 music/zuiyu.mp3  《醉渔唱晚》 Zuiyu Changwan  古曲，谱据《天闻阁琴谱》（1876 年）/ traditional, score from Tianwen Ge Qinpu (1876)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185480 (File:Guqin-Zuiyu Changwan.ogg)
 
 
+隋的郡和大事 / Sui commanderies and events (data/suijun.js, data/sui.js, data/events.js)
+引文取自维基文库《隋書》卷29—31 和中文维基百科“隋朝行政区划”等词条的固定版本（CC BY-SA 4.0），
+版本号写在各条出处里；坐标取自维基数据（CC0）。
+Quotations from fixed revisions of zh.wikisource (Sui shu ch. 29–31) and zh.wikipedia (CC BY-SA 4.0);
+revision ids are given with each citation. Coordinates from Wikidata (CC0).
+
 唐的州府和大事 / Tang prefectures and events (data/tangzhou.js, data/tang.js, data/events.js)
 引文取自维基文库《舊唐書》卷38—41、《元和郡縣圖志》和中文维基百科各词条的固定版本（CC BY-SA 4.0），
 版本号写在各条出处里；坐标取自维基数据（CC0）。

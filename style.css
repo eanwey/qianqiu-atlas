@@ -296,3 +296,4 @@ svg a { cursor: pointer; }
 .capc.lesser { fill: #a39a8d; }
 .busy .dot { stroke-width: 1.4; }
 .busy .pname { font-weight: 600; fill: #2b2420; }
+.key .cap .capi { margin-right: 4px; vertical-align: -1px; }

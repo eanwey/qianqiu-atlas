@@ -122,6 +122,7 @@ for (const e of EVENTS.rows) {
   for (const [y, a, say, src, quote] of e.steps || []) { need(y >= e.y[0] && y <= e.y[1] && say, `${where} ${y}：年份要在这件事的起止年里`); addEvidence(`${where} ${y}`, [[src, quote]]); place(a); }
   for (const [who, stops, y] of e.routes || []) { need(who && stops.length > 1 && y >= e.y[0] && y <= e.y[1], `${where}：路线要有名字、两个以上的地点和年份`); stops.forEach(place); }
 }
+for (const [id, e] of Object.entries(ERAS)) for (const c of [e.capital || []].flat()) need(c.name && isFinite(c.lon) && isFinite(c.lat), `${id}：时期的都城要有名字和经纬度`);
 // 做完了的时期（solid）：要有都城、里面的分区、大事，缺一样就不算通过；别的时期缺什么，在最后列出来
 const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.caps || e.capZhou || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
 for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还缺：${l.join('、')}`);
