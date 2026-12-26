@@ -105,7 +105,7 @@ function gone(name, y) {
   if (f.to && y > f.to[0]) return { word: f.kind ? '已迁走' : '已亡', say: `${said(f.to[0])}${f.to[1]}`, ev: f.to[2], grade: f.to[3] };
   return gap ? { word: '一度被灭', say: gap[2], ev: gap[3], grade: gap[4], why: gap[5] } : null;
 }
-const lostAt = y => era ? [...new Set(era.units.map(stateOf))].map(n => [n, gone(n, y)]).filter(x => x[1]) : [];
+const lostAt = y => era ? [...new Set([...era.units.map(stateOf), ...(ERAS[era.id].notes || []).flatMap(n => n.names)])].map(n => [n, gone(n, y)]).filter(x => x[1]) : [];
 const fateView = name => { const f = fate(name); return !f ? '' : `<h3>${f.kind ? '哪些年是都城' : '存亡'}</h3>${[f.from && [`${said(f.from[0])}${f.from[1]}。`, f.from[2], f.from[3]], ...(f.gaps || []).map(g => [g[2] + '。' + (g[5] || ''), g[3], g[4]]), f.to && [`${said(f.to[0])}${f.to[1]}。`, f.to[2], f.to[3]], f.note && [f.note[0], f.note[1], f.note[2]]].filter(Boolean).map(([t, ev, g]) => `<p class="why">${t}${g ? badge(g) : ''}</p>${evidence('', ev)}`).join('')}<p class="note">${MORE.fates.say}</p>`; };
 // 楚汉：这个王领哪几个秦郡，出处怎么写
 const extentView = u => { const r = era.extent?.rows.find(r => r.name === u.name); return !r ? '' : `<h3>疆域</h3><p class="fact"><strong>${r.of.map(n => n + (r.part?.[n] ? (r.part[n] === 'west' ? '西半' : '东半') : '')).join('、')}</strong>${badge(r.grade || era.extent.grade)}</p>${r.note ? `<p class="why">${r.note}</p>` : ''}${evidence('', r.ev)}`; };
@@ -240,6 +240,7 @@ const REALMS = () => ({
   nanbeichao: typeof REALM_NANBEICHAO === 'undefined' ? null : REALM_NANBEICHAO,
   sui: typeof REALM_SUI === 'undefined' ? null : REALM_SUI,
   tang: typeof REALM_TANG === 'undefined' ? null : REALM_TANG,
+  wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
 function buildRealm(R) {
