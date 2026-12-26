@@ -205,6 +205,8 @@ function cityView(name) {
 /* ---------- 音乐 ---------- */
 // 访客点了才开始，在这以前什么都不载入；开没开、第几首、音量记在这台电脑上。曲目和许可见 NOTICE.txt
 const MUSIC = [
+  { file: 'music/wuxia.mp3', title: 'Wuxia', by: '作曲、制作：PeriTune（むつき醒 Sei Mutsuki），2018 年；中国风的管弦乐，电脑制作', page: 'https://peritune.com/blog/2018/06/24/wuxia/', lic: 'CC BY 4.0' },
+  { file: 'music/wuxia2.mp3', title: 'Wuxia2', by: '作曲、制作：PeriTune（むつき醒 Sei Mutsuki），2018 年；中国风的管弦乐，电脑制作', page: 'https://peritune.com/blog/2018/10/13/wuxia2/', lic: 'CC BY 4.0' },
   { file: 'music/yangguan.mp3', title: '阳关三叠', by: '古曲，谱据《琴学入门》（1867 年）；古琴：Charlie Huang', page: 'https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg', lic: 'CC BY-SA 3.0' },
   { file: 'music/zuiyu.mp3', title: '醉渔唱晚', by: '古曲，谱据《天闻阁琴谱》（1876 年）；古琴：Charlie Huang', page: 'https://commons.wikimedia.org/wiki/File:Guqin-Zuiyu_Changwan.ogg', lic: 'CC BY-SA 3.0' },
 ];

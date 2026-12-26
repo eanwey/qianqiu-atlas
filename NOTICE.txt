@@ -148,12 +148,19 @@ Wikipedia articles on the Qing and Yuan, using the Mongolian Baiti system font.
 
 
 音乐 / Music (music/)
-两首古琴独奏，都是演奏者自己录音、自己上传到维基共享资源的，许可 CC BY-SA 3.0。
+四首。前两首是 PeriTune（むつき醒 Sei Mutsuki）作曲、制作的中国风管弦乐，取自作者自己的网站 peritune.com，曲目页上写着
+“This work is licensed under a Creative Commons Attribution 4.0 International License.”；网站的“ご利用について”页说 2026 年 2 月以前
+公开的曲子继续适用 CC BY 4.0（2026-12-26 读到）。本站改过：码率降到 96 kbps，音量调低到 -18 LUFS，去掉了文件里的标签。
+Two orchestral pieces by PeriTune (Sei Mutsuki), from the composer's own site, CC BY 4.0; changed here: re-encoded at 96 kbps,
+loudness lowered to -18 LUFS, tags removed.
+后两首是古琴独奏，都是演奏者自己录音、自己上传到维基共享资源的，许可 CC BY-SA 3.0。
 本站把原来的 Ogg 文件转成了 mp3（单声道，64 kbps），别的没有改；转成的文件同样按 CC BY-SA 3.0 提供。
 Two guqin solos, recorded and uploaded to Wikimedia Commons by the performer under
 CC BY-SA 3.0. Converted here from Ogg to MP3 (mono, 64 kbps), otherwise unchanged;
 the converted files are offered under the same licence.
 
+music/wuxia.mp3  Wuxia  作曲、制作 / composed and produced by: PeriTune（むつき醒 Sei Mutsuki），2018-06-24  CC BY 4.0  https://peritune.com/blog/2018/06/24/wuxia/
+music/wuxia2.mp3  Wuxia2  作曲、制作 / composed and produced by: PeriTune（むつき醒 Sei Mutsuki），2018-10-13  CC BY 4.0  https://peritune.com/blog/2018/10/13/wuxia2/
 music/yangguan.mp3  《阳关三叠》 Yangguan Sandie  古曲，谱据《琴学入门》（1867 年）/ traditional, score from Qinxue Rumen (1867)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185464 (File:Guqin-Yangguan Sandie.ogg)
 music/zuiyu.mp3  《醉渔唱晚》 Zuiyu Changwan  古曲，谱据《天闻阁琴谱》（1876 年）/ traditional, score from Tianwen Ge Qinpu (1876)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185480 (File:Guqin-Zuiyu Changwan.ogg)
 
