@@ -145,3 +145,21 @@ emblems/qing-script.png, emblems/yuan-script.png：本站照维基百科“清�
 用 Windows 自带的 Mongolian Baiti 字体排成图片，文字见 data/emblems.js。
 Typeset here from the Manchu and Mongolian text in fixed revisions of the Chinese
 Wikipedia articles on the Qing and Yuan, using the Mongolian Baiti system font.
+
+
+音乐 / Music (music/)
+两首古琴独奏，都是演奏者自己录音、自己上传到维基共享资源的，许可 CC BY-SA 3.0。
+本站把原来的 Ogg 文件转成了 mp3（单声道，64 kbps），别的没有改；转成的文件同样按 CC BY-SA 3.0 提供。
+Two guqin solos, recorded and uploaded to Wikimedia Commons by the performer under
+CC BY-SA 3.0. Converted here from Ogg to MP3 (mono, 64 kbps), otherwise unchanged;
+the converted files are offered under the same licence.
+
+music/yangguan.mp3  《阳关三叠》 Yangguan Sandie  古曲，谱据《琴学入门》（1867 年）/ traditional, score from Qinxue Rumen (1867)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185464 (File:Guqin-Yangguan Sandie.ogg)
+music/zuiyu.mp3  《醉渔唱晚》 Zuiyu Changwan  古曲，谱据《天闻阁琴谱》（1876 年）/ traditional, score from Tianwen Ge Qinpu (1876)  古琴 / guqin: Charlie Huang (Charles R Tsua)  CC BY-SA 3.0  https://commons.wikimedia.org/w/index.php?oldid=1287185480 (File:Guqin-Zuiyu Changwan.ogg)
+
+
+唐的州府和大事 / Tang prefectures and events (data/tangzhou.js, data/tang.js, data/events.js)
+引文取自维基文库《舊唐書》卷38—41、《元和郡縣圖志》和中文维基百科各词条的固定版本（CC BY-SA 4.0），
+版本号写在各条出处里；坐标取自维基数据（CC0）。
+Quotations from fixed revisions of zh.wikisource (Jiu Tang shu ch. 38–41, Yuanhe junxian tuzhi)
+and zh.wikipedia (CC BY-SA 4.0); revision ids are given with each citation. Coordinates from Wikidata (CC0).

@@ -17,6 +17,11 @@
 <div class="tools">
     <!-- 控件按用途分开，各有各的样子：这里是页面的开关（简繁、全屏）和看哪里（加减号）；图上显示什么、用哪种底图，和图例放在右下角 -->
     <div class="row">
+      <div class="grp music" id="music">
+        <button id="mPlay" aria-label="播放音乐" aria-pressed="false" title="音乐"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path id="mIcon" d="M6 12.5a2 2 0 1 1-1.2-1.8V3.2l7-1.4v8.9a2 2 0 1 1-1.2-1.8V4.6L6 5.5z" fill="currentColor"/></svg></button>
+        <span id="mMore" hidden><button id="mNext" aria-label="下一首" title="下一首"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l7 5-7 5zM11.5 3h1.8v10h-1.8z" fill="currentColor"/></svg></button><input id="mVol" type="range" min="0" max="1" step="0.05" aria-label="音量" title="音量"><button id="mInfo" aria-expanded="false" aria-controls="mAbout" title="曲目和许可"></button></span>
+        <div id="mAbout" hidden></div>
+      </div>
       <button id="zi" class="grp" aria-label="简体、繁体切换"><span>简</span><span>繁</span></button>
       <button id="full" class="grp"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="fullText">全屏</span></button>
     </div>
