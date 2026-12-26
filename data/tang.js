@@ -12,7 +12,7 @@ Object.assign(SOURCES, {
   jts41: { by: '后晋·刘昫等', title: '《舊唐書》（维基文库点校本）卷41·地理志四', site: WS, rev: 14168821 },
 });
 for (const z of TANG_ZHOU.zhen) SOURCES['yh' + z[3]] = { by: '唐·李吉甫', title: `《元和郡縣圖志》（维基文库）卷${z[3]}`, site: WS, rev: z[4] };
-for (const r of TANG_ZHOU.rows) if (r[14] && r[14].length > 4) SOURCES['w' + r[14][0]] = { by: '今人', title: `维基百科“${r[14][1]}”`, site: WP, rev: r[14][0] };
+for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURCES['w' + r[14][0]] = { by: '今人', title: `维基百科“${r[14][1]}”`, site: WP, rev: r[14][0] };
 
 {
   const T = 'w96046571', QS = 'w91544997', SD = 'w77905677', ON = '图集标了这座城。', also = '这里沿用那一条的今地和依据。';
@@ -24,7 +24,8 @@ for (const r of TANG_ZHOU.rows) if (r[14] && r[14].length > 4) SOURCES['w' + r[1
   const ZHOU = TANG_ZHOU.rows.map(([id, dao, name, trad, v, seat, seatTrad, xian, hu, kou, which, text, old, zhen, at, xq]) => {
     const src = 'jts' + v, first = `《旧唐书》这一${name.endsWith('府') ? '府' : '州'}排在第一的县是${seat}`, z = zhenOf(zhen);
     const now = id === 'tang-jingzhaofu' ? sameAs('sui-daxing', `${first}，万年县就在京城里；${also}`, ON)
-      : at && at.length === 4 ? sameAs(at[0], `${first}，《旧唐书》说它是汉朝的县，和${at[1]}${at[2]}的治所同名，本站按同一座城算；今地的依据见那一条。`, at[3] ? `位置在图集所画的${dao}界线外约 ${at[3]} 公里，在描图的误差之内。` : `位置落在图集所画的${dao}范围内。`)
+      : id === 'tang-henanfu' ? sameAs('sui-dongdu', `${first}，河南县就在东都洛阳城里；${also}`, ON)
+      : at && typeof at[0] === 'string' ? sameAs(at[0], `${first}，《旧唐书》说它${at[4] ? `是汉朝的${at[4]}县，${at[1]}${at[2]}的治所就叫${at[4]}` : `是汉朝的县，和${at[1]}${at[2]}的治所同名`}，本站按同一座城算；今地的依据见那一条。`, at[3] ? `位置在图集所画的${dao}界线外约 ${at[3]} 公里，在描图的误差之内。` : `位置落在图集所画的${dao}范围内。`)
       : at ? {
         grade: '推定', say: `约在今${at[3]}一带`,
         why: `${first}。${at[8] === 'x' ? '维基百科这个县的词条写了它在今天什么地方' : '维基百科这个州的词条写了州的治所在今天什么地方；词条写的治所县名，和《旧唐书》排在第一的县不一定是同一个名字'}（原话见出处）。圆点画在今${at[3]}的坐标上（照维基数据），不是古城的确切位置。词条那句话说的不一定是唐朝这一年，本站没有另外核对。`,
