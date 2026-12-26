@@ -135,7 +135,7 @@ for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(
   for (const [k, v] of Object.entries(R)) if (k !== 'REALM' && k !== 'REALM_EARLY') maps[k.slice(6).toLowerCase()] = v;
   for (const [id, v] of Object.entries(maps)) for (const name of new Set((v.states ? [v] : Object.values(v)).flatMap(r => r.states.map(s => s.name)))) {
     const e = ERAS[id];
-    need(e && (e.groups.some(g => g.name === name) || e.units.some(u => u.name === name) || e.notes?.some(n => n.names.includes(name))), `${id} 图上的“${name}”点不开：不是国、不是州，也没有介绍`);
+    need(e && ([...e.groups, ...(e.snaps || []).flatMap(s => s.groups || [])].some(g => g.name === name) || e.units.some(u => u.name === name) || e.notes?.some(n => n.names.includes(name))), `${id} 图上的“${name}”点不开：不是国、不是州，也没有介绍`);
   }
 }
 const every = Object.values(ERAS).flatMap(e => e.units);

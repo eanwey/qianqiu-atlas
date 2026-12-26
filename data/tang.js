@@ -59,7 +59,7 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
     };
   });
   const ZNOTE = '《元和郡县图志》写的这一镇的理所和所管的州；本站把《旧唐书》的州照这份名单归到镇下。名单里有、《旧唐书》没有单列户口的州，下面没有。';
-  const ZHEN = [...TANG_ZHOU.zhen.map(([name, full, seat, v, , q, q2], i) => ({ name, id: `tang-zhen-${i + 1}`, count: ZHOU.filter(u => u.at[813] === name).length, say: `${full}，元和年间（806—820 年）理所在${seat}。藩镇没有画范围：本站只查到一部分州的今地，画界线会画错。`, text: `${q}。……${q2}`, src: 'yh' + v, note: ZNOTE })),
+  const ZHEN = [...TANG_ZHOU.zhen.map(([name, full, seat, v, , q, q2], i) => ({ name, id: `tang-zhen-${i + 1}`, count: ZHOU.filter(u => u.at[813] === name).length, say: `${full}，元和年间（806—820 年）理所在${seat}。图上这一镇的颜色只是大概范围：把每一处算给离它最近的、查到今地的州，再把同一镇的州并成一片，所以边缘是模糊的，不画界线。`, text: `${q}。……${q2}`, src: 'yh' + v, note: ZNOTE })),
     { name: OTHER, id: 'tang-zhen-0', count: ZHOU.filter(u => u.at[813] === OTHER).length, say: '这些州在元和年间属哪个镇，本站还没有查到可以逐字引用的出处：《元和郡县图志》有六卷已经失传（幽州、淮南、荆南、容管等都在里面），京兆府、河南府一带原书也没有写属哪个镇。' }];
   const DNOTE = '《旧唐书·地理志》开头讲十道的一段。道在唐朝前期是监察区，不是一级官府；哪个州属哪个道，照《旧唐书·地理志》的编排。';
   const DTEXT = '始于山河形便，分為十道：一曰關內道，二曰河南道，三曰河東道，四曰河北道，五曰山南道，六曰隴右道，七曰淮南道，八曰江南道，九曰劍南道，十曰嶺南道';
@@ -70,7 +70,7 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
     // 两张图；第二张从 from 那一年起用（不按“年份最近”算）
     snaps: [
       { at: 640, part: '道', when: '640 年', say: '贞观十四年的十道。州名照《旧唐书》的标题，多是后来的叫法；十个府已经改回当时的名字，其余的州没有逐个核对' },   // 分组照 groups
-      { at: 813, part: '镇', from: 763, when: '元和年间（806—820 年）', say: '安史之乱以后，西北已归吐蕃；图集画的四十多个藩镇没有分开画', groups: [{ name: '都城', id: 'tang-du', count: 2, du: true }, ...ZHEN] },
+      { at: 813, inner: '813z', part: '镇', from: 763, when: '元和年间（806—820 年）', say: '安史之乱以后，西北已归吐蕃。各镇的颜色是大概范围，照各州的位置推的，不是界线', groups: [{ name: '都城', id: 'tang-du', count: 2, du: true }, ...ZHEN] },
     ],
     atlas: atlasOf('《唐代十道圖》《唐代藩鎮圖》两张', '第 45—48 页'),
     around: [['吐蕃', 90, 31], ['新罗', 128.8, 36], ['契丹', 121, 44], ['奚', 118.5, 42.6], ['真腊', 105, 13]],
