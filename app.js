@@ -109,7 +109,9 @@ const lostAt = y => era ? [...new Set([...era.units.map(stateOf), ...(ERAS[era.i
 const fateView = name => { const f = fate(name); return !f ? '' : `<h3>${f.kind ? '哪些年是都城' : '存亡'}</h3>${[f.from && [`${said(f.from[0])}${f.from[1]}。`, f.from[2], f.from[3]], ...(f.gaps || []).map(g => [g[2] + '。' + (g[5] || ''), g[3], g[4]]), f.to && [`${said(f.to[0])}${f.to[1]}。`, f.to[2], f.to[3]], f.note && [f.note[0], f.note[1], f.note[2]]].filter(Boolean).map(([t, ev, g]) => `<p class="why">${t}${g ? badge(g) : ''}</p>${evidence('', ev)}`).join('')}<p class="note">${MORE.fates.say}</p>`; };
 // 楚汉：这个王领哪几个秦郡，出处怎么写
 const extentView = u => { const r = era.extent?.rows.find(r => r.name === u.name); return !r ? '' : `<h3>疆域</h3><p class="fact"><strong>${r.of.map(n => n + (r.part?.[n] ? (r.part[n] === 'west' ? '西半' : '东半') : '')).join('、')}</strong>${badge(r.grade || era.extent.grade)}</p>${r.note ? `<p class="why">${r.note}</p>` : ''}${evidence('', r.ev)}`; };
-const moreOf = (list, name) => { const g = typeof MORE === 'undefined' ? null : MORE[list].find(g => g.names.includes(name)); return g && (list === 'zhou' ? ['donghan', 'xihan'] : ['chunqiu', 'zhanguo', ...(g.eras || [])]).includes(era.id) ? g : null; };
+// 一条“更多情况”用在哪些时期：only 写明的，或者默认的两个加上 eras
+const moreEras = (list, g) => g.only || [...(list === 'zhou' ? ['donghan', 'xihan'] : ['chunqiu', 'zhanguo']), ...(g.eras || [])];
+const moreOf = (list, name) => typeof MORE === 'undefined' ? null : MORE[list].find(g => g.names.includes(name) && moreEras(list, g).includes(era.id)) || null;
 const moreView = g => !g ? '' : `<h3>更多情况</h3>${g.facts.filter(f => f[0]).map(f => `<p class="why">${f[0]}</p>`).join('')}
   <p class="note">${MORE.say}</p><details><summary>这几句的出处</summary>${evidence('', g.facts.map(f => [g.src, f[1]]))}</details>`;
 const box = (name, n) => `<div><dt>${name}</dt><dd>${n === null ? '没有记' : num(n)}</dd></div>`;
@@ -119,7 +121,7 @@ function zhouView(p) {
   <h2>${named(p.name)}</h2>
   ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
-  ${moreView(moreOf('zhou', p.name))}
+  ${moreView(moreOf('zhou', p.name) || moreOf('states', p.name))}
   ${rows(list)}
   ${p.text ? `<p class="text old">${esc(p.text)}</p>
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。'}</p>` : ''}`;
@@ -129,7 +131,7 @@ function unitView(u) {
   return `<button class="back" id="back">← ${era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
-  ${extentView(u)}${era.flat ? fateView(stateOf(u)) + moreView(moreOf('states', u.name)) : ''}
+  ${extentView(u)}${era.flat ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>

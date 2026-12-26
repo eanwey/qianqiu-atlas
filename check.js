@@ -81,9 +81,9 @@ for (const f of MORE.fates.rows) {
   if (f.note) { need(f.note[0] && f.note[1].length, `存亡 ${f.name}：附注不全`); addEvidence(`存亡 ${f.name} 附注`, f.note[1]); }
 }
 for (const [kind, list] of [['国', MORE.states], ['州', MORE.zhou]]) for (const g of list) {
-  const eras = kind === '国' ? ['chunqiu', 'zhanguo', ...(g.eras || [])] : ['donghan', 'xihan'];
-  const found = eras.filter(e => (kind === '国' ? ERAS[e].units : ERAS[e].groups).some(x => g.names.includes(x.name)));
-  need(SOURCES[g.src]?.rev && g.facts[0][0] && found.length && (g.eras || []).every(e => found.includes(e)), `更多情况 ${g.names[0]}：没有出处，或那几个时期里没有这个${kind}`);
+  const eras = g.only || [...(kind === '国' ? ['chunqiu', 'zhanguo'] : ['donghan', 'xihan']), ...(g.eras || [])];
+  const found = eras.filter(e => [...ERAS[e].units, ...ERAS[e].groups].some(x => g.names.includes(x.name)));
+  need(SOURCES[g.src]?.rev && g.facts[0][0] && found.length && (g.only || g.eras || []).every(e => found.includes(e)), `更多情况 ${g.names[0]}：没有出处，或那几个时期里没有这个${kind}`);
   for (const [, quote] of g.facts) quotes.push({ where: `更多情况 ${g.names[0]}`, src: g.src, quote });
 }
 // 画像：君主要在名单里，图要在 portraits/ 里，表里那一行要在出处里
