@@ -436,21 +436,25 @@ function drawMarks() {
   const fs = W < 520 ? 13 : 15, sorted = [...units].sort((a, b) => (b.id === picked) - (a.id === picked) || rankOf(a) - rankOf(b) || (b.early || 0) - (a.early || 0));
   const far = k < .42;
   const written = new Set();
+  const spots = u => u.id === picked ? u.pts : u.main ? [u.main] : [];   // 点开了才画出各种说法
+  const dotBox = (s, u) => { const [x, y] = at(s.p), r = u && rankOf(u) === 1 ? 12 : far ? 6 : 8; return [x - r, y - r, x + r, y + r]; };
+  // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
+  const absent = u => era.snaps && u.id !== picked && !matches?.has(u.id) && gone(stateOf(u), year);
   // 州名：字随州的大小变，太小或放得太大就不写
-  const nameStates = () => { if (realm && show.realm && k < 1.6) for (const s of realm.states) {
+  const nameStates = () => { const dots = era?.flat ? units.filter(u => u.main && rankOf(u) < 3 && !absent(u)).map(u => dotBox(u.main, u)) : []; if (realm && show.realm && k < 1.6) for (const s of realm.states) {
     const room = s.r * k / z * .55, px = Math.min(realm.states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
     const p = zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }), w = px * (s.name.length + .5), h = px * 1.35;
     // 战国、春秋的国名要让开都城的圆点，在疆域里挪一挪
-    const spot = room < 6 ? null : (era.flat ? [[0, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]] : [[0, 0]]).map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).find(([x, y]) => claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2]));
+    const open = room < 6 ? [] : (era.flat ? [[0, 0], [0, -.3], [0, .3], [-.3, 0], [.3, 0], [0, -.6], [0, .6], [-.6, 0], [.6, 0]] : [[0, 0]]).map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
+    const spot = open.find(([, , b]) => !dots.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3])) || open[0];   // 先找不压圆点的地方
     if (!spot) continue;
     const [x, y] = spot;
+    taken.push(spot[2]);
     written.add(s.name);
     const text = `<text class="halo t州${gone(s.name, year) ? ' gone' : ''}${noted === s.name ? ' on' : ''}" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${s.name}</text>`;
     out.push(p ? `<a href="#${p.id}" aria-label="${p.name}${p.count ? `，${p.count} 个${era.unit}` : p.note ? '，看介绍' : ''}"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
   } };
   if (far && !era?.flat) nameStates();
-  const spots = u => u.id === picked ? u.pts : u.main ? [u.main] : [];   // 点开了才画出各种说法
-  const dotBox = s => { const [x, y] = at(s.p), r = far ? 5 : 8; return [x - r, y - r, x + r, y + r]; };
 
   // 选中的都城上下要写名字和今地，国名先让开
   const mine = units.find(u => u.id === picked)?.main, room = mine && (([x, y]) => [x - 75, y - 40, x + 75, y + 34])(at(mine.p));
@@ -458,17 +462,18 @@ function drawMarks() {
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
   const named = u => u.id === picked || matches?.has(u.id) || (!matches && (era.flat || (zhou ? zhouOf(u.zhou).id === zhou : !far)));
-  // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
-  const absent = u => era.snaps && u.id !== picked && !matches?.has(u.id) && gone(stateOf(u), year);
   // 写得下名字的才画圆点：没有名字的圆点认不出是谁。要紧的先占位置，其余的放大了再出来；名单和搜索里都有
   const drawn = sorted.filter(u => u.pts.length && !absent(u) && (u.id === picked || named(u)));
   const mine0 = (units.find(u => u.id === picked)?.pts || []).map(s => at(s.p)), several = mine0.length > 1;   // 选中的有几种说法：别的圆点都变淡，免得把这一说认成旁边的地方
-  for (const u of drawn) if (u.id === picked || rankOf(u) < 3) for (const s of spots(u)) taken.push(dotBox(s));
+  for (const u of drawn) if (u.id === picked || rankOf(u) < 3) for (const s of spots(u)) taken.push(dotBox(s, u));
+  const shown = [];   // 已经画了的圆点
+  const unbox = u => { const i = taken.findIndex(t => t.join() === dotBox(u.main, u).join()); if (rankOf(u) < 3 && i >= 0) taken.splice(i, 1); };
   const marks = drawn.map(u => {
     const on = u.id === picked, seen = spots(u), pts = seen.map(s => at(s.p)), xs = pts.map(p => p[0]), main = pts.length === 1, rank = rankOf(u);
     if (!on && rank === 3 && !free(dotBox(u.main))) return '';
+    if (!on && shown.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < q[2])) { unbox(u); return ''; }   // 压在更要紧的圆点上，会把名字认错：放大了再画
     if (!on && several && mine0.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < 16)) return '';   // 被选中的那一说盖住了
-    const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', gone(stateOf(u), year) ? 'gone' : '', 'r' + rank].join(' ');
+    const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) ? 'gone' : '', 'r' + rank].join(' ');
     // 实心：平时画的那一点；空心：其他说法。最要紧的一等外面多一圈
     const r = on ? 8 : [0, 7, far ? 4.5 : 6, far ? 3.5 : 4.5][rank];
     const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/>${rank === 1 && seen[i] === u.main ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 4.5}"/>` : ''}<circle class="dot ${seen[i] === u.main ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${r}"/>`).join('');
@@ -494,7 +499,7 @@ function drawMarks() {
     const names = u.king ? [`${u.name} ${u.king}`, u.name] : written.has(u.name) ? [u.seat.name] : era.flat && u.seat.name !== u.name ? [`${u.name} ${u.seat.name}`, u.name] : [u.name];
     if (named(u)) place: for (const name of names) for (const strict of home ? [1, 0] : [0]) for (const [i, side] of sides.entries()) {
       const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 6;
-      const [dx, dy, ax] = LABEL[side], x = from[0] + dx + ax * w, y = from[1] + dy - h / 2;
+      const [dx, dy, ax] = LABEL[side], out = rank === 1 && !on ? 4 : 0, x = from[0] + dx + Math.sign(dx) * out + ax * w, y = from[1] + dy + Math.sign(dy) * out - h / 2;
       // 选中的一定要写名字：都被挡住时放回上方
       const b = [x - 2, y - 1, x + w + 2, y + h + 1];
       if (strict && !within(b.map(v => v * z), home)) continue;
@@ -502,7 +507,8 @@ function drawMarks() {
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
-    if (!label && !on) { const i = taken.findIndex(t => t.join() === dotBox(u.main).join()); if (rank < 3 && i >= 0) taken.splice(i, 1); return ''; }
+    if (!label && !on) { unbox(u); return ''; }
+    shown.push([...from, rank === 1 ? 14 : 8]);
     if (rank === 3 && !on) taken.push(dotBox(u.main));
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
   }).reverse().join('');
@@ -778,6 +784,7 @@ function reigning(y) {
   for (const r of [...REGIMES, ...more]) {
     const pick = list => list.filter(x => x[1] <= y && y <= x[2]).map(x => ({ x, src: r.src, all: list })), rulers = pick(r.rulers), eras = pick(r.eras);
     if (!rulers.length && !eras.length) continue;
+    if (gone(r.name, y)?.word === '还没有') continue;   // 名单把称王以前的年份也算进去（例如 923 年以前的后唐）：图上还没有的国不列
     const last = out[out.length - 1];
     // 西汉的君主出自两份名单（武帝以前、以后），并成一段
     if (last?.name === r.name) { last.rulers.push(...rulers); last.eras.push(...eras); } else out.push({ name: r.name, rulers, eras, late: more.indexOf(r) > 0 });
