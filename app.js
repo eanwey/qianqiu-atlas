@@ -242,7 +242,7 @@ const MUSIC = [
   if (mem.on) play().catch(() => { const go = () => { removeEventListener('pointerdown', go); removeEventListener('keydown', go); play().catch(() => {}); }; addEventListener('pointerdown', go); addEventListener('keydown', go); shown(); });
 }
 /* ---------- 大事 ---------- */
-const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e => e.era === id);
+const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e => e.era === id || e.also === id);   // also：年份在前一个时期，这个时期的名单里也列出来
 const eventNow = () => evented && EVENTS.rows.find(e => e.id === evented);
 const yr = y => y < 0 ? `前 ${-y}` : y, years = e => e.y[0] === e.y[1] ? `${yr(e.y[0])} 年` : `${yr(e.y[0])}—${yr(e.y[1])} 年`;   // 公元前的年份写“前 206”
 // 大事的地点：州府的编号，或自带今地和坐标。返回 { p 图上的位置, name 名字, id 州府的编号 }；今地不详的州没有位置
