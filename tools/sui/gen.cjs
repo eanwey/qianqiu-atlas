@@ -7,7 +7,8 @@ console.assert(cn('三十萬八千四百九十九') === 308499 && cn('十') === 
 const FIX = { 彤陽郡: ['丹阳郡', '丹陽郡'], 鼓水: ['彭水', '彭水縣'], 安樂: ['安德', '安德县'] };
 const rows = R.map(r => { const a = A.out.find(o => o.name === r.name), tong = a.tong || (a.lead.match(/統縣[一二三四五六七八九十]+/) || [''])[0], m = tong.match(/統縣([一二三四五六七八九十]+)(?:，[戶戸]([一二三四五六七八九十百千萬]+))?/);
   const fj = FIX[r.name], fs0 = r.name === '平原郡' || r.name === '黔安郡' ? FIX[r.seat] : null, w = r.now && W[r.now];
-  const seatQ = r.dai ? r.seat + '帶郡' : tong + '。' + r.seat;   // 写“帶郡”的引这四个字；没有写的，引“統縣……”和紧跟着排在第一的县
+  const note = (a.xian.find(x => x.name === r.seat) || {}).note?.replace(/\{\{YL\|([^{}|]*)\}\}/g, '$1') || '';
+  const seatQ = r.dai ? r.seat + note.slice(0, note.indexOf('帶郡') + 2) : tong + '。' + r.seat;   // 写“帶郡”的，从县名连着小注引到“帶郡”为止（引文必须是原文里连着的一段）；没有写的，引“統縣……”和紧跟着排在第一的县
   // d.json 里有今地句子的那些行，rev 是词条的版本号；《隋书》那一卷的版本号从 a.json 取
   return [N[r.name][1], N[r.zhou][0], fj ? fj[0] : N[r.name][0], r.name, r.vol, fs0 ? fs0[0] : N[r.seat][0], r.seat, m ? cn(m[1]) : null, m && m[2] ? cn(m[2]) : null, tong, r.dai ? 1 : 0, seatQ,
     w && w.lon !== undefined ? [r.rev, r.title, r.sent, w.title.replace(/\s*\(.*$/, ''), +w.lon.toFixed(6), +w.lat.toFixed(6), w.wd, r.from || 'x'] : 0, fj ? fj[1] : fs0 ? fs0[1] : 0]; });
