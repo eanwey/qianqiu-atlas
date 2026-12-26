@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -102,6 +102,26 @@ for (const [name, file, rev, , src, quote, from, to] of EMBLEMS.rows) {
 need(fs.readdirSync(path.join(__dirname, 'emblems')).length === EMBLEMS.rows.length, 'emblems 里的图和 data/emblems.js 对不上');
 // 一个时期有几张图的：每张的年份都在这个朝代里，平时用的那一张（at）要在其中
 for (const [id, e] of Object.entries(ERAS)) if (e.snaps) { const p = PERIODS.find(p => p.era === id); need(e.snaps.every(s => s.at >= p.from && s.at <= p.to && s.when && s.say && (!s.from || s.from > p.from && s.from <= s.at)) && e.snaps.some(s => s.at === e.at && s.when === e.when), `${id}：几张图的年份不对`); }
+// 图上的大名字（data/notes.js）：朝代的介绍、十道、西域等，引文都要有出处；名字不能和这一时期的国、州重名
+for (const [id, e] of Object.entries(ERAS)) for (const n of e.notes || []) {
+  need(n.names?.length && n.rows?.length, `${e.name} 的介绍：缺名字或内容`);
+  need(!n.names.some(x => e.groups.some(g => g.name === x) || e.units.some(u => u.name === x)), `${e.name} 的介绍 ${n.names}：和国、州重名`);
+  need(!n.dyn || (n.title && n.kings?.every(k => k === '夏' || REGIMES.some(r => r.name === k))), `${e.name} 的介绍：朝代要有标题，君主名单要对得上`);
+  for (const [, text, grade, ev] of n.rows) { need(text && (ev ? GRADES.includes(grade) : !grade), `${e.name} 的介绍 ${n.names[0]}：有引文才标等级`); if (ev) addEvidence(`${e.name} 的介绍 ${n.names[0]}`, ev); }
+}
+// 四周的族名：有一句今人词条的才是链接；名字要在某个时期的图上
+for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
+// 疆域图上每一块的名字都要点得开：是国、是州，或者有介绍
+{
+  const text = fs.readdirSync(__dirname).filter(f => /^realm.*\.js$/.test(f)).map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const R = new Function(`${text}\nreturn { ${[...text.matchAll(/^const (REALM\w*) =/gm)].map(m => m[1]).join(', ')} };`)();
+  const maps = { donghan: R.REALM, ...R.REALM_EARLY, xin: { states: [{ name: '新' }, { name: '西域' }] } };
+  for (const [k, v] of Object.entries(R)) if (k !== 'REALM' && k !== 'REALM_EARLY') maps[k.slice(6).toLowerCase()] = v;
+  for (const [id, v] of Object.entries(maps)) for (const name of new Set((v.states ? [v] : Object.values(v)).flatMap(r => r.states.map(s => s.name)))) {
+    const e = ERAS[id];
+    need(e && (e.groups.some(g => g.name === name) || e.units.some(u => u.name === name) || e.notes?.some(n => n.names.includes(name))), `${id} 图上的“${name}”点不开：不是国、不是州，也没有介绍`);
+  }
+}
 const every = Object.values(ERAS).flatMap(e => e.units);
 // 时期、州、郡国的编号都用在网址里，不能重复
 const ids = [...Object.keys(ERAS), ...Object.values(ERAS).flatMap(e => e.groups).map(g => g.id), ...every.map(u => u.id)];
@@ -141,7 +161,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['tang', 2], ['sui', 2], ['nanbeichao', 10], ['dongjin', 17], ['xijin', 172], ['sanguo', 16], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 8], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['tang', 2], ['sui', 2], ['nanbeichao', 10], ['dongjin', 17], ['xijin', 172], ['sanguo', 16], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
 for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);

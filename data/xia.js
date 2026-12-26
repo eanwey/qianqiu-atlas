@@ -15,6 +15,7 @@ Object.assign(SOURCES, {
 addEra('xia', {
   name: '夏', at: -1900, when: '整个夏朝先后的都城', whole: true, intro: '史书上夏朝先后的八座都城，从夏禹到夏桀',
   top: '夏朝', unit: '都城', seat: '都城', flat: true,
+  undated: '夏朝各王没有可靠的在位年份，说不出这一年用的是哪一座',
   atlas: atlasOf('《夏商周三代圖》', '第 5—6 页', '1∶9,000,000') + '图上只有渐淡的颜色，表示大概的势力范围，没有画边界。',
   shared: {
     doubt: {
