@@ -114,7 +114,7 @@ function gone(name, y) {
 const lostAt = y => era ? [...new Set([...era.units.map(stateOf), ...(ERAS[era.id].notes || []).flatMap(n => n.names)])].map(n => [n, gone(n, y)]).filter(x => x[1]) : [];
 const fateView = name => { const f = fate(name); return !f ? '' : `<h3>${f.kind ? '哪些年是都城' : '存亡'}</h3>${[f.from && [`${said(f.from[0])}${f.from[1]}。`, f.from[2], f.from[3]], ...(f.gaps || []).map(g => [g[2] + '。' + (g[5] || ''), g[3], g[4]]), f.to && [`${said(f.to[0])}${f.to[1]}。`, f.to[2], f.to[3]], f.note && [f.note[0], f.note[1], f.note[2]]].filter(Boolean).map(([t, ev, g]) => `<p class="why">${t}${g ? badge(g) : ''}</p>${evidence('', ev)}`).join('')}<p class="note">${MORE.fates.say}</p>`; };
 // 楚汉：这个王领哪几个秦郡，出处怎么写
-const extentView = u => { const r = era.extent?.rows.find(r => r.name === u.name); return !r ? '' : `<h3>疆域</h3><p class="fact"><strong>${r.of.map(n => n + (r.part?.[n] ? (r.part[n] === 'west' ? '西半' : '东半') : '')).join('、')}</strong>${badge(r.grade || era.extent.grade)}</p>${r.note ? `<p class="why">${r.note}</p>` : ''}${evidence('', r.ev)}`; };
+const extentView = u => { const r = era.extent?.rows.find(r => r.name === u.name); return !r ? '' : `<h3>疆域</h3><p class="fact"><strong>${r.of.map(n => (q => q ? `<a href="#${q.id}">${n}</a>` : n)(ERAS.qin?.units.find(q => q.name === n)) + (r.part?.[n] ? (r.part[n] === 'west' ? '西半' : '东半') : '')).join('、')}</strong>${badge(r.grade || era.extent.grade)}</p><p class="note">郡名点开是秦代那个郡的介绍。</p>${r.note ? `<p class="why">${r.note}</p>` : ''}${evidence('', r.ev)}`; };
 // 一条“更多情况”用在哪些时期：only 写明的，或者默认的两个加上 eras
 const moreEras = (list, g) => g.only || [...(list === 'zhou' ? ['donghan', 'xihan'] : ['chunqiu', 'zhanguo']), ...(g.eras || [])];
 const moreOf = (list, name) => typeof MORE === 'undefined' ? null : MORE[list].find(g => g.names.includes(name) && moreEras(list, g).includes(era.id)) || null;
@@ -240,7 +240,7 @@ const MUSIC = [
 /* ---------- 大事 ---------- */
 const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e => e.era === id);
 const eventNow = () => evented && EVENTS.rows.find(e => e.id === evented);
-const years = e => e.y[0] === e.y[1] ? `${e.y[0]} 年` : `${e.y[0]}—${e.y[1]} 年`;
+const yr = y => y < 0 ? `前 ${-y}` : y, years = e => e.y[0] === e.y[1] ? `${yr(e.y[0])} 年` : `${yr(e.y[0])}—${yr(e.y[1])} 年`;   // 公元前的年份写“前 206”
 // 大事的地点：州府的编号，或自带今地和坐标。返回 { p 图上的位置, name 名字, id 州府的编号 }；今地不详的州没有位置
 const placeOf2 = a => { if (!a) return null; if (typeof a !== 'string') return { p: a.p ||= project(a), name: `今${a.place}`, old: a.old }; const u = era.units.find(u => u.id === a); return u && { p: u.main?.p, name: u.name, id: u.id }; };
 const eventRows = list => `<ul class="rows ev">${list.map(e => `<li><a href="#${e.id}"><i class="evi"></i><b>${named(e.name)}</b><span>${years(e)}${placeOf2(e.at) ? `，${placeOf2(e.at).name}` : ''}</span></a></li>`).join('')}</ul>`;
@@ -251,7 +251,7 @@ function eventView(e) {
   <p class="when2">${years(e)}${placeOf2(e.at) ? ` · ${placeOf2(e.at).name}` : ''}</p>
   <p class="gloss">${e.what}${badge('推定')}</p>
   <h3>后来怎样</h3><p class="gloss">${e.then}</p>
-  ${e.steps ? `<h3>经过</h3><ol class="steps">${e.steps.map(([y, a, say]) => `<li data-y="${y}" class="${y > year ? 'later' : ''}"><button type="button" data-y="${y}">${y} 年</button><span>${say}${at(a)}</span></li>`).join('')}</ol>
+  ${e.steps ? `<h3>经过</h3><ol class="steps">${e.steps.map(([y, a, say]) => `<li data-y="${y}" class="${y > year ? 'later' : ''}"><button type="button" data-y="${y}">${yr(y)} 年</button><span>${say}${at(a)}</span></li>`).join('')}</ol>
   <p class="note">点年份，地图换到那一年：到那一年为止的画实线，以后的画淡。箭头只把先后到的地方连起来，不是行军走的路。</p>` : ''}
   ${evidence('出处', [...e.ev, ...(e.steps || []).map(s => [s[3], s[4]])])}
   <p class="note">${EVENTS.basis.say}</p>`;
@@ -652,7 +652,7 @@ function drawMarks() {
     const seenAt = new Map();
     for (const [y, a] of ev.steps || [[ev.y[0], ev.at]]) { const w = placeOf2(a); if (w?.p) (seenAt.get(w.name) || seenAt.set(w.name, { w, ys: [] }).get(w.name)).ys.push(y); }
     for (const { w } of seenAt.values()) { const [x, y] = at(w.p); taken.push([x - 12, y - 12, x + 12, y + 12]); }   // 先占住各个圈，名字才不会压在别的圈上
-    for (const { w, ys } of seenAt.values()) tag(w.p, `${w.old || w.name} ${[...new Set(ys)].join('、')}`, ys[0] > year ? 'later' : '', '', w.old || w.name);
+    for (const { w, ys } of seenAt.values()) tag(w.p, `${w.old || w.name} ${[...new Set(ys)].map(yr).join('、')}`, ys[0] > year ? 'later' : '', '', w.old || w.name);
   } else if (era) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) tag(w.p, e.name, '', e.id); }
 
   const [cx, cy] = era?.capital ? at(era.capital.p) : [-99, -99], cw = 64;
@@ -869,7 +869,7 @@ svg.addEventListener('click', e => {
 const FIRST = PERIODS[0].from, LAST = PERIODS[PERIODS.length - 1].to;
 const said = y => y < 0 ? `前 ${-y} 年` : `公元 ${y} 年`, brief = y => y < 0 ? `前${-y}` : y;
 let year = ERAS.sanguo.at;
-const periodOf = y => PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代
+const periodOf = y => (era && PERIODS.find(p => p.era === era.id && p.from <= y && y <= p.to)) || PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代；正开着前一个朝代，就还算它
 $('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}</small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
 const cells = [...$('ages').querySelectorAll('button')], knob = $('knob');
 const lastOf = i => PERIODS[i + 1] ? PERIODS[i + 1].from - 1 : PERIODS[i].to;
@@ -1101,7 +1101,7 @@ $('q').addEventListener('input', () => {
   if (!matches) $('found').textContent = '';
 });
 
-addEventListener('hashchange', pick);
+addEventListener('hashchange', () => { const was = periodOf(year); Promise.resolve(pick()).then(() => { if (periodOf(year) !== was || $('tell').textContent.indexOf(periodOf(year).name) !== 0) mark(year); }); });   // 同一年换了朝代（两朝起止年重叠）：时间轴那行字跟着换
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
   if (!$('yearbox').hidden) { openYear(false); $('who').focus(); }

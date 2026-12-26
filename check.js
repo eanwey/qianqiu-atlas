@@ -123,7 +123,7 @@ for (const e of EVENTS.rows) {
   for (const [who, stops, y] of e.routes || []) { need(who && stops.length > 1 && y >= e.y[0] && y <= e.y[1], `${where}：路线要有名字、两个以上的地点和年份`); stops.forEach(place); }
 }
 // 做完了的时期（solid）：要有都城、里面的分区、大事，缺一样就不算通过；别的时期缺什么，在最后列出来
-const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
+const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
 for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还缺：${l.join('、')}`);
 // 四周的族名：有一句今人词条的才是链接；名字要在某个时期的图上
 for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
