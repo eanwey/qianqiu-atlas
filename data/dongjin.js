@@ -34,7 +34,7 @@ Object.assign(SOURCES, {
 
   addEra('dongjin', {
     name: '东晋', at: 382, when: '约 382 年', intro: '东晋和北方的十六国，317—420 年，四张图',
-    top: '东晋十六国', unit: '国', seat: '都城', flat: true,
+    top: '东晋十六国', caps: true, unit: '国', seat: '都城', flat: true,
     // 四张图各画哪一年；拖动时间轴，用年份最近的一张
     snaps: [
       { at: 340, when: '约 340 年', say: '后赵、成汉、前凉和东晋' },

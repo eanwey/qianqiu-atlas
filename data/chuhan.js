@@ -15,7 +15,7 @@ Object.assign(SOURCES, {
 
 addEra('chuhan', {
   name: '楚汉', at: -206, when: '前 206 年', intro: '项羽和他分封的 18 个王，前 206 年',
-  top: '楚汉', unit: '王国', seat: '都城', city: '县', flat: true,
+  top: '楚汉', caps: true, unit: '王国', seat: '都城', city: '县', flat: true,
   atlas: '没有合适的图。图集的《楚漢紛爭圖》只有西半边，画的是进军路线和诸王都城，没有疆域。',
   // 各王的疆域：照今人的名单，每个王领哪几个秦郡（of 是 data/qin.js 里的郡名）。图由 tools/chuhan.py 生成（realm-chuhan.js）
   extent: {

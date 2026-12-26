@@ -291,3 +291,4 @@ svg a { cursor: pointer; }
 @keyframes pulse { from { r: 10px; opacity: .9; } to { r: 46px; opacity: 0; } }
 #svg .pulse { fill: none; stroke: #f0a92e; stroke-width: 3; pointer-events: none; animation: pulse 1s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { #view.fresh, #svg .pulse { animation: none; } #svg .pulse { opacity: 0; } }
+#keyDots i.kis { background: #8a5fc0; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #7b1f3a; }
