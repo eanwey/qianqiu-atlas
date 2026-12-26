@@ -9,4 +9,6 @@ for(const m of B.matchAll(/"([^"]*\p{Script=Han}[^"]*)"/gu))add(m[1]);
 for(const n of ['realm.js','realm-xihan.js','realm-sanguo.js','realm-xijin.js','realm-dongjin.js','realm-nanbeichao.js','realm-sui.js','realm-tang.js','realm-wudai.js','realm-qin.js','realm-zhanguo.js','realm-chunqiu.js','realm-early.js'])for(const m of fs.readFileSync(n,'utf8').matchAll(/"name":"([^"]+)"/g))add(m[1]);
 for(const s of ['app.js','index.html'])for(const l of fs.readFileSync(s,'utf8').split(/\r?\n/)){const c=l.replace(/^\s*\/\/.*$|\s\/\/ .*$/,'');for(const m of c.matchAll(/[^\x00-\x7f][^`'"<>]*/g))add(m[0])}
 add(X.MORE.say);add(X.MORE.fates.say);for(const f of X.MORE.fates.rows){for(const x of [f.from,f.to])if(x)add(x[1]);for(const g of f.gaps||[]){add(g[2]);add(g[5])}if(f.note)add(f.note[0])}add(X.MORE.chuhan.say);for(const r of X.MORE.reigns){add(r.name);for(const k of r.rulers)add(k[0])}for(const n of X.MORE.years){add(n.short);add(n.say)}for(const r of X.REGIMES)for(const e of r.eras)add(e[5]);for(const g of [...X.MORE.states,...X.MORE.zhou])for(const f of g.facts)add(f[0]);
+// 图上大名字的说明（data/notes.js）
+for(const e of Object.values(X.ERAS))for(const n of e.notes||[]){add(n.title);n.names.forEach(add);for(const r of n.rows){add(r[0]);add(r[1])}}
 console.log(JSON.stringify([...S]))
