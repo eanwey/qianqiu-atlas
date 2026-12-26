@@ -193,7 +193,8 @@ button:active { filter: brightness(.9); }
 #keyMore summary { color: var(--link); cursor: pointer; font-size: 12px; }
 #keyMore p + p { margin-top: 3px; }
 .t岸 { fill: #6b655c; font-size: 12px; font-style: italic; }
-.key .star { margin-right: 4px; color: #c2261b; }
+.key .capk { margin-right: 4px; vertical-align: -1px; }
+.capm { fill: #c2261b; fill-rule: evenodd; stroke: #fff; stroke-width: 1; paint-order: stroke; }
 .kings { margin: 6px 0; padding: 0; list-style: none; columns: 2; line-height: 1.9; }
 .kings small { color: var(--soft); }
 .lead { margin: 14px 0 0; }
@@ -229,8 +230,8 @@ a.city.on .sq { fill: #ffc74a; }
 .pname { fill: #17120f; font-weight: 700; }
 .on .pname { fill: #8f1d14; text-decoration: underline; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
-#svg .dot.star { fill: #c2261b; stroke: #fff; stroke-width: 1.3; }
-#svg .on .dot.star { stroke: #ffc74a; stroke-width: 1.8; }
+#svg .dot.capm { fill: #c2261b; stroke: #fff; stroke-width: 1.3; }
+#svg .on .dot.capm { stroke: #ffc74a; stroke-width: 2; }
 .on .dot.maybe { stroke: var(--amber); }
 .place { fill: #1d2b30; font-size: 14px; font-weight: 700; }
 .dim { opacity: .3; }
@@ -272,3 +273,10 @@ h2 rt { font-size: 12px; }
 #tell button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 
 svg a { cursor: pointer; }
+
+/* 进到一统朝代里面的按钮；年份框看得出能输入 */
+.goin { margin: 10px 0 2px; padding: 8px 14px; border: 1px solid var(--line, #d8d2c4); border-radius: 8px; background: #fff; color: var(--link); font: inherit; font-weight: 700; cursor: pointer; }
+.goin:hover, .goin:focus-visible { background: #f3efe6; }
+#year { cursor: text; padding-right: 22px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.5 2.2l2.3 2.3-7.6 7.6-3 .7.7-3z' fill='none' stroke='%23857a66' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 6px center / 13px; }
+.nat { cursor: pointer; }
+.nat:hover text, .nat:focus-visible text, .nat.on text { text-decoration: underline; }
