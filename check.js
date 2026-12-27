@@ -29,7 +29,7 @@ for (const id of wenEras) new Function('WENYAN', fs.readFileSync(path.join(__dir
   const nums = t => (t.match(/\d[\d,.]*/g) || []).join(' '), grades = t => (t.replace(/未详/g, '不详').match(/有载|推定|异说|不详/g) || []).join(' ');
   for (const [where, rows] of [['共用', WENYAN.same], ...wenEras.map(id => [id, WENYAN.eras[id] || []])]) {
     need(rows.length, `文言 ${where}：没有对照`);
-    for (const [a, b] of rows) if (a instanceof RegExp) need(typeof b === 'string' && a.source.startsWith('^') && a.source.endsWith('$'), `文言 ${where}：句式 ${a} 要从头到尾匹配整句`); else need(a && b && nums(a) === nums(b) && grades(a) === grades(b) && (/[。；]$/.test(a) ? a.slice(-1) === b.slice(-1) : !/[。；]$/.test(b)) && !/[。；]./.test(a), `文言 ${where}“${a}”：数字、等级或句末标点和白话不一样，或一行不止一句`);
+    for (const [a, b] of rows) if (a instanceof RegExp) need(['string', 'function'].includes(typeof b) && a.source.startsWith('^') && a.source.endsWith('$'), `文言 ${where}：句式 ${a} 要从头到尾匹配整句`); else need(a && b && nums(a) === nums(b) && grades(a) === grades(b) && (/[。；]$/.test(a) ? a.slice(-1) === b.slice(-1) : !/[。；]$/.test(b)) && !/[。；]./.test(a), `文言 ${where}“${a}”：数字、等级或句末标点和白话不一样，或一行不止一句`);
   }
   need(WENYAN.say('在京城雒阳以北 120 里。汉高帝设置。', 'donghan') === '在京师雒阳北 120 里。汉高帝置。' && WENYAN.say('建武十五年（39 年）改名。', '') === '建武十五年（公元 39 年）更名。' && WENYAN.say('没有对照的话。', '') === '没有对照的话。', '文言：规则换出来的不对');
 }
