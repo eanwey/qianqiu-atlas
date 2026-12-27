@@ -44,6 +44,7 @@ function arrived() {
   if (!era || picked || zhou || ERAS[era.id].notes) showPanel();   // 打开着的国或州：“更多情况”这时才到
   drawLand();   // 海岸线这时才到：重画一遍，盖住画到海上的疆域
   drawMarks();   // 大名字的介绍到了，才是链接
+  if (year) mark(year);   // 大事也是后到的：时间轴上的竖线、下一件大事补上
 }
 base0().img.decode().catch(() => {}).then(() => {
   let left = LATER.length;

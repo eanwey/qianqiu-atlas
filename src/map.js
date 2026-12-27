@@ -189,6 +189,7 @@ function heirOf(name, y, n = 0) {
 const notYet = () => era?.gains?.filter(g => year < g.y && !(year < g.from) && (!g.snap || g.snap === snapNow?.at)).map(g => ({ ...g, color: g.color?.[0] === '=' ? colorIn(g.color.slice(1)) : g.color })) || [];   // color：当时占着它的那一家的颜色
 // 一国的颜色：这张图上没有它，就用它在同一时期别的图上的颜色
 const colorIn = name => [realm, ...(era.snaps || []).map(s => s.realm)].flatMap(r => r?.states || []).find(s => s.name === name)?.color || era.gains?.find(g => g.who === name && g.color && g.color[0] !== '=')?.color || Object.values(ERAS).find(e => e.one?.name === name)?.one.color;   // 这一时期的图上都没有的（晋、隋）：用它自己那个朝代的颜色
+const NUDGE = [0, -.25, .25, -.5, .5, -.75, .75, -1, 1].flatMap(i => [0, -.5, .5, -1, 1, -1.5, 1.5, -2, 2, -3, 3].map(j => [i, j])).sort((a, b) => Math.hypot(a[0] * 2, a[1]) - Math.hypot(b[0] * 2, b[1]));   // 名字从正中往外挪的次序，单位是字块的宽和高
 function drawRealm(k, realm = seen()) {
   const strong = Math.min(1, Math.max(.35, 1.35 - k * .6)), later = notYet();
   ctx.save();
@@ -487,8 +488,8 @@ function drawMarks() {
   if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year) || heirOf(s.name, year) === g.who)) {
     const full = g.color ? Math.min(30, Math.max(14, g.r * k * .55)) : Math.min(24, Math.max(15, 60 * k)), [x0, y0] = at(g.at), to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
     // 正中被别的字占了，就在它自己的范围里挪一点；还放不下就把字缩小
-    fit: for (const px of [full, full * .75, full * .55].filter((v, i) => !i || v >= 13)) { const w = px * g.who.length * 1.4, h = px * 1.1;
-      for (const [i, j] of [[0, 0], [0, -1], [0, 1], [-.5, 0], [.5, 0], [0, -2], [0, 2], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1], [-1, 0], [1, 0], [-.5, -2], [.5, -2], [-.5, 2], [.5, 2]]) { const x = x0 + i * w, y = y0 + j * h;
+    fit: for (const px of [full, full * .75, full * .55, 12].filter((v, i, a) => !i || v >= 12 && v < a[i - 1])) { const w = px * g.who.length * 1.4, h = px * 1.1;
+      for (const [i, j] of NUDGE) { const x = x0 + i * w, y = y0 + j * h;
         if ((i || j) && !within([x - w / 3, y - h / 3, x + w / 3, y + h / 3], g) || !claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
         out.push(`<a href="#${to}" aria-label="${g.who}，看它什么时候并进来"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); break fit; } } }
   if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {

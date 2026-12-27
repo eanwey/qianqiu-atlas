@@ -3,7 +3,7 @@ const FIRST = PERIODS[0].from, LAST = PERIODS[PERIODS.length - 1].to;
 const said = y => y < 0 ? `前 ${-y} 年` : `公元 ${y} 年`, brief = y => y < 0 ? `前${-y}` : y;
 let year = ERAS.sanguo.at;
 const periodOf = y => (era && PERIODS.find(p => p.era === era.id && p.from <= y && y <= p.to)) || PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代；正开着前一个朝代，就还算它
-$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}<s>年</s><u>起</u></small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
+$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}${{ 春秋: ' dz1', 战国: ' dz2' }[p.name] || ''}" title="${p.name}${{ 春秋: '（东周前半段）', 战国: '（东周后半段）' }[p.name] || ''}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}<s>年</s><u>起</u></small>${p.name === '战国' ? '<em aria-hidden="true">东周</em>' : ''}</button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
 const cells = [...$('ages').querySelectorAll('button')], knob = $('knob');
 const lastOf = i => PERIODS[i + 1] ? PERIODS[i + 1].from - 1 : PERIODS[i].to;
 const step = (y, d) => { const n = Math.min(LAST, Math.max(FIRST, y + d)); return n || Math.sign(d) || 1; };   // 没有公元 0 年
@@ -21,15 +21,15 @@ const lostLine = y => { const all = era?.id === periodOf(y).era ? lostAt(y) : []
   return all.length ? `。<button type="button" id="lost" title="看各国的年份和出处">${rival ? used.slice(4, -1) : used}${rival ? '' : [['已亡', '这一年已亡'], ['一度被灭', '这一年被灭'], ['还没有', '还没有'], ['已迁走', '已迁走'], ['还没迁来', '还没迁来']].filter(([w]) => list(w)).map(([w, t]) => `${t}：${list(w)}`).join('；')}</button>` : ''; };
 let lostKey = '';
 // 只动时间轴本身：滑块、年份框、说明
-// 时间轴上的大事：一件一个红点；挨得太近的合成一个大点，指着或点一下就列出是哪几件
+// 时间轴上的大事：只标正在看的这个朝代的，一件一条细竖线（全标出来太密）；挨得太近的合成一条粗的，指着或点一下就列出是哪几件
 let dotsAt = '', dots = [];
 function eventDots() {
   if (typeof EVENTS === 'undefined') return;
-  const box = $('ages'), key = box.scrollWidth + '/' + EVENTS.rows.length;
+  const box = $('ages'), now = periodOf(year).era, key = [box.scrollWidth, EVENTS.rows.length, now].join('/');
   if (key !== dotsAt) {   // 窗口宽窄变了、资料到齐了才重排
     dotsAt = key; $('evdots')?.remove(); dots = []; hideTip();
-    const all = EVENTS.rows.map(e => { const i = PERIODS.findIndex(p => p.era === e.era), c = cells[i], from = PERIODS[i].from; return { e, x: c.offsetLeft + 3 + (c.offsetWidth - 6) * Math.min(1, Math.max(0, (e.y[0] - from) / Math.max(1, lastOf(i) - from))) }; }).sort((a, b) => a.x - b.x);
-    for (const { e, x } of all) { const last = dots.at(-1); if (last && x - last.x < 9) last.list.push(e); else dots.push({ x, list: [e] }); }
+    const all = EVENTS.rows.filter(e => e.era === now).map(e => { const i = PERIODS.findIndex(p => p.era === e.era), c = cells[i], from = PERIODS[i].from; return { e, x: c.offsetLeft + 3 + (c.offsetWidth - 6) * Math.min(1, Math.max(0, (e.y[0] - from) / Math.max(1, lastOf(i) - from))) }; }).sort((a, b) => a.x - b.x);
+    for (const { e, x } of all) { const last = dots.at(-1); if (last && x - last.x < 5) last.list.push(e); else dots.push({ x, list: [e] }); }
     const layer = document.createElement('div'); layer.id = 'evdots'; layer.setAttribute('aria-hidden', 'true');   // 键盘和读屏用左栏的名单、搜索和“这一年”那行，那里都有
     for (const d of dots) {
       d.el = document.createElement('i'); d.el.className = d.list.length > 1 ? 'many' : ''; d.el.style.left = d.x + 'px';
@@ -48,7 +48,7 @@ function hideTip() { clearTimeout(tipTimer); $('evtip').hidden = true; }
 $('evtip').onpointerenter = () => clearTimeout(tipTimer);
 $('evtip').onpointerleave = e => { if (e.pointerType === 'mouse') tipTimer = setTimeout(hideTip, 250); };
 $('evtip').onclick = e => { if (e.target.closest('a')) hideTip(); };
-new ResizeObserver(() => eventDots()).observe($('ages'));   // 窗口变宽变窄：红点重排
+new ResizeObserver(() => eventDots()).observe($('ages'));   // 窗口变宽变窄：竖线重排
 function showTip(d) {
   clearTimeout(tipTimer);
   const tip = $('evtip'), time = $('time').getBoundingClientRect(), r = d.el.getBoundingClientRect();
