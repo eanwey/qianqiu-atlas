@@ -20,7 +20,7 @@ B.forEach((b,i)=>{ if(NEVER.includes(b.lu)){later.push([b.t,b.names[0][1],b.v,b.
  const h=cn(q.match(/[戸戶]([一二三四五六七八九十百千萬]+)/)?.[1]),k=cn(q.match(/口([一二三四五六七八九十百千萬]+)/)?.[1]),x=all.match(/縣([一二三四五六七八九十]+)[：:。，]/);
  const xq=x?all.slice(x.index,x.index+x[0].length).replace(/[：:。，]$/,''):'';
  const first=head.split('。')[0].slice(0,60);
- rows.push([idOf('bz-',slug[i]),b.lu,b.names,b.v,b.open||0,b.ss,b.seat,x?cn(x[1]):null,h,k,hu?'崇宁':q?'元丰':'',[first,q,xq].filter(Boolean),ss,b.sq&&b.seat&&b.sq.replace(/\s/g,'').includes(b.seat)?b.sq.replace(/^縣[一二三四五六七八九十]+[：:。]/,'').slice(0,24):'',at(F.at[b.t+'@'+b.lu])]);});
+ rows.push([idOf('bz-',slug[i]),b.lu,b.names,b.v,b.open||0,b.ss,b.seat,x?cn(x[1]):null,h,k,hu?'崇宁':q?'元丰':'',[first,first.includes(q)?'':q,xq].filter(Boolean).sort((a,b)=>all.indexOf(a)-all.indexOf(b)),ss,b.sq&&b.seat&&b.sq.replace(/\s/g,'').includes(b.seat)?b.sq.replace(/^縣[一二三四五六七八九十]+[：:。]/,'').slice(0,24):'',at(F.at[b.t+'@'+b.lu])]);});
 // 辽：同名的州在两道的，只收先出现的；头下军州和只有名字的不收
 const T=py('from opencc import OpenCC;c=OpenCC("t2s");r=[c.convert(x) for x in d]',L.map(l=>l.name)),TS=py('from pypinyin import lazy_pinyin;r=["".join(lazy_pinyin(x)) for x in d]',T.map(t=>t.replace(/^[上东中南西]京(?=..府)/,'').replace(/[州府军城]$/,'')));
 const SK=['頭下軍州','維州'],lr=[],TR={泽州:'澤州',锦州:'錦州',来州:'來州',迁州:'遷州',润州:'潤州',兴中府:'興中府'};
