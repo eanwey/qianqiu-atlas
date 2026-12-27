@@ -392,7 +392,8 @@ function drawMarks() {
     const open = room < 6 ? [] : SPOTS.map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
     if (future.length && s0.name === era.one?.name && [...capsNow(), ...units.filter(capNow).map(u => u.main)].some(c => c?.p && future.some(g => g.color && probe.isPointInPath(g.path, ...c.p, 'evenodd')))) continue;   // 皇帝在别家手里（汉末）：不写朝代的名字，写各家的
     if (future.length) { const mine = ([x, y]) => { const q = [(x * z - W * z / 2) / k + view.x, (y * z - H * z / 2) / k + view.y]; return probe.isPointInPath(s0.path, ...q, 'evenodd') && !future.some(g => probe.isPointInPath(g.path, ...q, 'evenodd')); }; for (let i = open.length; i--;) if (!mine(open[i])) open.splice(i, 1); }   // 别家占着的地方不写它的名字，挪到自己还有的地方
-    const spot = open.find(c => !hits(c[2], dots) && !hits(c[2], caps)) || open.find(c => !hits(c[2], caps));   // 先找不压圆点的地方；压着都城就不写，国名写在都城旁边
+    const press = b => dots.filter(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]).length, off = c => Math.hypot(c[0] - x0, c[1] - y0) / Math.max(1, s.r * k / z) + press(c[2]) * .3;
+    const spot = open.filter(c => !hits(c[2], caps)).sort((a, b) => off(a) - off(b))[0];   // 离正中越近越好，压着一个圆点等于挪开三成   // 先找不压圆点的地方；压着都城就不写，国名写在都城旁边
     if (!spot) continue;
     const [x, y] = spot;
     taken.push(spot[2]);
