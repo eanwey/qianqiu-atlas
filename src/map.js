@@ -481,8 +481,13 @@ function drawMarks() {
     for (let i = 0; i < 24; i++) { const q = [p[0] + ux * 25 * i, p[1] + uy * 25 * i];
       if (![[0, 0], [-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [-hw, 0], [hw, 0]].some(([dx, dy]) => r.states.some(s => probe.isPointInPath(s.path, q[0] + dx, q[1] + dy, 'evenodd')))) return q; }
     return p; };
-  if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year))) { const px = g.color ? Math.min(30, Math.max(14, g.r * k * .55)) : Math.min(24, Math.max(15, 60 * k)), [x, y] = at(g.at), w = px * g.who.length * 1.4, h = px * 1.1; const to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
-    if (claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) out.push(`<a href="#${to}" aria-label="${g.who}，看它什么时候并进来"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); }
+  if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year) || heirOf(s.name, year) === g.who)) {
+    const full = g.color ? Math.min(30, Math.max(14, g.r * k * .55)) : Math.min(24, Math.max(15, 60 * k)), [x0, y0] = at(g.at), to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
+    // 正中被别的字占了，就在它自己的范围里挪一点；还放不下就把字缩小
+    fit: for (const px of [full, full * .75, full * .55].filter((v, i) => !i || v >= 13)) { const w = px * g.who.length * 1.4, h = px * 1.1;
+      for (const [i, j] of [[0, 0], [0, -1], [0, 1], [-.5, 0], [.5, 0], [0, -2], [0, 2], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1], [-1, 0], [1, 0], [-.5, -2], [.5, -2], [-.5, 2], [.5, 2]]) { const x = x0 + i * w, y = y0 + j * h;
+        if ((i || j) && !within([x - w / 3, y - h / 3, x + w / 3, y + h / 3], g) || !claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
+        out.push(`<a href="#${to}" aria-label="${g.who}，看它什么时候并进来"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); break fit; } } }
   if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {
     const px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1, [x, y] = at(outside(name, p0, w / 2 / k, h / 2 / k));
     if (!claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;

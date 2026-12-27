@@ -18,7 +18,7 @@ from split import HERE, pts, split
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
 const {ERAS,HOLDS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS,HOLDS}')();
 const units={};for(const id in ERAS)units[id]=ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return {id:u.id,name:u.name,lon:s.lon,lat:s.lat,zhou:u.zhou,at:u.at,of:u.of,sub:u.sub}});
-console.log(JSON.stringify({units,holds:HOLDS,names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>u.name)]))}))"""
+console.log(JSON.stringify({units,holds:HOLDS,names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>[u.name,u.zhou])]))}))"""
 data = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
 units, HOLDS = data['units'], data['holds']
 at = lambda u: Point(*map(float, fwd(u['lon'], u['lat'])))
@@ -43,8 +43,11 @@ state = lambda name, st, snap=None: (lambda R: shape(R, next(s for s in R['state
 BORROW = {'dongjin': ['xijin'], 'nanbeichao': ['xijin'], 'sanguo': ['xijin']}
 # 没有查到今地的几个郡，分范围时要有个大概的位置：只用来分，网页上不标。鄯善、且末照今若羌、且末县，西海、河源照青海湖西和它的南面
 ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海郡': (99.4, 37.0), '河源郡': (99.9, 35.6)},
-         # 统万城、盛乐、仇池，西晋没有设郡或治所没有查到
-         'dongjin': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35), '武都郡': (105.6, 33.75)}}
+         'dongjin': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35)},
+         'nanbeichao': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35), '鄯善': (88.2, 39.0)}}   # 朔方、云中：统万城、盛乐，西晋没有设郡
+# 西晋这些郡的治所今地没有逐一核对，只取今沁阳、泾阳、耀州、许昌、襄阳、张掖、敦煌、天水、射洪、茂县、东平、陇西、成县一带
+XIJIN = {'河内郡': (112.94, 35.09), '扶风郡': (108.84, 34.53), '北地郡': (108.98, 34.91), '颍川郡': (113.85, 34.03), '襄阳郡': (112.15, 31.9), '张掖郡': (100.45, 38.93), '敦煌郡': (94.66, 40.14),
+         '天水郡': (105.72, 34.58), '广汉郡': (105.4, 30.9), '汶山郡': (103.85, 31.68), '东平国': (116.3, 35.95), '南安郡': (104.8, 34.9), '武都郡': (105.65, 33.75)}
 grids = {}
 
 
@@ -60,7 +63,8 @@ def grid(era, snap):
         own = [u for e in BORROW.get(era, [era]) for u in units[e]]
         if era == 'xihan':   # 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
             own = own + [u for u in units['qin'] if u['name'] == '闽中郡']
-        own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': ''} for n, p in ROUGH.get(era, {}).items()]
+        rough = {**ROUGH.get(era, {}), **(XIJIN if 'xijin' in BORROW.get(era, [era]) else {})}; have = {u['name'] for u in own}; zhou = dict(data['names']['xijin'])
+        own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': zhou.get(n) or ''} for n, p in rough.items() if n not in have]
         own = [u for u in own if x0 - 70 < at(u).x < x1 + 70 and y0 - 70 < at(u).y < y1 + 70]
         cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era == 'tang' else u['name']) for u in own], sys.argv[1]).items()}
         for s in R['states']:
@@ -83,7 +87,7 @@ def pick(era, snap, words):
         else:
             hit = [u[key] for u in own if u['name'] == w or u['id'] == w] or ([w] if w in cells else [])
         # 没有查到今地的郡分不出自己的一块，地方在邻郡那里：跳过
-        assert hit or any(w in data['names'][e] for e in BORROW.get(era, [era])) or w[0] == '@', f'{era} {snap}：没有“{w}”'
+        assert hit or any(w == n for e in BORROW.get(era, [era]) for n, _ in data['names'][e]) or w[0] == '@', f'{era} {snap}：没有“{w}”'
         got += [h for h in hit if h not in got]
     return got
 
