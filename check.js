@@ -82,12 +82,19 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
     addEvidence(`${id} 范围 ${r.name}`, r.ev);
   }
 }
+// 后来才得到的地方、各国里面分的州（map/realm/gains.js、parts.js）：年份在那个时期里，郡名和州名都在名单里
+{
+  const { GAINS, PARTS } = new Function(['gains', 'parts'].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();
+  for (const [id, list] of Object.entries(GAINS)) { const p = PERIODS.find(p => p.era === id), known = new Set([...ERAS[id].units.map(u => u.name), '西域', '闽中郡']); for (const g of list) need(g.y > p.from && g.y <= p.to && g.rings.length && g.jun.every(n => known.has(n)), `后来得到的地方 ${id} ${g.y} ${g.jun}：年份或郡名不对`); }
+  for (const [key, { parts }] of Object.entries(PARTS)) { const e = ERAS[key.replace(/\d+$/, '')], known = new Set(e.units.flatMap(u => [u.name, u.sub])); for (const p of parts) need(known.has(p.name) && p.rings.length, `分州 ${key} ${p.name}：名单里没有这个州`); }
+}
 // 各国的存亡：国名要在那个时期里，年份要落在那个时期里，每一条都有引文
 need(MORE.fates.say, '存亡的说明不全');
 for (const f of MORE.fates.rows) {
   const e = ERAS[f.era], p = PERIODS.find(p => p.era === f.era), inside = y => p && y >= p.from && y <= p.to + 60;
   need(e && [...e.units, ...e.groups, ...(e.notes || []).flatMap(n => n.names.map(name => ({ name })))].some(x => x.name === f.name), `存亡 ${f.era} ${f.name}：那个时期里没有这个国`);
   need(f.from || f.to || f.gaps || f.note, `存亡 ${f.name}：一条也没有`);
+  for (const [k, on] of [['won', f.to], ['was', f.from], ['held', f.gaps]]) if (f[k]) need(on && [...e.units, ...e.groups, ...(e.notes || []).flatMap(n => n.names.map(name => ({ name }))), ...Object.values(ERAS).flatMap(e => e.one || [])].some(x => x.name === f[k]), `存亡 ${f.name}：${k} 写的“${f[k]}”不在那个时期里，或没有对应的年份`);
   for (const [y, text, ev, grade] of [f.from, f.to].filter(Boolean)) { need(inside(y) && text && ev.length && (!grade || ['推定', '异说'].includes(grade)), `存亡 ${f.name} ${y}：年份不在这个时期，或没有写明`); addEvidence(`存亡 ${f.name} ${y}`, ev); }
   for (const [a, b, text, ev] of f.gaps || []) { need(a <= b && inside(a) && text && ev.length, `存亡 ${f.name} ${a}：年份不对`); addEvidence(`存亡 ${f.name} ${a}`, ev); }
   if (f.note) { need(f.note[0] && f.note[1].length, `存亡 ${f.name}：附注不全`); addEvidence(`存亡 ${f.name} 附注`, f.note[1]); }
@@ -198,7 +205,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 40], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
 for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name]), ...Object.values(MOVES).flat().flatMap(m => m.seat ? [m.seat.name] : [])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);
@@ -254,7 +261,7 @@ async function online() {
       need(c && Math.abs(c.latitude - s.lat) < 0.001 && Math.abs(c.longitude - s.lon) < 0.001, `${s.place}：坐标和维基数据不符`);
     }
   };
-  await Promise.all([load('zh.wikisource.org'), load('zh.wikipedia.org'), loadScans(), coords()]);
+  await Promise.all([load('zh.wikisource.org'), load('zh.wikipedia.org'), load('commons.wikimedia.org'), loadScans(), coords()]);
   // 几个时期共用的引文只查一遍
   for (const { where, src, quote } of new Map(quotes.map(q => [q.src + q.quote, q])).values()) {
     const page = text[SOURCES[src].rev];

@@ -8,6 +8,7 @@ const project = ({ lon, lat }) => { const a = cone * (lon - 105) * rad, r = rho(
 // 地形图覆盖的范围：x, y, 宽, 高（公里）
 const picture = (src, box) => { const img = new Image(); img.onload = () => draw(); img.src = src; return { img, box }; };
 const BOX = [-2650, -2300, 5300, 3950], bases = {};
+const OUT = [-5600, -3300, 11200, 6000], outers = {};   // 外围底图的范围，由 tools/map/outer.py 生成
 // 四套底图：素色、起伏、地形、卫星。用到哪套才载入哪套
 const folder = () => ({ flat: 'media/terrain/flat/', plain: 'media/terrain/plain/', color: 'media/terrain/', sat: 'media/terrain/sat/' })[show.base];
 const pale = () => show.base === 'flat' || show.base === 'plain';   // 浅底图：疆域用实色
@@ -49,42 +50,43 @@ for (const [name, d] of LAKES) {
 
 // 新朝没有单独的图：沿用西汉的疆域，合成一块。新朝改了州制，所以不画州界；西域照旧单列
 function asOne(R, name, color) {
+  if (R.base) return { ...R, edges: R.edges.map(([kind, d]) => [kind === '推' ? '' : kind, d]), states: [{ ...R.base, name, color }] };   // 秦：文件里本来就有整个的一片
   const west = R.states.filter(s => s.name === '西域'), keep = new Set(west.flatMap(s => s.rings.flat()).map(i => i < 0 ? ~i : i));
   return { ...R, edges: R.edges.map(([kind, d], i) => [kind === '州' ? keep.has(i) ? '界' : '' : kind, d]), states: [...west, { name, color, at: [640, -250], r: 700, rings: R.states.filter(s => s.name !== '西域').flatMap(s => s.rings), more: R.states.filter(s => s.name !== '西域').flatMap(s => s.more || []) }] };
 }
 // 疆域：哪个时期的 realm 文件不在，就不画哪个
 const REALMS = () => ({
-  donghan: typeof REALM === 'undefined' ? null : REALM,
+  donghan: typeof REALM === 'undefined' ? null : oneHue(REALM, '#c8553d', ['西域']),
   xihan: typeof REALM_XIHAN === 'undefined' ? null : oneHue(REALM_XIHAN, '#c8553d', ['西域']),
   xin: typeof REALM_XIHAN === 'undefined' ? null : asOne(REALM_XIHAN, '新', '#8fb86a'),
-  qin: typeof REALM_QIN === 'undefined' ? null : REALM_QIN,
+  qin: typeof REALM_QIN === 'undefined' ? null : oneHue({ ...REALM_QIN, base: REALM_QIN.states[0], states: REALM_QIN.states.slice(1) }, REALM_QIN.states[0].color),   // 第一片是整个秦，后面是各郡（tools/map/qinjun.py）
   sanguo: typeof REALM_SANGUO === 'undefined' ? null : REALM_SANGUO,
-  xijin: typeof REALM_XIJIN === 'undefined' ? null : REALM_XIJIN,
+  xijin: typeof REALM_XIJIN === 'undefined' ? null : oneHue(REALM_XIJIN, '#7568b8'),
   zhanguo: typeof REALM_ZHANGUO === 'undefined' ? null : REALM_ZHANGUO,
   chunqiu: typeof REALM_CHUNQIU === 'undefined' ? null : REALM_CHUNQIU,
   chuhan: typeof REALM_CHUHAN === 'undefined' ? null : REALM_CHUHAN,
   dongjin: typeof REALM_DONGJIN === 'undefined' ? null : REALM_DONGJIN,
   nanbeichao: typeof REALM_NANBEICHAO === 'undefined' ? null : REALM_NANBEICHAO,
-  sui: typeof REALM_SUI === 'undefined' ? null : REALM_SUI,
-  tang: typeof REALM_TANG === 'undefined' ? null : REALM_TANG,
+  sui: typeof REALM_SUI === 'undefined' ? null : { ...REALM_SUI, '609z': oneHue(REALM_SUI['609z'], '#d9925a') },
+  tang: typeof REALM_TANG === 'undefined' ? null : { ...REALM_TANG, 640: oneHue(REALM_TANG[640], '#d8a23c', ['羁縻州']) },   // 藩镇各管各的，仍然各用各的颜色
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
-// 统一的朝代：各州用同一种颜色的深浅，一眼看出是一国；相邻的两州不同深浅（两州共用一段界线，就是相邻）
-// 河流当时的名字：《水经》各篇的篇名（河水、江水、淮水……），汉水见《汉书·地理志》
+// 统一的朝代：各州用同一种颜色的深浅，一眼看出是一国；相邻的两州不同深浅（两州共用一段界线，就是相邻；没画界线的大概范围，中心离得近就算相邻）
+// 河流当时的名字。隋以前照《水经》各篇的篇名（河水、江水、淮水……），汉水见《汉书·地理志》；隋以后照《元和郡县图志》里的叫法，湘江、沅江没有查到不同的叫法，照写今名
 const OLD_RIVERS = { 黄河: '河水', 长江: '江水', 淮河: '淮水', 渭河: '渭水', 汾河: '汾水', 汉江: '汉水', 沅江: '沅水', 湘江: '湘水', 赣江: '赣水' };
-const OLD_RIVERS_IN = ['xihan', 'sanguo'];   // shortcut: 样图只在这两个时期用，主人点头后再推到其他时期
-const TONES = [['#fff', 52], ['#fff', 14], ['#fff', 34], ['#7a2a10', 10], ['#fff', 68]];
+const TANG_RIVERS = { 长江: '大江', 淮河: '淮水', 渭河: '渭水', 汾河: '汾水', 汉江: '汉水', 赣江: '赣水' };
+const TONES = [['#fff', 52], ['#fff', 14], ['#fff', 34], ['#000', 7], ['#fff', 68]];
 function oneHue(R, color, loose = []) {
   const near = R.states.map(s => new Set(s.rings.flat().map(i => i < 0 ? ~i : i))), tone = [];
   return { ...R, states: R.states.map((s, n) => {
-    const used = tone.filter((t, m) => [...near[m]].some(i => near[n].has(i)));
+    const used = tone.filter((t, m) => s.near ? s.near.includes(R.states[m].name) : R.rough ? Math.hypot(s.at[0] - R.states[m].at[0], s.at[1] - R.states[m].at[1]) < (s.r + R.states[m].r) * 1.4 : [...near[m]].some(i => near[n].has(i)));
     tone[n] = loose.includes(s.name) ? 4 : [0, 1, 2, 3].find(t => !used.includes(t)) ?? 0;
     return { ...s, color: mix(color, ...TONES[tone[n]]) };
   }) };
 }
 const mix = (a, b, share) => { const rgb = c => (c.length < 5 ? [...c.slice(1)].map(x => x + x) : c.match(/\w\w/g)).map(x => parseInt(x, 16)), to = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v + (to[i] - v) * share / 100).toString(16).padStart(2, '0')).join(''); };
-function buildRealm(R) {
+function buildRealm(R, zhou) {
   if (!R) return null;
   const line = d => { const p = []; for (let i = 0, x = 0, y = 0; i < d.length; i += 2) p.push([(x += d[i]) / 10, (y += d[i + 1]) / 10]); return p; };
   const lines = R.edges.map(e => line(e[1])), kinds = {};
@@ -97,7 +99,10 @@ function buildRealm(R) {
     return { ...s, path };
   });
   const rivers = (R.rivers || []).map(r => { const path = new Path2D(); trace(path, r.line); return { ...r, path }; });
-  return { kinds, states, rivers, rough: R.rough, fade: R.fade || 90, bbox };
+  // 各国里面分州（map/realm/parts.js）：推出来的大概范围，叠在国的颜色上分深浅
+  const parts = zhou?.parts.map(s => { const path = new Path2D(); for (const d of s.rings) { line(d).forEach((p, j) => j ? path.lineTo(...p) : path.moveTo(...p)); path.closePath(); } return { ...s, path }; });
+  if (zhou) { kinds.分 = new Path2D(); for (const d of zhou.edges) line(d).forEach((p, j) => j ? kinds.分.lineTo(...p) : kinds.分.moveTo(...p)); }
+  return { kinds, states, parts, rivers, rough: R.rough, fade: R.fade || 90, bbox };
 }
 
 // 一个时期有几张疆域图的（snaps），y 年用年份最近的那一张
@@ -105,11 +110,15 @@ function buildRealm(R) {
 const snapOf = (e, y) => e?.snaps?.reduce((a, b) => (b.from ? y >= b.from : Math.abs(b.at - y) < Math.abs(a.at - y)) ? b : a);
 // 每个时期第一次看到时才准备。main 是平时画的那一点：对照图集支持的一说，没有就用列在最前的一说
 const eras = {};
+const zhouParts = key => typeof PARTS === 'undefined' ? null : PARTS[key];
 function prepare(id) {
   return eras[id] ??= {
-    ...ERAS[id], id, realm: ERAS[id].snaps ? null : buildRealm(REALMS()[id]),
+    ...ERAS[id], id, realm: ERAS[id].snaps ? null : buildRealm(REALMS()[id], zhouParts(id)),
     // 一个时期有几张图的：每张各备一份。统一的朝代（one）另备合成一片的一份，远看时用
-    snaps: ERAS[id].snaps?.map(s => { const R = REALMS()[id]?.[s.at], one = ERAS[id].one; return { ...s, realm: buildRealm(REALMS()[id]?.[s.inner] || R), whole: R && one ? buildRealm(asOne(R, one.name, one.color)) : null }; }),   // inner：进去以后另画一张（唐的藩镇）
+    snaps: ERAS[id].snaps?.map(s => { const R = REALMS()[id]?.[s.at], one = ERAS[id].one; return { ...s, realm: buildRealm(REALMS()[id]?.[s.inner] || R, zhouParts(id + s.at)), whole: R && one ? buildRealm(asOne(R, one.name, one.color)) : null }; }),   // inner：进去以后另画一张（唐的藩镇）
+    mass: ERAS[id].one && !ERAS[id].snaps && REALMS()[id] ? buildRealm(asOne(REALMS()[id], ERAS[id].one.name, ERAS[id].one.color)) : null,   // 只有一张图的统一朝代：合成一片的那一份
+    // 后来才得到的地方（map/realm/gains.js）：没到那一年就不涂色，那里的郡也不画
+    gains: (typeof GAINS === 'undefined' ? null : GAINS[id])?.map(g => { const path = new Path2D(); for (const d of g.rings) { let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; i ? path.lineTo(x / 10, y / 10) : path.moveTo(x / 10, y / 10); } path.closePath(); } return { ...g, path }; }),
     posts: ERAS[id].posts?.map(p => ({ ...p, p: project(p) })),
     capital: ERAS[id].capital && [ERAS[id].capital].flat().map(c => ({ ...c, p: project(c) })),   // 都城可以不止一座，各有年份
     around: (ERAS[id].around || []).map(([name, lon, lat]) => [name, project({ lon, lat })]),
@@ -138,8 +147,10 @@ const density = () => Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.v
 // 最多放大到每公里几个像素。卫星图最细 200 米一格，再放大就糊，所以只到图上一格合屏幕 1.2 格为止
 const most = () => show.base === 'sat' ? 6 / Math.max(1, density()) : 9;
 function clamp(v) {
+  // 特别宽的窗口：往里收一点，不露出外围底图的边
+  const inOut = (v, a, size, view) => size * k < view ? v : Math.min(a + size - view / 2 / k, Math.max(a + view / 2 / k, v));
   const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view, before, after) => { const lo = a + (view / 2 - before) / k, hi = a + size - (view / 2 - after) / k; return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v)); };   // 图比窗口大：不露出图外（左栏和时间轴底下可以露，那里本来就看不见）；图比窗口小：整张图留在窗口里
-  return { k, x: hold(v.x, x, w, W, cover(), 0), y: hold(v.y, y, h, H, 0, H - base()) };
+  return { k, x: inOut(hold(v.x, x, w, W, cover(), 0), OUT[0], OUT[2], W), y: inOut(hold(v.y, y, h, H, 0, H - base()), OUT[1], OUT[3], H) };
 }
 function fit(pts, minSpan) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), left = cover(), low = base();
@@ -167,12 +178,24 @@ function hatch(k) {
 // 放得越大，色块越淡：图集比例小，边界误差有十几公里
 // 统一的朝代远看是一片、一个名字；放大、选了州或搜索时进到里面，看它的道和州
 const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !evented && view.k >= least() * 1.25;
-const seen = () => (!inside() && snapNow?.whole) || realm;
+const seen = () => (!inside() && (snapNow?.whole || era?.mass)) || realm;
 const isIslet = u => !!(era?.islets && realm && u.main && !realm.states.some(s => s.name === u.name) && !gone(u.name, year));   // 没有自己那片颜色的小国
+// y 年这片地是谁的：国还在就是它自己；亡了的、还没立的，照存亡表（MORE.fates）的 won、was、held 找下去；没有写的返回 null
+function heirOf(name, y, n = 0) {
+  const g = gone(name, y), f = g && fate(name), next = f && (g.word === '一度被灭' ? f.held : g.word === '还没有' ? f.was : f.won);
+  return !g || next === name ? name : next && n < 6 ? heirOf(next, y, n + 1) : null;
+}
+// 这一年还没得到的地方
+const notYet = () => era?.gains?.filter(g => year < g.y) || [];
+// 一国的颜色：这张图上没有它，就用它在同一时期别的图上的颜色
+const colorIn = name => [realm, ...(era.snaps || []).map(s => s.realm)].flatMap(r => r?.states || []).find(s => s.name === name)?.color || Object.values(ERAS).find(e => e.one?.name === name)?.one.color;   // 这一时期的图上都没有的（晋、隋）：用它自己那个朝代的颜色
 function drawRealm(k, realm = seen()) {
-  const strong = Math.min(1, Math.max(.35, 1.35 - k * .6));
+  const strong = Math.min(1, Math.max(.35, 1.35 - k * .6)), later = notYet();
+  ctx.save();
+  if (later.length) { const keep = new Path2D(); keep.rect(-1e5, -1e5, 2e5, 2e5); for (const g of later) keep.addPath(g.path); ctx.clip(keep, 'evenodd'); }
   for (const s of realm.states) {
-    ctx.fillStyle = gone(s.name, year) ? hatch(k) : s.color;   // 这一年还没有或已经亡了的国：不上色，画灰斜线。它的地方归了谁，图上不画
+    const heir = heirOf(s.name, year), color = heir === s.name ? s.color : heir && colorIn(heir);   // 这一年还没有或已经亡了的国：涂接手的那一国的颜色；出处没有写归了谁的，画灰斜线
+    ctx.fillStyle = color || hatch(k);
     if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出（一般 90 公里，楚汉 30 公里）
       const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4);
       // 淡出的边只画在所有颜色的外面：邻居之间不再互相压出一道深色
@@ -180,8 +203,8 @@ function drawRealm(k, realm = seen()) {
       const out = realm.outAll;
       if (pale()) ctx.globalCompositeOperation = 'multiply';
       ctx.globalAlpha = a; ctx.fill(s.path, 'evenodd');
-      if (gone(s.name, year)) { ctx.globalCompositeOperation = 'source-over'; continue; }   // 亡了的国不留彩色的边
-      ctx.save(); ctx.clip(out, 'evenodd'); ctx.strokeStyle = s.color; ctx.lineJoin = 'round'; ctx.globalAlpha = a / 6;
+      if (!color) { ctx.globalCompositeOperation = 'source-over'; continue; }   // 画斜线的不留彩色的边
+      ctx.save(); ctx.clip(out, 'evenodd'); ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.globalAlpha = a / 6;
       for (let i = 1; i <= 6; i++) { ctx.lineWidth = realm.fade / 3 * i; ctx.stroke(s.path); }
       ctx.restore(); ctx.globalCompositeOperation = 'source-over'; continue;
     }
@@ -190,19 +213,23 @@ function drawRealm(k, realm = seen()) {
     ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .55 * strong; ctx.fill(s.path, 'evenodd');
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
   }
+  // 各国里面分州：同一国的颜色分深浅
+  if (realm.parts) for (const p of realm.parts) { const t = ['rgba(255,255,255,.3)', '', 'rgba(255,255,255,.15)', 'rgba(0,0,0,.08)'][p.tone % 4]; if (t) { ctx.globalAlpha = pale() ? 1 : .5; ctx.fillStyle = t; ctx.fill(p.path, 'evenodd'); } }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // 落在别国颜色里的小国：不画范围，只在 drawMarks 里标都城、写国名
   ctx.globalAlpha = 1;
+  // 没得到的地方和已有的地方之间：补一条当时的边界。趁“没得到的地方不画”还管用时画，只露出靠已有这一侧的半条
+  const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; for (const g of later) ctx.stroke(g.path); } ctx.restore(); };
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
   if (pale()) {
-    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]);
-    ctx.setLineDash([]);
+    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
+    ctx.setLineDash([]); edge();
     return line;
   }
   line('州', 'rgba(255,255,255,.85)', 3.4); line('州', '#5b3a4a', 1.3, [7, 4]);
   line('界', 'rgba(255,255,255,.9)', 5); line('界', '#7b1f3a', 2.4);
-  line('推', 'rgba(255,255,255,.9)', 4); line('推', '#7b1f3a', 1.8, [6, 5]);   // 推出来的界线：虚线
-  ctx.setLineDash([]);
+  line('分', 'rgba(255,255,255,.9)', 1.6, [5, 4]); line('推', 'rgba(255,255,255,.9)', 4); line('推', '#7b1f3a', 1.8, [6, 5]);   // 推出来的界线：虚线
+  ctx.setLineDash([]); edge();
   return line;
 }
 
@@ -213,7 +240,7 @@ const focusZhou = p => {
 };
 // 打开一个时期先看哪里：整片疆域都落在资料栏右边、时间轴上面、右边那列按钮左边。没有疆域图的时期看全图
 const whole = () => {
-  const b = (snapNow?.whole || realm)?.bbox,   // 不用 seen()：它要问 inside()，inside() 又要问这里
+  const b = (snapNow?.whole || era?.mass || realm)?.bbox,   // 不用 seen()：它要问 inside()，inside() 又要问这里
    left = cover(), low = base(), k0 = least0();
   if (!b || W < 700) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
   const top = 12, right = 64, pad = 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
@@ -230,9 +257,11 @@ function drawLand() {
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.x * k), dpr * (H / 2 - view.y * k));
   ctx.imageSmoothingQuality = 'high';
   // 图比窗口窄时会露出图外：图外一律是纸色，图的四周画一圈图廓线，像一张印出来的图（底图资料只到这里）
-  ctx.fillStyle = '#e6dfd0'; ctx.fillRect(BOX[0] - 9000, BOX[1] - 9000, BOX[2] + 18000, BOX[3] + 18000);
-  ctx.fillStyle = '#4a3d31'; ctx.fillRect(BOX[0] - 6 / k, BOX[1] - 6 / k, BOX[2] + 12 / k, BOX[3] + 12 / k);
-  ctx.fillStyle = '#e6dfd0'; ctx.fillRect(BOX[0] - 4 / k, BOX[1] - 4 / k, BOX[2] + 8 / k, BOX[3] + 8 / k);
+  ctx.fillStyle = '#e6dfd0'; ctx.fillRect(OUT[0] - 9000, OUT[1] - 9000, OUT[2] + 18000, OUT[3] + 18000);
+  ctx.fillStyle = '#4a3d31'; ctx.fillRect(OUT[0] - 6 / k, OUT[1] - 6 / k, OUT[2] + 12 / k, OUT[3] + 12 / k);
+  ctx.fillStyle = '#e6dfd0'; ctx.fillRect(OUT[0] - 4 / k, OUT[1] - 4 / k, OUT[2] + 8 / k, OUT[3] + 8 / k);
+  // 窗口比图宽或比图高：四周用粗一些的外围底图补上，看得到时才载入
+  if (view.x - W / 2 / k < BOX[0] || view.x + W / 2 / k > BOX[0] + BOX[2] || view.y - H / 2 / k < BOX[1] || view.y + H / 2 / k > BOX[1] + BOX[3]) { const o = outers[folder()] ??= picture(folder() + 'outer.webp', OUT); if (o.img.naturalWidth) ctx.drawImage(o.img, ...OUT); }
   ctx.save(); ctx.beginPath(); ctx.rect(...BOX); ctx.clip();   // 图以外不画
   if (base0().img.naturalWidth) ctx.drawImage(base0().img, ...BOX);
   const near = Math.min(1, Math.max(0, (k - .3) / .15));
@@ -299,6 +328,8 @@ const chief = u => !(era.caps || era.tint || era.capZhou && !era.chief) || !!era
 const tintOf = u => chief(u) || !realm ? '' : (realm.states.find(s => s.name === stateOf(u)) || (realm.rough || isIslet(u) ? null : homeOf(u)))?.color || '';   // 这个国在图上的颜色；没画范围的国没有颜色，方框是深色
 // 统一的朝代这一年叫什么（唐在 690—705 年叫周）
 const oneName = () => era.one.alt?.find(([a, b]) => a <= year && year <= b)?.[2] || era.one.name;
+// 记在时期上的都城（京城洛阳……）点开看什么：治所就在那里的郡；没有这样的郡就看朝代简介
+const capHref = c => { const near = units.filter(u => u.main).map(u => [Math.hypot(u.main.p[0] - c.p[0], u.main.p[1] - c.p[1]), u]).sort((a, b) => a[0] - b[0])[0]; return near && near[0] < 25 ? near[1].id : era.one && noteOf(era.one.name) ? noteId(era.one.name) : ''; };
 function drawMarks() {
   const { k } = view, { z, W, H, at } = lens(), out = [], taken = [], left = cover() / z, low = base() / z, box = $('map').getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
@@ -315,15 +346,24 @@ function drawMarks() {
   const spots = u => u.id === picked ? u.pts : u.main ? [u.main] : [];   // 点开了才画出各种说法
   const dotBox = (s, u) => { const [x, y] = at(s.p), r = u && rankOf(u) === 1 ? 12 : far ? 6 : 8; return [x - r, y - r, x + r, y + r]; };
   // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
-  const absent = u => era.snaps && u.id !== picked && !matches?.has(u.id) && (u.out || gone(stateOf(u), year));
+  // 只有一张图的时期：亡了的国自己的那一点也不画；它的州郡归了别国，照画
+  const future = notYet();
+  const absent = u => u.id !== picked && !matches?.has(u.id) && (future.some(g => g.jun.includes(u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
   // 州名：字随州的大小变，太小或放得太大就不写
   const eraCaps = capsNow().map(c => { const [cx, cy] = at(c.p); return [cx - 8, cy - 8, cx + 10 + 16 * c.name.length, cy + 8]; });
-  const nameStates = () => { const dots = era?.flat ? units.filter(u => u.main && rankOf(u) < 3 && !absent(u)).map(u => dotBox(u.main, u)) : [], caps = units.filter(u => u.main && capNow(u)).map(u => { const [x, y] = at(u.main.p), w = 16 * u.seat.name.length + 8, [dx, , ax] = LABEL[u.label] || LABEL.e, x1 = x + dx + ax * w; return [Math.min(x - 11, x1), y - 13, Math.max(x + 11, x1 + w), y + 13]; }), hits0 = 0, hits = (b, on) => on.concat(eraCaps).some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); if (realm && show.realm && k < 1.6) for (const s0 of seen().states) {
+  const zoned = !!seen()?.states[0]?.near;   // 秦：每一片就是一个郡，大字写郡名，圆点旁只写治所
+  const nameStates = () => { const dots = era?.flat || zoned ? units.filter(u => u.main && rankOf(u) < 3 && !absent(u)).map(u => dotBox(u.main, u)) : [], caps = units.filter(u => u.main && capNow(u)).map(u => { const [x, y] = at(u.main.p), w = 16 * u.seat.name.length + 8, [dx, , ax] = LABEL[u.label] || LABEL.e, x1 = x + dx + ax * w; return [Math.min(x - 11, x1), y - 13, Math.max(x + 11, x1 + w), y + 13]; }), hits0 = 0, hits = (b, on) => on.concat(eraCaps).some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); if (realm && show.realm && k < 1.6) for (const s0 of seen().states) {
     if ((inn || evented) && s0.name === era.one?.name) continue;   // 已经在里面，或正看一件大事：不再写朝代的大名字
-    const whole = !inn && s0.name === era.one?.name, s = whole ? { ...s0, name: oneName() } : s0;
+    if (future.some(g => probe.isPointInPath(g.path, ...s0.at, 'evenodd'))) continue;   // 这一年还没得到
+    const whole = !inn && s0.name === era.one?.name, heir = !whole && gone(s0.name, year) && heirOf(s0.name, year), all = seen().states;
+    // 接手的国不在这张图上（例如 488 年的图，502 年齐换成了梁）：就写它的名字，写在最大的那一片上；在图上的，这里不再写旧国名：写了像是还在
+    const renamed = heir && heir !== s0.name && !all.some(t => t.name === heir) && colorIn(heir);
+    if (heir && heir !== s0.name && !renamed) continue;
+    if (renamed && all.some(t => t.r > s0.r && heirOf(t.name, year) === heir)) continue;
+    const s = whole ? { ...s0, name: oneName() } : renamed ? { ...s0, name: heir } : s0;
     const gap = s.name.startsWith('未归');   // 不是史书上的名字，是本站资料的缺口：字小，不和真的镇名争
-    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(seen().states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
-    const p = whole ? { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }), w = px * (s.name.length + .5), h = px * 1.35;
+    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, seen().states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const p = whole ? { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }) || (renamed && (id => id && { id, name: s.name, note: 1 })(Object.keys(ERAS).find(id => ERAS[id].one?.name === s.name))), w = px * (s.name.length + .5), h = px * 1.35;
     // 正中被资料栏、图例挡住，或压着都城的圆点（战国、春秋）：在疆域里挪一挪
     const open = room < 6 ? [] : SPOTS.map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
     const spot = open.find(c => !hits(c[2], dots) && !hits(c[2], caps)) || open.find(c => !hits(c[2], caps));   // 先找不压圆点的地方；压着都城就不写，国名写在都城旁边
@@ -331,10 +371,10 @@ function drawMarks() {
     const [x, y] = spot;
     taken.push(spot[2]);
     written.add(s.name);
-    const text = `<text class="halo t州${gone(s.name, year) ? ' gone' : ''}${noted === s.name ? ' on' : ''}" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${s.name}</text>`;
-    out.push(p ? `<a href="#${p.id}" ${p.enter ? ' data-enter="1"' : ''} aria-label="${p.name}${p.enter ? `，进去看${era.top}的${groups.length > 1 ? groups[1].name.slice(-1) : ''}和${era.unit}` : p.count ? `，${p.count} 个${era.unit}` : p.note ? '，看介绍' : ''}"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
+    const text = `<text class="halo t州${gone(s0.name, year) && !heir ? ' gone' : ''}${noted === s.name ? ' on' : ''}" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${s.name}</text>`;
+    out.push(p ? `<a href="#${p.id}" ${p.enter ? ' data-enter="1"' : ''} aria-label="${p.name}${p.enter ? `，进去看${era.one.name}的${snapNow?.part || era.one.part ? (snapNow?.part || era.one.part) + '和' : ''}${era.unit}` : p.count ? `，${p.count} 个${era.unit}` : p.note ? '，看介绍' : ''}"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
   } };
-  if ((far || era?.one) && !era?.flat) nameStates();
+  if ((far || era?.one || zoned) && !era?.flat) nameStates();
 
   // 选中的都城上下要写名字和今地，国名先让开
   const mine = units.find(u => u.id === picked)?.main, room = mine && (([x, y]) => [x - 75, y - 40, x + 75, y + 34])(at(mine.p));
@@ -373,7 +413,7 @@ function drawMarks() {
     if (!on && rank === 3 && !free(dotBox(u.main))) return '';
     if (!on && !(capNow(u) && chief(u)) && shown.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < q[2])) { unbox(u); return ''; }   // 压在更要紧的圆点上，会把名字认错：放大了再画
     if (!on && several && mine0.some(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) < 16)) return '';   // 被选中的那一说盖住了
-    const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) ? 'gone' : '', 'r' + rank, busy && !on && rank > 1 ? 'busy' : ''].join(' ');
+    const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) && !heirOf(stateOf(u), year) ? 'gone' : '', 'r' + rank, busy && !on && rank > 1 ? 'busy' : ''].join(' ');
     // 实心：平时画的那一点；空心：其他说法。最要紧的一等外面多一圈
     const r = on ? 8 : busy && rank > 1 ? 3.6 : [0, 7, far ? 4.5 : 6, far ? 3.5 : 4.5][rank];
     const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/>${capNow(u) && seen[i] === u.main ? capMark(x, y, 1.1, 'dot', tintOf(u), !chief(u) && !!(era.chief || era.capZhou)) : ''}${capNow(u) ? '' : rank === 1 && seen[i] === u.main ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 4.5}"/>` : ''}${capNow(u) && seen[i] === u.main ? '' : `<circle class="dot ${seen[i] === u.main ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${r}"/>`}`).join('');
@@ -431,7 +471,7 @@ function drawMarks() {
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord(u)}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
   }).reverse().join('') + (mine && performance.now() - pulseAt < 2500 ? (([x, y]) => `<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`)(at(mine.p)) : '');
 
-  if (!far && !era?.one && !era?.flat) nameStates();
+  if (!far && !era?.one && !era?.flat && !zoned) nameStates();
   for (const [x, y, place, maybe] of todays) { const t = `（${maybe ? '一说' : ''}${/^原|故城|遗址/.test(place) ? '' : '今'}${place.replace(/（.*?）/g, '')}）`, w = t.length * 11; if (t.length < 14 && claim([x - w / 2, y, x + w / 2, y + 13])) out.push(`<text class="halo ttoday" text-anchor="middle" x="${x}" y="${y + 10}">${t}</text>`); }
   // 四周的族名不能压在别人的疆域上：字的四角和中心有一处落在某一片颜色里，就顺着离开疆域中心的方向往外挪，一次 25 公里
   const outside = (name, p, hw, hh) => { const r = realm && show.realm && !realm.rough && seen(), b = r?.bbox; if (!b) return p;
@@ -439,6 +479,8 @@ function drawMarks() {
     for (let i = 0; i < 24; i++) { const q = [p[0] + ux * 25 * i, p[1] + uy * 25 * i];
       if (![[0, 0], [-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [-hw, 0], [hw, 0]].some(([dx, dy]) => r.states.some(s => probe.isPointInPath(s.path, q[0] + dx, q[1] + dy, 'evenodd')))) return q; }
     return p; };
+  if (show.realm && k < 1.3) for (const g of future) if (g.who) { const px = Math.min(24, Math.max(15, 60 * k)), [x, y] = at(g.at), w = px * g.who.length * 1.4, h = px * 1.1; const to = eventsOf(era.id).find(e => e.name.includes(g.who))?.id || noteId(era.one.name);   // 点了看吞并它的那件大事；没有这件事就看朝代简介
+    if (claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) out.push(`<a href="#${to}" aria-label="${g.who}，看它什么时候并进来"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); }
   if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {
     const px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1, [x, y] = at(outside(name, p0, w / 2 / k, h / 2 / k));
     if (!claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
@@ -472,7 +514,7 @@ function drawMarks() {
   for (const p of evented ? [] : era?.posts || []) if (p.y[0] <= year && year <= p.y[1] && !(inn && p.id)) { const [x, y] = at(p.p), w = 14 * p.name.length + 4, right = x + 9 + w < W - 4, x0 = right ? x + 9 : x - 9 - w;
     if (!claim([Math.min(x - 7, x0), y - 10, Math.max(x + 7, x0 + w), y + 10])) continue;
     out.push(`<a href="#${p.id || noteId(p.name)}" class="post${noted === p.name ? ' on' : ''}" aria-label="${p.name}，看介绍"><rect class="hit" x="${Math.min(x - 8, x0)}" y="${y - 11}" width="${w + 18}" height="22"/><path class="postm" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/><text class="pname halo" font-size="14" x="${x0}" y="${y + 5}">${p.name}</text></a>`); }
-  for (const c of capsNow()) { const [cx, cy] = at(c.p); out.push(`${capMark(cx, cy)}<text class="place halo" x="${cx + 12}" y="${cy + 5}">${c.name}</text>`); }   // 都城一定画，不管旁边有什么字
+  for (const c of capsNow()) { const [cx, cy] = at(c.p); const to = capHref(c), body = `${capMark(cx, cy)}<text class="place halo" x="${cx + 12}" y="${cy + 5}">${c.name}</text>`; out.push(to ? `<a href="#${to}" aria-label="${c.name}，看介绍"><rect class="hit" x="${cx - 12}" y="${cy - 12}" width="${28 + 16 * c.name.length}" height="24" rx="5"/>${body}</a>` : body); }   // 都城一定画，不管旁边有什么字
 
   const word = (cls, text, x, y, w, h, extra = '', say = text, pad = cls.startsWith('t河') ? 9 : 0) => claim([x - w / 2 - pad, y - h / 2 - pad, x + w / 2 + pad, y + h / 2 + pad]) && out.push((t => cls === 't岸' ? t : `<a href="#nat-${text}" class="nat${citied === '~' + text ? ' on' : ''}" aria-label="${text}，看它旁边有哪些地方"><rect class="hit" x="${x - text.length * 8}" y="${y - 10}" width="${text.length * 16}" height="20" ${extra}/>${t}</a>`)(`<text class="halo ${cls}" text-anchor="middle" x="${x}" y="${y + h * .3}" ${extra}>${say}</text>`));
   if (realm && show.realm && k > .2) for (const { name, at: [x, y, ang] } of realm.rivers) {
@@ -494,8 +536,8 @@ function drawMarks() {
         if (last && Math.hypot(a - last[0], b - last[1]) < 420) continue;
         const w = name.length * 13 + 6, c = Math.abs(Math.cos(ang * rad)), s = Math.abs(Math.sin(ang * rad));
         // 黄河出荥阳以后改过道，今天的河道不是当时的“河水”，照写今名
-        const old = OLD_RIVERS_IN.includes(era?.id) && !(name === '黄河' && x > 800) && OLD_RIVERS[name];
-        if (word('t河', name, a, b, w * c + 14 * s, w * s + 14 * c, `transform="rotate(${ang} ${a} ${b})"`, old || (name === '黄河' && OLD_RIVERS_IN.includes(era?.id) ? '今黄河' : name))) last = [a, b];
+        const lower = name === '黄河' && x > 800, old = era && !lower && (year < 581 ? OLD_RIVERS : TANG_RIVERS)[name];
+        if (word('t河', name, a, b, w * c + 14 * s, w * s + 14 * c, `transform="rotate(${ang} ${a} ${b})"`, old || (lower && era ? '今黄河' : name))) last = [a, b];
       }
     }
     // 图集画的古海岸和今天的海岸之间：今天是陆地，疆域没有涂到。就地写一句，免得看成画错了

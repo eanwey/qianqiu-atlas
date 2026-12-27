@@ -195,6 +195,7 @@ button:active { filter: brightness(.9); }
 .key i.k1 { margin: 0 8px 0 3px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.6px var(--main); }
 .key i.k3 { width: 7px; height: 7px; margin-left: 2px; vertical-align: 1px; }
 .key i.k0 { opacity: .42; }
+.key i.khatch { border-radius: 2px; border-color: #6f6f6f; background: repeating-linear-gradient(135deg, #6f6f6f 0 1.5px, #fff 1.5px 4px); }
 .key i.kev { background: none; border: 2.5px solid #a8140b; box-sizing: border-box; }
 #keyMore summary { color: var(--link); cursor: pointer; font-size: 12px; }
 #keyMore p + p { margin-top: 3px; }

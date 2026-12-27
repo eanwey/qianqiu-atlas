@@ -104,7 +104,14 @@ function setYear(y) {
   showPanel(); $('body').scrollTop = 0;
   if (roamed) draw(); else go(target());
 }
-const jump = i => { setYear(ERAS[PERIODS[i].era]?.at ?? PERIODS[i].from); if (wait) wait = () => jump(i); };
+// 点时间轴上的一个时期：总是先看整片，不管原来放大到多少（拖时间轴、按早一年晚一年时照旧不动画面，方便盯着一个地方看）
+const jump = i => {
+  const id = PERIODS[i].era;
+  roamed = false; viewBefore = null;
+  if (!ERAS[id]) { setYear(PERIODS[i].from); if (wait) wait = () => jump(i); return; }   // 没有资料的，或还没载入的：到了再来
+  wait = null; setEra(id); mark(ERAS[id].at);   // 不能只换年份：280 年既在三国里也在西晋里，会留在原来的时期
+  address(home0()); showPanel(); $('body').scrollTop = 0; go(target());
+};
 cells.forEach((c, i) => { c.onclick = e => { if (!e.detail) jump(i); }; });   // 键盘按下；鼠标和手指在下面处理
 let grip = null;
 $('ages').addEventListener('pointerdown', e => {

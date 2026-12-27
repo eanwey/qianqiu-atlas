@@ -386,7 +386,7 @@ Object.assign(SOURCES, {
   };
   addEra('xijin', {
     name: '西晋', at: 280, when: '公元 280 年前后', intro: '西晋十九州，172 个郡国，公元 280 年前后',
-    top: '十九州', unit: '郡国', city: '县', capital: [{ name: '京城洛阳', lon: 112.6183, lat: 34.71948, on: [[266, 311]] }, { name: '长安', lon: 108.85863, lat: 34.30502, on: [[313, 316]] }],
+    top: '十九州', unit: '郡国', city: '县', one: { name: '西晋', color: '#8a7fc4', part: '州' }, capital: [{ name: '京城洛阳', lon: 112.6183, lat: 34.71948, on: [[266, 311]] }, { name: '长安', lon: 108.85863, lat: 34.30502, on: [[313, 316]] }],
     atlas: atlasOf('《西晉統一圖》', '第 25—26 页'),
     shared: {
       count: {

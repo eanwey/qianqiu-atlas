@@ -11,11 +11,12 @@ const MUSIC = [
   try { mem = JSON.parse(localStorage.getItem('music') || '{}'); } catch {}
   let i = mem.i % MUSIC.length || 0;
   const keep = () => { try { localStorage.setItem('music', JSON.stringify({ on: audio && !audio.paused, i, vol: +$('mVol').value })); } catch {} };
+  let open = false;   // 展开着没有。收起来音乐照放；再点音符又展开
   const shown = () => {
     const on = !!audio && !audio.paused, t = MUSIC[i];
-    $('mPlay').setAttribute('aria-pressed', on); $('mPlay').setAttribute('aria-label', say(on ? '暂停音乐' : '播放音乐')); $('mPlay').title = say(on ? '暂停' : '音乐');
-    $('mIcon').setAttribute('d', on ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M6 12.5a2 2 0 1 1-1.2-1.8V3.2l7-1.4v8.9a2 2 0 1 1-1.2-1.8V4.6L6 5.5z');
-    $('mMore').hidden = !audio; $('mInfo').textContent = say(t.label);   // 按钮上写“哪一类第几首 · 原题”，四首一眼分得开
+    $('mPlay').setAttribute('aria-pressed', on); $('mPlay').setAttribute('aria-label', say(!on ? '播放音乐' : open ? '暂停音乐' : '展开音乐')); $('mPlay').title = say(!on ? '音乐' : open ? '暂停' : '正在放音乐，点开');
+    $('mIcon').setAttribute('d', on && open ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M6 12.5a2 2 0 1 1-1.2-1.8V3.2l7-1.4v8.9a2 2 0 1 1-1.2-1.8V4.6L6 5.5z');
+    $('mMore').hidden = !open; if (!open) { $('mAbout').hidden = true; $('mInfo').setAttribute('aria-expanded', false); } $('mInfo').textContent = say(t.label);   // 按钮上写“哪一类第几首 · 原题”，四首一眼分得开
     $('mAbout').innerHTML = say(`<b>${t.title}</b>${t.orig ? `（${t.orig}）` : ''}<br>第 ${MUSIC.indexOf(t) + 1} 首，共 ${MUSIC.length} 首<br>${t.by}<br><a href="${t.page}" target="_blank" rel="noopener">录音来源</a> · ${t.lic} · 本站转成了 mp3`);
   };
   const play = () => {
@@ -26,7 +27,8 @@ const MUSIC = [
     return audio.play();
   };
   $('mVol').value = mem.vol ?? .6;
-  $('mPlay').onclick = () => { audio && !audio.paused ? audio.pause() : play().catch(() => {}); };
+  $('mPlay').onclick = () => { const on = audio && !audio.paused; if (on && open) { open = false; audio.pause(); } else { open = true; on ? shown() : play().catch(() => {}); } };   // 暂停就收回成一个音符
+  $('mShut').onclick = () => { open = false; shown(); $('mPlay').focus(); };
   $('mNext').onclick = () => { i = (i + 1) % MUSIC.length; play().catch(() => {}); };
   $('mVol').oninput = () => { if (audio) audio.volume = +$('mVol').value; keep(); };
   $('mInfo').onclick = () => { $('mAbout').hidden = !$('mAbout').hidden; $('mInfo').setAttribute('aria-expanded', !$('mAbout').hidden); };

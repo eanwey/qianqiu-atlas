@@ -66,7 +66,7 @@ for (const r of TANG_ZHOU.rows) if (r[14] && typeof r[14][0] === 'number') SOURC
     };
   });
   const ZNOTE = '《元和郡县图志》写的这一镇的理所和所管的州；本站把《旧唐书》的州照这份名单归到镇下。名单里有、《旧唐书》没有单列户口的州，下面没有。';
-  const ZHEN = [...TANG_ZHOU.zhen.map(([name, full, seat, v, , q, q2], i) => ({ name, id: `tang-zhen-${i + 1}`, count: ZHOU.filter(u => u.at[813] === name).length, say: `${full}，元和年间（806—820 年）理所在${seat}。图上这一镇的颜色只是大概范围：把每一处算给离它最近的、查到今地的州，再把同一镇的州并成一片，所以边缘是模糊的，不画界线。`, text: `${q}。……${q2}`, src: 'yh' + v, note: ZNOTE })),
+  const ZHEN = [...TANG_ZHOU.zhen.map(([name, full, seat, v, , q, q2], i) => ({ name, id: `tang-zhen-${i + 1}`, count: ZHOU.filter(u => u.at[813] === name).length, say: `${full}，元和年间（806—820 年）理所在${seat}。图上这一镇的颜色只是大概范围：把每一处算给最容易走到的、查到今地的州，再把同一镇的州并成一片，所以边缘是模糊的，不画界线。`, text: `${q}。……${q2}`, src: 'yh' + v, note: ZNOTE })),
     { name: OTHER, id: 'tang-zhen-0', count: ZHOU.filter(u => u.at[813] === OTHER).length, say: '这些州在元和年间属哪个镇，本站还没有查到可以逐字引用的出处：《元和郡县图志》有六卷已经失传（幽州、淮南、荆南、容管等都在里面），京兆府、河南府一带原书也没有写属哪个镇。' }];
   const DNOTE = '《旧唐书·地理志》开头讲十道的一段。道在唐朝前期是监察区，不是一级官府；哪个州属哪个道，照《旧唐书·地理志》的编排。';
   const DTEXT = '始于山河形便，分為十道：一曰關內道，二曰河南道，三曰河東道，四曰河北道，五曰山南道，六曰隴右道，七曰淮南道，八曰江南道，九曰劍南道，十曰嶺南道';

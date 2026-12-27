@@ -71,6 +71,8 @@
     $('runIcon').setAttribute('d', timer ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M4 2.5l9 5.5-9 5.5z');
   };
   const stop = () => { clearTimeout(timer); timer = 0; shown(); };
+  // 点网站名：回到刚打开时的样子（默认的时期和年份，什么都没选）
+  for (const a of document.querySelectorAll('[data-home]')) a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); stop(); $('q').value = ''; matches = null; $('found').textContent = ''; history.pushState(null, '', location.pathname + location.search); fold(false); if (era?.id === 'sanguo') mark(ERAS.sanguo.at); viewBefore = null; pick(); };
   function tick() {
     const n = +pace.value, wait = Math.max(100, 1000 / n);   // 一秒最多换 10 次，再快就一次跨几年
     const p = periodOf(year);

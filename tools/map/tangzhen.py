@@ -1,8 +1,8 @@
 """唐元和年间各镇的大概范围：写进 map/realm/tang.js 的 "813z"。
-藩镇的界线没有可靠的图可以照描。做法和楚汉一样：把 813 年图上的唐朝疆域里的每一处，算给离它最近的、已经查到今地的州，
+藩镇的界线没有可靠的图可以照描。做法和楚汉一样：把 813 年图上的唐朝疆域里的每一处，算给最容易走到的、已经查到今地的州（split.py），
 一个镇的几个州并成一片。没有查到今地的州，它的地方会算给邻州；《元和郡县图志》没有写属哪个镇的州并成“未归镇的州”。
-结果只是大概范围，网页画成边缘模糊的色块，不画界线。改了州的今地或归属以后再跑：python tools/map/tangzhen.py     需要 node、numpy、shapely
-隋的九州也用这个办法（《隋书·地理志》的九州没有界线可描）：python tools/map/tangzhen.py sui   写进 map/realm/sui.js 的 "609z"。
+结果只是大概范围，网页画成边缘模糊的色块，不画界线。改了州的今地或归属以后再跑：python tools/map/tangzhen.py S     S 同 split.py；需要 node 和 split.py 要的那些
+隋的九州也用这个办法（《隋书·地理志》的九州没有界线可描）：python tools/map/tangzhen.py S sui   写进 map/realm/sui.js 的 "609z"。
 """
 import json
 import os
@@ -10,14 +10,15 @@ import re
 import subprocess
 import sys
 import numpy as np
-from shapely import make_valid, voronoi_polygons
-from shapely.geometry import MultiPoint, Point, Polygon, box
+from shapely import make_valid
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 from proj import fwd
+from split import split
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 时期、所照的那张图、写进去的键、每个单位归哪一片
-ERA, AT, KEY, PART = ('sui', '609', '609z', 'u.zhou') if sys.argv[1:] == ['sui'] else ('tang', '813', '813z', 'u.at&&u.at[813]')
+ERA, AT, KEY, PART = ('sui', '609', '609z', 'u.zhou') if sys.argv[2:] == ['sui'] else ('tang', '813', '813z', 'u.at&&u.at[813]')
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
 const X=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
 console.log(JSON.stringify(X.ERAS.%s.units.filter(u=>!u.cap&&(%s)&&u.now.spots[0]&&u.now.spots[0].lon!==undefined).map(u=>[u.id,%s,u.now.spots[0].lon,u.now.spots[0].lat])))""" % (ERA, PART, PART)
@@ -45,11 +46,7 @@ for uid, zhen, lon, lat in units:   # 同一个坐标上有两个州（今地是
     while any(p.distance(q) < .5 for q, _ in seat.values()):
         p = Point(p.x + 3, p.y)
     seat[uid] = (p, zhen)
-parts = {}
-for cell in voronoi_polygons(MultiPoint([p for p, _ in seat.values()]), extend_to=box(-4000, -4000, 4000, 4000)).geoms:
-    zhen = next(z for p, z in seat.values() if cell.contains(p))
-    parts.setdefault(zhen, []).append(cell.intersection(tang))
-shapes = {z: unary_union(c).simplify(2) for z, c in parts.items()}
+shapes = {z: c.intersection(tang).simplify(.5) for z, c in split(tang, list(seat.values()), sys.argv[1]).items()}
 OTHER = '未归镇的州'
 names = [z for z in shapes if z != OTHER]
 near = {a: [b for b in names if b != a and shapes[a].distance(shapes[b]) < 1] for a in names}

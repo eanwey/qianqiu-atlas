@@ -53,7 +53,7 @@ function listView() {
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
   if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p).filter(u => !u.of))}`).join('') + happened + about();
   // 一统的朝代远看是一片：资料栏也先说这一片（都城、大事），进去以后才列分区
-  if (era.one && !inside()) return `${intro}<p class="lead">${units.filter(u => u.cap).map(u => `都城<a href="#${u.id}">${u.name}</a>（${u.cap.map(([a, b]) => `${a}—${b}`).join('、')} 年）`).join('；')}。</p><p><button id="goin" class="goin">进去看${groups[1] ? groups.length - 1 + ' 个' + (snapNow?.part || '分区') + '、' : ''}${units.length} 个${era.unit} →</button></p>${happened}${about()}`;
+  if (era.one && !inside()) return `${intro}<p class="lead">${[...units.filter(u => u.cap).map(u => [u.id, era.capital ? u.seat.name : u.name, u.cap]), ...(era.capital || []).map(c => [capHref(c), c.name.replace(/^[京都]城/, ''), c.on])].sort((a, b) => (a[2]?.[0][0] || 0) - (b[2]?.[0][0] || 0)).map(([id, name, on]) => `都城${id ? `<a href="#${id}">${name}</a>` : name}${on ? `（${on.map(([a, b]) => `${yr(a)}—${yr(b)}`).join('、')} 年）` : ''}`).join('；')}。</p><p><button id="goin" class="goin">进去看${era.one.part ? `${groups.length} 个${era.one.part}、` : snapNow && groups[1] ? groups.length - 1 + ' 个' + (snapNow.part || '分区') + '、' : ''}${units.length} 个${era.unit} →</button></p>${happened}${about()}`;
   return `${intro}<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${happened}${about()}`;
 }
 // 国和州的更多情况（data/shared/more.js）：照今人词条写的几句话，引文列在后面
