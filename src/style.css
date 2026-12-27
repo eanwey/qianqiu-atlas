@@ -232,6 +232,7 @@ a.city.on .sq { fill: #ffc74a; }
 .dot.maybe { fill: #fff; stroke: var(--amber); stroke-width: 3; }
 .hit { fill: transparent; }
 /* 郡国和小国的名字：圆点旁直接写粗体字，不垫色块；比今城市的字大一号 */
+#svg .tick { fill: none; stroke: #17120f; stroke-width: 1.2; pointer-events: none; }
 .pname { fill: #17120f; font-weight: 700; }
 .on .pname { fill: #8f1d14; text-decoration: underline; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }
@@ -294,9 +295,7 @@ svg a { cursor: pointer; }
 @keyframes pulse { from { r: 10px; opacity: .9; } to { r: 46px; opacity: 0; } }
 #svg .pulse { fill: none; stroke: #f0a92e; stroke-width: 3; pointer-events: none; animation: pulse 1s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { #view.fresh, #svg .pulse { animation: none; } #svg .pulse { opacity: 0; } }
-.capc { fill: #c2261b; }
 .capm.lesser, #svg .dot.capm.lesser, .capi.lesser .capm { fill: #2b2420; }
-.capc.lesser { fill: #a39a8d; }
 .busy .dot { stroke-width: 1.4; }
 .busy .pname { font-weight: 600; fill: #2b2420; }
 .key .cap .capi { margin-right: 4px; vertical-align: -1px; }
