@@ -50,9 +50,32 @@ Object.assign(SOURCES, {
   const plus = (now, ev) => ({ ...now, ev: [...(now.ev || []), ...ev] });
   const chengdu = () => sameAs('shu', `东汉蜀郡的治所也是成都，${also}`, ON);
 
+  // 各国的州（wudaizhou.js，照《新五代史·职方考》的表）：挂在这一栏归它的国下面，跟着图换；放大了才画
+  SOURCES.xwds60 = { by: '宋·欧阳修', title: '《新五代史》（维基文库点校本）卷60·职方考', site: WS, rev: WUDAI_ZHOU.rev };
+  for (const [k, v, r] of [[38, '一', 14168811], [39, '二', 14168813], [40, '三', 14168819], [41, '四', 14168821]]) SOURCES['jts' + k] ??= { by: '后晋·刘昫等', title: `《舊唐書》（维基文库点校本）卷${k}·地理志${v}`, site: WS, rev: r };
+  const COL = ['后梁', '后唐', '后晋', '后汉', '后周'], AT = [918, 935, 946, 948, 959];
+  const WHO = { '-晋': '晋王李存勖（后来的后唐）', '-岐': '岐王李茂贞', '-契丹': '契丹', '-周行逢': '周行逢（武平）', 'wd-houliang': '后梁', 'wd-houtang': '后唐', 'wd-houjin': '后晋', 'wd-houhan': '后汉', 'wd-houzhou': '后周', 'wd-wu': '吴', 'wd-nantang': '南唐', 'wd-wuyue': '吴越', 'wd-min': '闽', 'wd-chu': '楚', 'wd-nanhan': '南汉', 'wd-qianshu': '前蜀', 'wd-houshu': '后蜀', 'wd-nanping': '南平', 'wd-beihan': '北汉' };
+  // 表的五栏连起来说：同一家的并成一段；五代相接的算一家
+  const MID = ['wd-houliang', 'wd-houtang', 'wd-houjin', 'wd-houhan', 'wd-houzhou'];
+  const story = own => { const out = []; own.map(o => MID.includes(o) ? '中' : o).forEach((o, i) => { const l = out[out.length - 1]; if (l && l.o === o) l.to = i; else out.push({ o, from: i, to: i }); });
+    return out.map(({ o, from, to }) => `${COL[from]}${to > from ? `到${COL[to]}` : ''}时${o === '' ? '还没有设' : o === '-废' ? '已经废了' : o === '中' ? '归中原朝廷' : `归${WHO[o]}`}`).join('，') + '。'; };
+  const zhouOf5 = WUDAI_ZHOU.rows.map(([id, name, trad, own, text, at, seat]) => {
+    if (Array.isArray(at)) SOURCES[at[0]] ??= { by: '今人', title: `维基百科“${at[1]}”`, site: WP, rev: +at[0].slice(1) };
+    const tang = seat?.[4], base = seat ? `《旧唐书》这个州排在第一的县是${seat[0]}，这里把它当作治所。` : '', still = '从唐朝到五代有没有迁过，本站没有查到。';
+    const noAtlas = '治所不从图上读位置，所以没有对照。';
+    return {
+      id, zhou: '五代', name, trad, src: 'xwds60', text, hold: Object.fromEntries(own.map((o, i) => [AT[i], o.startsWith('wd-') ? o : ''])), of: own.find(o => o.startsWith('wd-')) || 'wd-houtang',
+      origin: `《新五代史·职方考》的表里，这个州${story(own)}`,
+      seat: seat ? { name: seat[0], trad: seat[1], ev: [['jts' + seat[2], seat[3], '唐朝时州下面排在第一的县。']] } : { name: '不详', trad: '不詳', ev: [['xwds60', text, '表里只有州名，没有治所。']] },
+      now: typeof at === 'string' ? { ...sameAs(at, `${base}今地沿用本站${tang}那一条。${still}`, noAtlas), grade: '推定' }
+        : at ? { grade: '推定', say: `约在今${at[3]}一带`, why: `${base}${tang ? `今地沿用本站唐朝${tang}那一条。${still}` : '今人的词条写了它在今天什么地方（原话见出处）。'}圆点画在今${at[3]}的坐标上，不是古城的确切位置。`, atlas: noAtlas, spots: [{ place: at[3], lon: at[4], lat: at[5], wd: at[6], ev: [[at[0], at[2]]] }] }
+        : { grade: '不详', say: '今地还没有查到', why: `${base}它在今天什么地方，本站还没有找到可以逐字引用的出处，所以没有画圆点。`, atlas: noAtlas, spots: [] },
+    };
+  });
+
   addEra('wudai', {
     name: '五代', at: 918, when: '约 918 年', intro: '梁唐晋汉周五代和四周的十国，907—960 年，五张图',
-    top: '五代十国', caps: true, chief: ['后梁', '后唐', '后晋', '后汉', '后周'], chiefWord: '五代的都城', unit: '国', seat: '都城', flat: true,
+    top: '五代十国', caps: true, chief: ['后梁', '后唐', '后晋', '后汉', '后周'], chiefWord: '五代的都城', unit: '国', seat: '都城', flat: true, sub: '州', ofNote: '照《新五代史·职方考》的表。一栏里写了两家的，算后一家。这一国先后有过的州都列在这里，图上只画这一年归它的。',
     // 五张图各画哪一年，从哪一年起用（from）：取年份最近的一张；后汉那一张从 947 年起用（它和后晋在图集里是同一张图）
     snaps: [
       { at: 918, when: '约 918 年', say: '后梁和晋、岐、前蜀、吴等国' },
@@ -64,6 +87,11 @@ Object.assign(SOURCES, {
     atlas: atlasOf('《五代圖（一）後梁》《五代圖（二）後唐》《五代圖（三）後晉、後漢》《五代圖（四）後周》四张', '第 51—58 页'),
     around: [['契丹', 119.5, 44], ['吐蕃', 92, 31.5], ['高丽', 127.2, 38.8], ['大理', 100.6, 25], ['甘州回鹘', 100.3, 39.2], ['归义军', 95, 40.4]],
     shared: {
+      zhou: {
+        grade: '推定',
+        say: `各国的州照《新五代史·职方考》的表，一共 ${WUDAI_ZHOU.rows.length} 个州，${zhouOf5.filter(u => u.now.spots.length).length} 个查到今地、画了圆点。表只分梁、唐、晋、汉、周五栏，没有写是哪一年；本站把五栏配给五张图，所以换代前后几年的归属可以和图对不上。欧阳修自己说五代乱世，记载不全。`,
+        ev: [['xwds60', '五代亂世，文字不完，而時有廢省，又或陷于夷狄，不可考究其詳。其可見者，具之如譜']],
+      },
       what: {
         grade: '推定',
         say: '907 年朱温代唐以后，中原先后有梁、唐、晋、汉、周五个朝代，后人叫后梁、后唐、后晋、后汉、后周，合称五代。同时四周还有十来个国，其中十个存在较久、国力较强，合称十国。名单按这两组排。',
@@ -99,7 +127,7 @@ Object.assign(SOURCES, {
         ev: [['w95004989', '918年，后高句丽统治者弓裔的部将王建推翻弓裔，改国号“高丽”'], ['w95577599', '后晋天福二年（937年），通海節度使段思平联合滇东三十七部推翻大義寧，改國號「大理」']],
       },
     },
-    rank: { 1: ['五代'], words: { 1: '五代', 2: '十国' } },
+    rank: { 1: ['五代'], words: { 1: '五代', 2: '十国', 3: '州（放大才画）' } },
     groups: [
       { name: '五代', id: 'wd-wudai', count: 5 },
       { name: '十国', id: 'wd-shiguo', count: 10 },
@@ -149,6 +177,7 @@ Object.assign(SOURCES, {
       guo('beihan', '十国', '北汉', '北漢', 'w94972075', '開始年份 = 951年……結束年份 = 979年……時期1-京城1 = 晉陽城（太原府，今太原晉源）', '后汉亡后，刘旻在太原即位建立的国家，十国里唯一在北方的。词条的表格写 951 年开始、979 年结束，京城晋阳城；宋太宗攻太原，刘继元投降，北汉亡。',
         '晋阳', '晉陽', ['時期1-京城1 = 晉陽城（太原府，今太原晉源）', '劉旻在太原即位，北漢建立', '宋太宗出兵攻打太原，劉繼元被迫投降，北漢滅亡'],
         sameAs('taiyuan', `东汉太原郡的治所也是晋阳，词条的链接就指向晋阳古城遗址；${also}`, ON), '山西太原市 晋源区 太原府 刘旻 刘崇'),
+      ...zhouOf5,
     ],
   });
 }
