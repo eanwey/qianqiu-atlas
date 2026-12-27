@@ -36,14 +36,14 @@ const MAPS = [
   ['OpenStreetMap', (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}`],
 ];
 const mapLinks = u => { const spots = plotted(u); return spots.length ? `<div class="maps"><b>在今天的地图上看</b>${spots.map(s => `<p>${spots.length > 1 ? `一说${s.place}：` : ''}${MAPS.map(([name, url]) => `<a href="${url(s.lat, s.lon, s.place)}" target="_blank" rel="noopener noreferrer">${name}</a>`).join(' · ')}</p>`).join('')}<p class="note">打开的位置和图上的圆点相同，是遗址或今天市县的坐标，不是古城的确切位置。</p></div>` : ''; };
-const seatWord = () => era.seat || '治所';
+const seatWord = u => u?.of ? '治所' : era.seat || '治所';   // 国下面的州郡说“治所”
 const title = u => u.king ? `${u.name === '西楚' ? `${named('西楚')}霸王` : named(u.name) + '王'} ${named(u.king)}` : named(u.name);
 const capIcon = '<svg class="capi" viewBox="-9 -9 18 18" width="14" height="14" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="M-7-7H7V7H-7Z M-4.2-4.2V4.2H4.2V-4.2Z M-2-2H2V2H-2Z"/></svg>';   // 名单里都城的记号，和地图上的一样
 const kindOf = (e, u) => u.cap ? `都城（${u.cap.map(([a, b]) => a === b ? yr(a) : `${yr(a)}—${yr(b)}`).join('、')} 年）` : e.unit === '州府' ? (u.name.endsWith('府') ? '府' : '州') : e.unit;   // 这一处是什么：都城、府、州，不一律叫这个时期的单位名
 // 加深一国的颜色，画它的都城方框。shortcut: 用 color-mix，2023 年以前的浏览器不认，方框会是黑的；要顾老浏览器时改成自己算
 const shade = c => `color-mix(in srgb, ${c} 70%, #000)`;
 const capIconOf = (tint, cls = '') => tint ? capIcon.replace('class="capm"', `class="capm" style="fill:${shade(tint)}"`) : cls ? capIcon.replace('class="capi"', `class="capi ${cls}"`) : capIcon;
-const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}">${u.cap ? capIconOf(tintOf(u), chief(u) ? '' : 'lesser') : `<i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i>`}<b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord()}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
+const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}">${u.cap ? capIconOf(tintOf(u), chief(u) ? '' : 'lesser') : `<i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i>`}<b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord(u)}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
 const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
 const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--main)';
 function listView() {
@@ -58,7 +58,7 @@ function listView() {
 }
 // 国和州的更多情况（data/shared/more.js）：照今人词条写的几句话，引文列在后面
 // 各国的存亡（MORE.fates）。一个郡国算在哪个国名下：三国是它所在的国，春秋战国就是它自己
-const stateOf = u => fate(u.zhou) ? u.zhou : u.name;
+const stateOf = u => u.of ? stateOf(units.find(x => x.id === u.of)) : fate(u.zhou) ? u.zhou : u.name;   // 州、郡跟着它所属的国
 const fate = name => typeof MORE === 'undefined' || !era ? null : MORE.fates.rows.find(f => f.era === era.id && f.name === name);
 // y 年这个国是不是还没有、已经没了、正好一度被灭；都不是就返回 null
 function gone(name, y) {
@@ -95,10 +95,10 @@ function unitView(u) {
   return `<button class="back" id="back">← ${u.of ? units.find(x => x.id === u.of).name : era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
-  ${mine.length ? `<h3>本站收了 ${mine.length} 个郡</h3>${rows(mine)}<p class="note">${era.ofNote || ''}</p>` : ''}
+  ${mine.length ? `<h3>本站收了 ${mine.length} 个郡</h3>${mine[0].sub ? [...new Set(mine.map(x => x.sub))].map(s => `<h3>${s}</h3>${rows(mine.filter(x => x.sub === s))}`).join('') : rows(mine)}<p class="note">${era.ofNote || ''}</p>` : ''}
   ${extentView(u)}${era.flat && !u.of ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
-  ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
-  <h3>${u.cap ? '都城' : seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
+  ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city || '县', cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
+  <h3>${u.cap ? '都城' : seatWord(u)}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
   <p class="why">${now.why}${apart(u)}</p>
   ${mapLinks(u)}
@@ -109,7 +109,7 @@ function unitView(u) {
   <details><summary>全部依据</summary>
     ${now.spots.map(s => evidence(`今地：${s.place}`, s.ev) + (s.note ? `<p class="note">${s.note}</p>` : '')).join('')}
     ${now.ev ? evidence('今地', now.ev) : ''}
-    ${evidence(`${u.cap ? '都城' : seatWord()}：${seat.name}`, seat.ev)}
+    ${evidence(`${u.cap ? '都城' : seatWord(u)}：${seat.name}`, seat.ev)}
     ${sound(u.name)}${seat.name === u.name ? '' : sound(seat.name)}
     ${founded ? `<p class="why">${founded.say}${badge(founded.grade)}</p>${evidence('', founded.ev)}` : ''}
   </details>`;

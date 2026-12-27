@@ -30,6 +30,26 @@ Object.assign(SOURCES, {
   const changan = () => sameAs('jingzhao', `东汉京兆尹的治所也是长安，${also}`, ON);
   const ye = () => plus(sameAs('wei', `东汉魏郡的治所邺县就是这座城，${also}`, ON), [['w92992880', '东魏建立，迁都于此'], ['w92992880', '为东魏、北齐都城']]);
 
+  // 刘宋的郡（songjun.js，照《宋书·州郡志》）：都记在“宋”下面，按州分开列；471 年那张图放大了才画
+  for (const [v, n] of [[35, '一'], [36, '二'], [37, '三'], [38, '四']]) SOURCES['song' + v] = { by: '梁·沈约', title: `《宋書》（维基文库点校本）卷${v}·州郡${n}`, site: WS, rev: SONG_JUN.revs[v] };
+  // 名字和第一个县都和西晋对得上、但人看过以后不借的：这几处是侨置的，地方不在原处
+  const DROP = { 'so-dunqiu': '《宋书》在这一郡下只写“別見”，它在侨置的冀州名下。', 'so-guangping': '《宋书》在这一郡下只写“別見”，它在侨置于襄阳的雍州名下。', 'so-longxi': '《宋书》说秦州是寄治的，不在陇右原处。' };
+  // 借来的位置落在图集所画 471 年北魏的范围里的（在无头浏览器里逐个查的）
+  const LOST = ['so-pengcheng', 'so-xiapi', 'so-taishan', 'so-qi', 'so-changguang'];
+  const bare = s => s.replace(/[郡国县尹]$/, ''), key = s => ({ 建邺: '建康' })[bare(s)] || bare(s);
+  const songJun = SONG_JUN.rows.map(([id, zhou, name0, trad0, title, v, seat, seatTrad, xian, hu, kou, text, seatQ]) => {
+    const end = title === '尹' ? '尹' : name0.endsWith('郡') ? '' : '郡', src = 'song' + v, first = seat ? `《宋书》这一郡排在第一的县是${seat}，这里把它当作治所。` : '《宋书》这一郡下面没有列县。';
+    const B = seat && !DROP[id] ? ERAS.xijin.units.find(u => bare(u.name) === bare(name0) && key(u.seat.name) === key(seat)) : null, spot = B?.now.spots.find(s => s.lon);
+    return {
+      id, zhou: '南朝', of: 'nb-song', sub: zhou, name: name0 + end, trad: trad0 + end, src, text, n: [null, xian, hu, kou],
+      origin: `《宋书·州郡志》列在${zhou}名下的郡。${title === '太守' || title === '尹' ? '' : `志里它的长官叫“${title}”，是封给王侯的郡。`}${hu === null ? '志里没有写它的户口。' : '县数和户口是志里记的，大约是大明八年（464 年）的数。'}${/僑|寄治/.test(text) ? '志里说它是侨置的：为北方南迁的人设的郡，名字是北方的，地方在南方。' : ''}`,
+      seat: { name: seat || '不详', trad: seatTrad || '不詳', ev: [seat ? [src, seatQ, '郡下面排在第一的县。'] : [src, text.split('……')[0], '这一郡下面没有列县。']] },
+      now: spot ? { grade: '推定', say: B.now.spots.length === 1 ? B.now.say : `约在今${spot.place}一带`,
+        why: `${first}西晋${B.name}排在第一的县也是它${key(B.seat.name) === bare(B.seat.name) ? '' : `（西晋叫${B.seat.name}）`}，本站把两朝的当作同一处，位置用西晋那一条。从西晋到刘宋有没有迁过，本站没有查到。${LOST.includes(id) ? '这一处在图集画的 471 年已经在北魏的范围里：志记的是 464 年前后，淮北后来丢了。' : ''}`,
+        atlas: '治所不从图上读位置，所以没有对照。', spots: [{ ...spot, note: `位置用西晋${B.name}那一条。` }] }
+        : { grade: '不详', say: '今地还没有查证', why: `${first}它在今天什么地方，本站还没有查，所以没有画圆点。${DROP[id] || ''}`, atlas: '治所不从图上读位置，所以没有对照。', spots: [] },
+    };
+  });
   addEra('nanbeichao', {
     name: '南北朝', at: 471, when: '471 年', intro: '南朝宋齐梁陈和北朝魏齐周，420—589 年，四张图',
     top: '南北朝', caps: true, unit: '国', seat: '都城', flat: true,
@@ -52,6 +72,11 @@ Object.assign(SOURCES, {
         grade: '推定',
         say: '前两张图，图集在图名下面写了年份：471 年和 488 年。后两张没有写，年份是本站照图上画的内容定的。第三张图上梁、东魏、西魏都在，东魏和西魏并存是 535 到 550 年，取约 540 年。第四张图上陈、北齐、北周都在，陈已经占了淮南：陈在 573 年北伐，两年后收复淮南，北齐 577 年亡，取约 575 年。',
         ev: [['w94972139', '開始年份 = 535年'], ['w95053196', '結束年份 = 550年'], ['w96059388', '於573年派吳明徹北伐，兩年後收復淮南'], ['w94575604', '結束年份 = 577年']],
+      },
+      song: {
+        grade: '有载',
+        say: `宋的郡照《宋书·州郡志》列出，共 ${new Set(songJun.map(u => u.sub)).size} 个州、${songJun.length} 个郡，点开“宋”能看到。志自己说大致以大明八年（464 年）为准；宋明帝初年淮北的青、冀、徐、兖和豫州淮西都丢给了北魏，这些州郡志里仍然列着，471 年的图上它们已经在北魏的范围里。北方南迁的人设的侨州、侨郡，名字是北方的，地方在南方。现在只有 ${songJun.filter(u => u.now.spots.length).length} 个郡借西晋的位置画了圆点，其余的今地、各州的治所、齐梁陈和北朝的州郡，都还没有做。`,
+        ev: [['song35', '今志大較以大明八年為正，其後分派，隨事記列'], ['song35', '太宗初，索虜南侵，青、冀、徐、兗及豫州淮西，並皆不守，自淮以北，化成虜庭'], ['song35', '遺民南渡，並僑置牧司，非舊土也']],
       },
       gap: {
         grade: '推定',
@@ -96,6 +121,7 @@ Object.assign(SOURCES, {
       guo('houliang', '其他', '后梁', '後梁', 'w94971984', '開始年份 = 555年……結束年份 = 587年……時期1-京城1 = 江陵', '萧詧在西魏支持下称帝建立的小国，后人叫它西梁或后梁，图集写作后梁。词条的表格写 555 年开始、587 年结束，京城江陵；隋文帝废除了它。',
         '江陵', '江陵', ['時期1-京城1 = 江陵', '蕭詧在西魏支持下稱帝，西梁開始', '隋文帝廢除西梁', ['w96116900', '後世史稱西梁或後梁']],
         sameAs('nan', `东汉南郡的治所也是江陵，${also}`, ON), '湖北荆州市 西梁 萧詧'),
+      ...songJun,
     ],
   });
 }

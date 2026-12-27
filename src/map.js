@@ -403,7 +403,7 @@ function drawMarks() {
     if (!label && !on && !capNow(u)) { unbox(u); return ''; }   // 都城实在没有地方写名字，方框也照画
     shown.push([...from, rank === 1 ? 14 : 8]);
     if (rank === 3 && !on) taken.push(dotBox(u.main));
-    return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord()}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
+    return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord(u)}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
   }).reverse().join('') + (mine && performance.now() - pulseAt < 2500 ? (([x, y]) => `<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`)(at(mine.p)) : '');
 
   if (!far && !era?.one && !era?.flat) nameStates();
