@@ -26,8 +26,10 @@ at = lambda u: Point(*map(float, fwd(u['lon'], u['lat'])))
 
 def realm(name, snap=None):
     f = {'xin': 'xihan', 'xizhou': 'early'}.get(name, name)
-    R = json.loads(re.search(r'^const \w+ = (\{.*\});?\s*$', open(os.path.join(HERE, 'map/realm', f + '.js'), encoding='utf8').read(), re.M | re.S)[1])
+    text = open(os.path.join(HERE, 'map/realm', f + '.js'), encoding='utf8').read(); R = json.JSONDecoder().raw_decode(text, re.search(r'^const \w+ = ', text, re.M).end())[0]
     R = R['xizhou'] if name == 'xizhou' else R
+    if name == 'wudai' and int(snap) == 948:   # 和 946 是同一张，后晋换成后汉
+        return {**R['946'], 'states': [{**s, 'name': '后汉'} if s['name'] == '后晋' else s for s in R['946']['states']]}
     return R[str(snap)] if snap else R['609'] if name == 'sui' else R
 
 
@@ -40,7 +42,7 @@ def shape(R, s):
 
 state = lambda name, st, snap=None: (lambda R: shape(R, next(s for s in R['states'] if s['name'] == st)))(realm(name, snap))
 # 有的图上没有郡的名单，借别的时期的郡来分：东晋和南北朝的北方借西晋的
-BORROW = {'dongjin': ['xijin'], 'nanbeichao': ['xijin'], 'sanguo': ['xijin']}
+BORROW = {'dongjin': ['xijin'], 'nanbeichao': ['xijin'], 'sanguo': ['xijin'], 'chunqiu': ['qin'], 'zhanguo': ['qin']}
 # 没有查到今地的几个郡，分范围时要有个大概的位置：只用来分，网页上不标。鄯善、且末照今若羌、且末县，西海、河源照青海湖西和它的南面
 ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海郡': (99.4, 37.0), '河源郡': (99.9, 35.6)},
          'dongjin': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35)},
@@ -50,6 +52,7 @@ ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海�
 XIJIN = {'河内郡': (112.94, 35.09), '扶风郡': (108.84, 34.53), '北地郡': (108.98, 34.91), '颍川郡': (113.85, 34.03), '襄阳郡': (112.15, 31.9), '张掖郡': (100.45, 38.93), '敦煌郡': (94.66, 40.14),
          '天水郡': (105.72, 34.58), '广汉郡': (105.4, 30.9), '汶山郡': (103.85, 31.68), '东平国': (116.3, 35.95), '南安郡': (104.8, 34.9), '武都郡': (105.65, 33.75)}
 grids = {}
+BYID = ('tang', 'wudai')   # 有同名的州，用编号区分
 
 
 def grid(era, snap):
@@ -61,13 +64,13 @@ def grid(era, snap):
         cells = {s['name']: shape(R, s).buffer(.3) for s in states}; own = [u for u in units['qin']]
     else:
         land = unary_union([shape(R, s) for s in states]).buffer(.3); x0, y0, x1, y1 = land.bounds
-        own = [u for e in BORROW.get(era, [era]) for u in units[e] if era != 'tang' or (u.get('at') or {}).get(str(snap))]   # 唐的两座都城和京兆府、河南府是同一个地方，只算州府
+        own = [u for e in BORROW.get(era, [era]) for u in units[e] if (u['id'][:3] == 'wz-' if era == 'wudai' else era != 'tang' or (u.get('at') or {}).get(str(snap)))]   # 唐、五代的都城和所在的州府是同一个地方，只算州府
         if era == 'xihan':   # 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
             own = own + [u for u in units['qin'] if u['name'] == '闽中郡']
         rough = {**ROUGH.get(era, {}), **(XIJIN if 'xijin' in BORROW.get(era, [era]) else {})}; have = {u['name'] for u in own}; zhou = {n: z for n, z, _ in data['names']['xijin']}
         own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': zhou.get(n) or ''} for n, p in rough.items() if n not in have]
         own = [u for u in own if x0 - 70 < at(u).x < x1 + 70 and y0 - 70 < at(u).y < y1 + 70]
-        cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era == 'tang' else u['name']) for u in own], sys.argv[1]).items()}
+        cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era in BYID else u['name']) for u in own], sys.argv[1]).items()}
         for s in R['states']:
             if s['name'] == '西域':
                 cells['西域'] = shape(R, s)
@@ -77,7 +80,7 @@ def grid(era, snap):
 
 def pick(era, snap, words):
     """“@州名”是整个州，“>时期/国名[/年份]”是那张图上那一国里的郡，“-郡名”是去掉这一个"""
-    cells, own = grid(era, snap); key = 'id' if era == 'tang' else 'name'; got = []
+    cells, own = grid(era, snap); key = 'id' if era in BYID else 'name'; got = []
     for w in words:
         if w[0] == '@':
             hit = [u[key] for u in own if ((u.get('at') or {}).get(str(snap)) if era == 'tang' else u['zhou']) == w[1:]]

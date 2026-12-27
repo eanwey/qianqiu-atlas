@@ -222,13 +222,16 @@ function drawRealm(k, realm = seen()) {
   const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; if (!realm.rough) for (const g of later) if (!g.edge) ctx.stroke(g.path); } ctx.restore();
     for (const g of later) if (g.color) { ctx.save(); ctx.globalCompositeOperation = pale() ? 'multiply' : 'source-over'; ctx.globalAlpha = pale() ? .5 + .32 * strong : .4; ctx.fillStyle = g.color; ctx.fill(g.path, 'evenodd'); ctx.restore(); ctx.strokeStyle = pale() ? 'rgba(255,255,255,.75)' : '#7b1f3a'; ctx.lineWidth = 1.5 / k; ctx.stroke(g.edge || g.path); } };
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
+  // 有的地方这一年还没得到：界线只画靠里的半边，免得外面留下一圈细线
+  const half = !realm.rough && later.some(g => !g.color) ? 2 : 1;
+  if (half > 1) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); }
   if (pale()) {
-    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
+    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5 * half); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
     ctx.setLineDash([]); edge();
     return line;
   }
   line('州', 'rgba(255,255,255,.85)', 3.4); line('州', '#5b3a4a', 1.3, [7, 4]);
-  line('界', 'rgba(255,255,255,.9)', 5); line('界', '#7b1f3a', 2.4);
+  line('界', 'rgba(255,255,255,.9)', 5 * half); line('界', '#7b1f3a', 2.4 * half);
   line('分', 'rgba(255,255,255,.9)', 1.6, [5, 4]); line('推', 'rgba(255,255,255,.9)', 4); line('推', '#7b1f3a', 1.8, [6, 5]);   // 推出来的界线：虚线
   ctx.setLineDash([]); edge();
   return line;
