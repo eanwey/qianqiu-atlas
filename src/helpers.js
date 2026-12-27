@@ -30,7 +30,7 @@ function say(s) {
 function speak(root) {
   const classic = wen && root.id === 'view' && era && typeof WENYAN !== 'undefined';
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) { const n = walk.currentNode; n.data = n.parentElement.closest('.old') ? hant ? n.data : simple(n.data) : say(classic && !n.parentElement.closest('button, summary, a, .plain') ? WENYAN.say(n.data, era.id) : n.data); }
+  while (walk.nextNode()) { const n = walk.currentNode; n.data = n.parentElement.closest('.old') ? hant ? n.data : simple(n.data) : say(classic && !n.parentElement.closest('button, summary, a, .plain') ? WENYAN.say(simple(n.data), era.id) : n.data); }   // 对照表左边都是简体：本站的话里夹着古书原字（“帶郡”）的，先转成简体再查
 }
 const write = (id, html) => { $(id).innerHTML = html; speak($(id)); };
 const isYi = u => u.now.grade === '异说';
