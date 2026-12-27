@@ -43,11 +43,10 @@ function wenLoad() {
   }
 }
 const wenNote = () => `<p class="note plain wen">${era && WENYAN_ERAS.includes(era.id) ? '文言是 AI 写的，还没有请懂文言的人看过。只换了本站自己写的话，古书引文没有动；还没有译的句子仍是白话。' : '这个时期还没有文言，先显示白话。'}</p>`;
-$('wen').dataset.on = wen ? '文言' : '白话';
 $('wen').onclick = () => {
   wen = !wen;
   try { localStorage.setItem('wen', wen ? '文言' : '白话'); } catch { /* 存不了就算了 */ }
-  $('wen').dataset.on = wen ? '文言' : '白话'; showPanel();
+  showPanel();
 };
 $('zi').onclick = () => {
   hant = !hant;

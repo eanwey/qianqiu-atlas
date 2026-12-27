@@ -26,6 +26,8 @@ function showPanel() {
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   shownIn = inside();
   if (wen) wenLoad();
+  // 白话、文言只管资料栏里的说明，所以开关放在这里：打开了有文言的一页才出现
+  $('wen').hidden = citied || !(era && WENYAN_ERAS.includes(era.id) && (p || u || e || noted && !holdOf(noted))) && !wen; write('wen', wen ? '改看白话' : '改看文言');
   write('view', (wen && era ? wenNote() : '') + (citied ? cityView(citied) : e ? eventView(e) : noted ? noteView(noted) : u ? unitView(u) : p ? zhouView(p) : listView()));
   if (citied) { $('back').onclick = clearPick; const h = Object.keys(HEAVY).find(id => !ERAS[id]); if (h) fetchEra(h, () => citied && showPanel()); return; }
   if (e) { $('back').onclick = clearPick; for (const b of document.querySelectorAll('.steps button')) b.onclick = () => setYear(+b.dataset.y); return; }

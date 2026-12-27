@@ -121,10 +121,10 @@ function unitView(u) {
 // 朝代的君主：照名单，只列在这一时期起止年里的
 const kingsOf = n => {
   if (typeof REGIMES === 'undefined') return '';
-  const p = PERIODS.find(p => p.era === era.id), list = n.kings[0] === '夏' ? null : REGIMES.filter(r => n.kings.includes(r.name)).flatMap(r => r.rulers.filter(x => x[2] >= p.from && x[1] <= p.to).map(x => ({ x, src: r.src })));
+  const p = PERIODS.find(p => p.era === era.id), list = n.kings[0] === '夏' ? null : REGIMES.filter(r => n.kings.includes(r.name)).flatMap(r => r.rulers.filter(x => x[2] >= p.from && x[1] <= p.to).map(x => ({ x, src: r.src, of: r.name })));
   const link = `<a href="${SOURCES.wJunzhu.site}${SOURCES.wJunzhu.rev}" target="_blank" rel="noopener">${SOURCES.wJunzhu.title}</a>`;
   if (!list) return `<h3>君主</h3><p class="why">${XIA_KINGS.names.join('、')}。</p><p class="note">照抄 ${link}，只有先后，没有各人在位的年份。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}`;
-  return list.length ? `<h3>君主</h3><ul class="kings">${list.map(k => `<li><b>${named(k.x[0])}</b> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}</small></li>`).join('')}</ul><p class="note">照抄 ${link}和年号表的固定版本，没有对过史书；名单里没有的不列。想看某一年是谁，把时间轴拖到那一年。</p><details><summary>名单原文</summary>${evidence('', list.map(k => [k.src, k.x[3]]))}</details>` : '';
+  return list.length ? `<h3>君主</h3><ul class="kings">${list.map(k => `<li><b>${named(titled(k.of, k.x[0]))}</b> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}</small></li>`).join('')}</ul><p class="note">照抄 ${link}和年号表的固定版本，没有对过史书；名单里没有的不列。想看某一年是谁，把时间轴拖到那一年。</p><details><summary>名单原文</summary>${evidence('', list.map(k => [k.src, k.x[3]]))}</details>` : '';
 };
 function noteView(name) {
   const n = noteOf(name), s = n.near && SOURCES[n.near[0]];

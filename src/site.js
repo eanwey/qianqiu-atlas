@@ -44,7 +44,7 @@
       for (const n of e.notes || []) add(id, n.names[0], `${e.name}，介绍`, `${id}~${n.names[0]}`, n.names.join(' '));
     }
     if (typeof EVENTS !== 'undefined') for (const e of EVENTS.rows) add(e.era, e.name, `大事，${years(e)}`, e.id, e.what);
-    if (typeof REGIMES !== 'undefined') for (const r of [...REGIMES, ...MORE.reigns]) for (const [list, word] of [[r.rulers, '君主'], [r.eras, '年号']]) for (const x of list) if (eraAt(x[1])?.era) add('', x[0], `${r.name}${word}，${span(x)}`, '', r.name, x[1]);
+    if (typeof REGIMES !== 'undefined') for (const r of [...REGIMES, ...MORE.reigns]) for (const [list, word] of [[r.rulers, '君主'], [r.eras, '年号']]) for (const x of list) if (eraAt(x[1])?.era) add('', word === '君主' ? titled(r.name, x[0]) : x[0], `${r.name}${word}，${span(x)}`, '', `${r.name} ${x[0]}`, x[1]);
     for (const c of CITIES) add('', c[0], '今天的城市，各时期是什么', 'city-' + c[0]);
     for (const [names, word] of [[Object.keys(RIVER_NAMES), '河流'], [lakeNames.map(l => l[0]), '湖泊'], [RELIEF.map(r => r[0]), '山川地形']]) for (const n of names) if (n) add('', n, word, 'nat-' + n);
     return index;
