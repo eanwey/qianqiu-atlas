@@ -176,6 +176,7 @@ for (const era of Object.values(ERAS)) {
     if (now.ev) addEvidence(`${name} 今地`, now.ev);
     addEvidence(`${name} 治所`, u.seat.ev);
     if (u.founded) addEvidence(`${name} 设置经过`, u.founded.ev);
+    if (u.subSeat) quotes.push({ where: `${name} 所属的州治`, src: u.src, quote: u.subSeat });
     // 新朝的郡名要真在所引的那句里
     if (u.tag?.startsWith('原')) need(u.text.includes('莽曰' + u.trad), `${name}：原文里没有这个新名`);
     for (const s of now.spots) {

@@ -16,3 +16,8 @@
 10. node accept.cjs        人看过以后的取舍（DROP、KEEP、ALT、NOW），并核对引文真在词条里；今地名写进 nplace.txt，用 tools/wudai/wd.mjs 取坐标存成 wdnb.json；node at.cjs 合起来。t2s2.json 是今地名里繁体字对简体字的表。
 11. node gennb.cjs <仓库根>   合成 data/periods/qiweijun.js。
 圆点落在图上别国范围里的，是在无头浏览器里逐个查的，写在 nanbeichao.js 的 OUTSIDE 里。
+
+第三遍（西晋、三国、南齐、东魏、西魏、刘宋里还没有今地的郡）：
+12. node loc3.cjs   各郡、各县的词条是消歧义页的，列出它指到的词条（“X县 (北魏)”），再用 getb.mjs 取。
+13. node loc4.cjs song|qi|wei|xijin|sanguo   在这些词条里找同一朝、写明今地的一句，列出来给人看。
+14. node acc3.cjs   人看过以后用的；核对引文后存成 at3.json，写进 qiweijun.js、xijin.js 和 sanguojun.js。

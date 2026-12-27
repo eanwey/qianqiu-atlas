@@ -97,7 +97,7 @@ function unitView(u) {
   return `<button class="back" id="back">← ${u.of ? units.find(x => x.id === u.of).name : era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
-  ${mine.length ? `<h3>本站收了 ${mine.length} 个${era.sub || '郡'}</h3>${mine[0].sub ? [...new Set(mine.map(x => x.sub))].map(s => `<h3>${s}</h3>${rows(mine.filter(x => x.sub === s))}`).join('') : rows(mine)}<p class="note">${era.ofNote || ''}</p>` : ''}
+  ${mine.length ? `<h3>本站收了 ${mine.length} 个${era.sub || '郡'}</h3>${mine[0].sub ? [...new Set(mine.map(x => x.sub))].map(s => { const l = mine.filter(x => x.sub === s), at = l[0].subSeat; return `<h3>${s}</h3>${at ? `<p class="note">志里写的州治：<span class="old">“${at}”</span></p>` : ''}${rows(l)}`; }).join('') : rows(mine)}<p class="note">${era.ofNote || ''}</p>` : ''}
   ${extentView(u)}${era.flat && !u.of ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city || '县', cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${u.cap ? '都城' : seatWord(u)}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>

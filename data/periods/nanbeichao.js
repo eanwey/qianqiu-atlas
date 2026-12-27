@@ -35,7 +35,7 @@ Object.assign(SOURCES, {
   // 名字和第一个县都和西晋对得上、但人看过以后不借的：这几处是侨置的，地方不在原处
   const DROP = { 'so-dunqiu': '《宋书》在这一郡下只写“別見”，它在侨置的冀州名下。', 'so-guangping': '《宋书》在这一郡下只写“別見”，它在侨置于襄阳的雍州名下。', 'so-longxi': '《宋书》说秦州是寄治的，不在陇右原处。' };
   // 借来的位置落在图集所画 471 年北魏的范围里的（在无头浏览器里逐个查的）
-  const OUTSIDE = { 北魏: 'so-pengcheng so-xiapi so-dongguan so-taishan so-dongping so-qiao so-liang so-ruyin so-qi so-lean so-donglai so-zhangguang qi-qi qi-nanyang qi-xinye', 西魏: 'wei-yiyang wei-beixiang wei-yiyang4 wei-yiyang5 wei-jinmen2', 梁: 'wei-yitang wei-suyu wei-anyuan wei-xiapi wei-wuyuan wei-linqing wei-dongpengcheng wei-langxie2 wei-wuling wei-dongxincai wei-yiyang3 wei-yiyang6 wei-songan wei-ruyin2 wei-guyang wei-wucheng5 wei-chengyang2 wei-huainan2 wei-beichen3 wei-xuyi wei-huaiyin wei-songan2 wei-lu3 wei-guangcheng wei-guangcheng2 wei-jianning wei-qichang wei-guangcheng3 wei-anman wei-guangchang wei-xijinshou wei-xinba wei-songxi wei-baozhong wei-ankang wei-hanzhong wei-ankang2 wei-weiming' };
+  const OUTSIDE = { 北魏: 'so-pengcheng so-xiapi so-dongguan so-taishan so-dongping so-qiao so-liang so-ruyin so-chenliu2 so-qi so-lean so-donglai so-zhangguang qi-qi qi-nanyang qi-xinye qi-congyang', 西魏: 'wei-yiyang wei-beixiang wei-yiyang4 wei-yiyang5 wei-jinmen2', 梁: 'wei-yitang wei-suyu wei-anyuan wei-xiapi wei-wuyuan wei-linqing wei-dongpengcheng wei-langxie2 wei-wuling wei-dongxincai wei-yiyang3 wei-yiyang6 wei-songan wei-ruyin2 wei-guyang wei-wucheng5 wei-chengyang2 wei-huainan2 wei-beichen3 wei-xuyi wei-huaiyin wei-songan2 wei-lu3 wei-guangcheng wei-guangcheng2 wei-jianning wei-qichang wei-guangcheng3 wei-anman wei-guangchang wei-xijinshou wei-xinba wei-songxi wei-baozhong wei-ankang wei-hanzhong wei-ankang2 wei-weiming' };
   // 圆点落在图上另一国颜色里的，写明为什么
   const across = id => { const k = Object.keys(OUTSIDE).find(k => OUTSIDE[k].split(' ').includes(id)); return !k ? '' : id.startsWith('so-') ? '这一处在图集画的 471 年已经在北魏的范围里：志记的是 464 年前后，淮北后来丢了。' : `图上这一处画在${k}的颜色里：志和图说的不是同一年，边境上的地方几次换手。`; };
   // 查词条得来的今地：qiweijun.js 里的一组 → 今地那一栏
@@ -63,7 +63,7 @@ Object.assign(SOURCES, {
   const qiJun = QI_JUN.rows.map(([id, zhou, name, trad, v, seat, seatTrad, xian, note, line, at]) => {
     const src = 'qi' + v, first = seat ? `《南齐书》这一郡排在第一的县是${seat}，这里把它当作治所。` : '《南齐书》这一郡下面没有列县。';
     return {
-      id, zhou: '南朝', of: 'nb-qi', sub: zhou, name, trad, src, text: `${trad}${note ? `，${note}` : ''}${line ? `　${line}` : ''}`, n: [null, null, null, null],
+      id, zhou: '南朝', of: 'nb-qi', sub: zhou, subSeat: ZHOU_SEAT[`${src}|${zhou}`], name, trad, src, text: `${trad}${note ? `，${note}` : ''}${line ? `　${line}` : ''}`, n: [null, null, null, null],
       origin: `《南齐书·州郡志》列在${zhou}名下的郡。${xian ? `志里列了 ${xian} 个县；` : '志里没有列县；'}这部志没有写户口。${/皆沒虜|没虜/.test(note) ? '志里说，建武年间（494—498 年）从它往下的几个郡都丢给了北魏。' : ''}${/寄治|僑/.test(note) ? '志里说它是寄治或侨置的：地方不在原处。' : ''}${/無實土/.test(note) ? '志里说从它往下的几个郡没有实际的地方，只有名字。' : ''}`,
       seat: { name: seat || '不详', trad: seatTrad || '不詳', ev: [[src, seat ? `${trad}${note ? `，${note}` : ''}　${line.split(/[　 ]+/)[0]}` : trad, seat ? '郡下面排在第一的县。' : '这一郡下面没有列县。']] },
       now: typeof at === 'string' ? borrow(at, `${first}刘宋同名的郡排在第一的县也是它，位置沿用那一条。${across(id)}`) : at ? wikiAt(at, first, id) : { ...NONE, why: `${first}它在今天什么地方，本站还没有找到可以逐字引用的出处，所以没有画圆点。` },
@@ -74,7 +74,7 @@ Object.assign(SOURCES, {
   const weiJun = WEI_JUN.rows.map(([id, zhou, name, trad, v, seat, seatTrad, zi, xian, hu, kou, note, xq, hq, seatNote, at]) => {
     const src = 'wei' + v, west = v === '下', first = !seat ? '《魏书》这一郡下面没有列县。' : zi ? `《魏书》在${seat}县下写明是“郡治”。` : `《魏书》这一郡排在第一的县是${seat}，这里把它当作治所。`;
     return {
-      id, zhou: '北朝', of: west ? 'nb-xiwei' : 'nb-dongwei', sub: zhou, name, trad, src, text: [trad + (note ? `，${note}` : ''), xq, hq].filter(Boolean).join('……'), nText: [xq, hq].filter(Boolean).join('……') || undefined, n: [null, xian, hu, kou],
+      id, zhou: '北朝', of: west ? 'nb-xiwei' : 'nb-dongwei', sub: zhou, subSeat: ZHOU_SEAT[`${src}|${zhou}`], name, trad, src, text: [trad + (note ? `，${note}` : ''), xq, hq].filter(Boolean).join('……'), nText: [xq, hq].filter(Boolean).join('……') || undefined, n: [null, xian, hu, kou],
       origin: `《魏书·地形志》列在${zhou}名下的郡。${west ? '这一卷记的是西边的州，那时已经归西魏，志用的是永熙年间（532—534 年）的簿册。' : '志记的大致是东魏武定年间（543—550 年）的情形。'}${xian ? '' : '志里没有写它有几个县。'}${hu ? '' : '志里没有写它的户口。'}${/寄治/.test(note) ? '志里说它是寄治的：地方不在原处。' : ''}`,
       seat: { name: seat || '不详', trad: seatTrad || '不詳', ev: [[src, seat ? seatTrad + (seatNote ? `，${seatNote}` : '') : trad, seat ? zi ? '志里写明郡治。' : '郡下面排在第一的县。' : '这一郡下面没有列县。']] },
       now: typeof at === 'string' ? borrow(at, `${first}志里说它就是汉朝、晋朝的那个县，本站${ERAS_NAME(at)}正有同名的治所，按同一座城算。${across(id)}`) : at ? wikiAt(at, first, id) : { ...NONE, why: `${first}它在今天什么地方，本站还没有找到可以逐字引用的出处，所以没有画圆点。` },

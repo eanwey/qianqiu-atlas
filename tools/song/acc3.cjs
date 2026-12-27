@@ -1,0 +1,10 @@
+const fs=require('fs');const R=JSON.parse(fs.readFileSync('loc4.json')),W=JSON.parse(fs.readFileSync('p9.json'));
+const P={'xj-yangping':[0,'大名县'],'xj-ruyin':[0,'阜阳市'],'xj-gaoyang':[0,'蠡县'],'xj-shangdang':[0,'潞城区'],'xj-fengyi':[1,'大荔县'],'xj-yinping':[1,'文县'],'xj-fuling':[0,'彭水苗族土家族自治县'],'xj-jiangyang':[0,'泸州市'],'xj-jiangxia':[0,'云梦县'],'xj-dongyang':[0,'金华市'],'xj-linchuan':[0,'抚州市'],
+'sg-wei-yiyang2':[0,'潢川县'],'sg-wu-luling':[0,'泰和县'],
+'qi-liyang':[0,'和县'],'qi-suijian':[0,'广宁县'],'qi-congyang':[0,'淅川县'],'qi-beiyinping':[0,'江油市'],'qi-beiyinping2':[0,'江油市'],'qi-guanghan':[0,'广汉市'],
+'so-liyang':[0,'和县'],'so-shunyang':[0,'淅川县'],'so-beiyinping2':[0,'江油市'],'so-yunnan':[0,'祥云县'],'so-xinggu':[0,'罗平县'],'so-yian':[0,'潮州市'],'so-suijian':[0,'广宁县'],'so-ningpu':[0,'横州市'],'so-jinxing':[0,'四会市'],'so-chenliu2':[0,'亳州市'],'so-anding':[0,'汉中市'],'so-huayang':[0,'汉中市'],
+'wei-biancheng6':[0,'延安市'],'wei-beidi':[1,'富平县'],'wei-shuofang':[0,'延安市'],'wei-shunyang2':[0,'淅川县'],'wei-donghengnong2':[0,'内乡县']};
+const h=s=>s.replace(/[^\p{Script=Han}\d]/gu,''),src=fs.readFileSync(process.env.ATLAS+'/check.js','utf8');const plain=new Function('hanOnly',src.slice(src.indexOf('function plain('),src.indexOf('async function api('))+';return plain')(h);const T={};for(const f of fs.readdirSync('wiki')){const j=JSON.parse(fs.readFileSync('wiki/'+f));if(j.rev)T[j.rev]??=j.text}
+const o={};for(const k in P){const [i,p]=P[k],c=R[k]?.c[i];if(!c){console.log('没有',k);continue}let q=c.q;const n=q.search(/今/);if(q.length>60&&!c.isX){let b=q.slice(0,n).lastIndexOf('，')+1;const z=q.slice(0,n).lastIndexOf('治');if(z>=0)b=Math.min(b||z,z);const e=q.indexOf('）',n);q=q.slice(b,e>0?e+1:n+40)}if(!plain(T[c.rev]).includes(h(q))){console.log('对不上',k,q);continue}const w=W[p];o[k]=[c.rev,c.t,q,p,+w.lon.toFixed(5),+w.lat.toFixed(5),w.wd]}
+o['qi-jianping2']=(c=>[c.rev,c.t,'在今云南省陆良县东南鲁昌村','陆良县',+W['陆良县'].lon.toFixed(5),+W['陆良县'].lat.toFixed(5),W['陆良县'].wd])(R['qi-jianping2'].c[0]);
+fs.writeFileSync('at3.json',JSON.stringify(o));console.log(Object.keys(o).length);for(const k in o)console.log(k,o[k][3],'|',o[k][1],'|',o[k][2])
