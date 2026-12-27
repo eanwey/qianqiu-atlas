@@ -12,4 +12,5 @@
 7. wd.mjs    今地名 → 维基数据编号和坐标。
 8. names.py  繁体 → 简体，郡名配拼音编号。
 9. gen.cjs   合成 data/periods/suijun.js。FIX 是维基文库这一版的错字（彤陽郡、鼓水、安樂），名字照维基百科的表写，引文照原样。
+10. more.cjs  第二遍补今地（在仓库根目录运行，不用联网）：治所县和《旧唐书》里某个州排在第一的县同名的，沿用本站唐朝那一条的今地；人逐条看过，不要的写在 DROP 里。另有六处是人再查词条找到的，写在 HAND 里。
 然后：python tools/map/tangzhen.py sui   把九州的大概范围写进 map/realm/sui.js 的 "609z"。
