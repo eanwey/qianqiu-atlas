@@ -180,11 +180,14 @@ function hatch(k) {
 }
 // 放得越大，色块越淡：图集比例小，边界误差有十几公里
 // 统一的朝代远看是一片、一个名字；放大、选了州或搜索时进到里面，看它的道和州
-const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !evented && view.k >= least() * 1.25;
+// 拖时间轴换到一个统一的朝代：当时放大到多少，就先在这么大的图上写朝代的名字；再放大一点才进去（crossed：换过来时的比例）
+let crossed = 0;
+const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !evented && view.k >= least() * 1.6 && view.k > crossed * 1.02;
 // 远古：看考古，还是看五帝的传说。两样不同时画
 let tale = false;
 const cultureOn = name => !!(typeof HOLDS === 'undefined' ? null : HOLDS.yuangu)?.some(h => h.who === name && h.y[0] <= year && year < h.y[1]);   // 这一年有没有这个考古文化
-const seen = () => (!inside() && (snapNow?.whole || era?.mass)) || realm;
+const plain = () => !!era?.plain && !(zhou && !picked);   // 隋：九州只是《隋书》的排法，不是官府，走近了也不分片，仍写朝代的名字
+const seen = () => ((!inside() || plain()) && (snapNow?.whole || era?.mass)) || realm;
 const isIslet = u => !!(era?.islets && realm && u.main && !realm.states.some(s => s.name === u.name) && !gone(u.name, year));   // 没有自己那片颜色的小国
 // y 年这片地是谁的：国还在就是它自己；亡了的、还没立的，照存亡表（MORE.fates）的 won、was、held 找下去；没有写的返回 null
 function heirOf(name, y, n = 0) {
@@ -374,23 +377,25 @@ function drawMarks() {
   // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
   // 只有一张图的时期：亡了的国自己的那一点也不画；它的州郡归了别国，照画
   const future = notYet();
-  const absent = u => u.id !== picked && !matches?.has(u.id) && (u.shut || u.culture && !u.culture.some(cultureOn) || future.some(g => g.early?.includes(u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
+  const absent = u => u.id !== picked && !matches?.has(u.id) && (u.shut || u.culture && !u.culture.some(cultureOn) || future.some(g => g.early?.includes(u.names?.at(-1)[1] || u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
   // 州名：字随州的大小变，太小或放得太大就不写
   const eraCaps = capsNow().map(c => { const [cx, cy] = at(c.p); return [cx - 8, cy - 8, cx + 10 + 16 * c.name.length, cy + 8]; });
   const zoned = !!seen()?.states[0]?.near;   // 秦：每一片就是一个郡，大字写郡名，圆点旁只写治所
   const nameStates = () => { const dots = era?.flat || zoned ? units.filter(u => u.main && rankOf(u) < 3 && !absent(u)).map(u => dotBox(u.main, u)) : [], caps = units.filter(u => u.main && capNow(u)).map(u => { const [x, y] = at(u.main.p), w = 16 * u.seat.name.length + 8, [dx, , ax] = LABEL[u.label] || LABEL.e, x1 = x + dx + ax * w; return [Math.min(x - 11, x1), y - 13, Math.max(x + 11, x1 + w), y + 13]; }), hits0 = 0, hits = (b, on) => on.concat(eraCaps).some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]); if (realm && show.realm && k < 1.6) for (const s0 of seen().states) {
-    if ((inn || evented) && s0.name === era.one?.name) continue;   // 已经在里面，或正看一件大事：不再写朝代的大名字
-    const whole = !inn && s0.name === era.one?.name, heir = !whole && gone(s0.name, year) && heirOf(s0.name, year), all = seen().states;
+    if ((inn && !plain() || evented) && s0.name === era.one?.name) continue;   // 已经在里面，或正看一件大事：不再写朝代的大名字
+    const whole = (!inn || plain()) && s0.name === era.one?.name, heir = !whole && gone(s0.name, year) && heirOf(s0.name, year), all = seen().states;
     // 接手的国不在这张图上（例如 488 年的图，502 年齐换成了梁）：就写它的名字，写在最大的那一片上；在图上的，这里不再写旧国名：写了像是还在
     const renamed = heir && heir !== s0.name && !all.some(t => t.name === heir) && colorIn(heir);
     if (heir && heir !== s0.name && !renamed) continue;
     if (renamed && all.some(t => t.r > s0.r && heirOf(t.name, year) === heir)) continue;
     const s = whole ? { ...s0, name: oneName() } : renamed ? { ...s0, name: heir } : s0;
     const gap = s.name.startsWith('未归');   // 不是史书上的名字，是本站资料的缺口：字小，不和真的镇名争
-    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, seen().states.length > 1 ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
-    const p = whole ? { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }) || (renamed && (id => id && { id, name: s.name, note: 1 })(Object.keys(ERAS).find(id => ERAS[id].one?.name === s.name))), w = px * (s.name.length + .5), h = px * 1.35;
+    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, seen().states.length > 1 || inn ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const p = whole ? inn ? { id: noteId(era.one.name), name: s.name, note: 1 } : { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }) || (renamed && (id => id && { id, name: s.name, note: 1 })(Object.keys(ERAS).find(id => ERAS[id].one?.name === s.name))), w = px * (s.name.length + .5), h = px * 1.35;
     // 正中被资料栏、图例挡住，或压着都城的圆点（战国、春秋）：在疆域里挪一挪
     const open = room < 6 ? [] : SPOTS.map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
+    // 放大到正中已经在窗口外：在窗口里看得见的那一块上写
+    if (!open.length && s.r * k / z > 180) for (const b of [.5, .4, .6, .3, .7, .2, .8]) for (const a of [.5, .4, .6, .3, .7, .2, .8]) { const x = left + (W - left) * a, y = low * b, c = [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]; if (free(c[2]) && [[x, y], [c[2][0], y], [c[2][2], y]].every(([u, v]) => probe.isPointInPath(s0.path, (u * z - W * z / 2) / k + view.x, (v * z - H * z / 2) / k + view.y, 'evenodd'))) open.push(c); }
     if (future.length && s0.name === era.one?.name && [...capsNow(), ...units.filter(capNow).map(u => u.main)].some(c => c?.p && future.some(g => g.color && probe.isPointInPath(g.path, ...c.p, 'evenodd')))) continue;   // 皇帝在别家手里（汉末）：不写朝代的名字，写各家的
     if (future.length) { const mine = ([x, y]) => { const q = [(x * z - W * z / 2) / k + view.x, (y * z - H * z / 2) / k + view.y]; return probe.isPointInPath(s0.path, ...q, 'evenodd') && !future.some(g => probe.isPointInPath(g.path, ...q, 'evenodd')); }; for (let i = open.length; i--;) if (!mine(open[i])) open.splice(i, 1); }   // 别家占着的地方不写它的名字，挪到自己还有的地方
     const press = b => dots.filter(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]).length, off = c => Math.hypot(c[0] - x0, c[1] - y0) / Math.max(1, s.r * k / z) + press(c[2]) * .3;
@@ -723,7 +728,7 @@ function clearPick() { clearTimeout(later); history.replaceState(null, '', era ?
 
 // 进到一个朝代里面：放大到看得见各道，都城留在原处
 $('view').addEventListener('click', e => { if (e.target.closest('#goin')) enter(); });
-function enter() { const c = units.find(capNow)?.main, [px, py] = c ? at(c.p) : [cover() / 2 + W / 2, base() / 2]; fold(false); roamed = true; go(zoomed(least() * 1.3 / view.k, px, py)); }
+function enter() { const c = units.find(capNow)?.main, [px, py] = c ? at(c.p) : [cover() / 2 + W / 2, base() / 2]; fold(false); roamed = true; crossed = 0; go(zoomed(least() * 1.65 / view.k, px, py)); }
 $('in').onclick = () => { roamed = true; go(zoomed(1.6)); };
 $('out').onclick = () => { roamed = true; go(zoomed(1 / 1.6)); };
 $('china').onclick = () => { clearPick(); go(home); };

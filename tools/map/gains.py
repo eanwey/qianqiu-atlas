@@ -74,7 +74,7 @@ def grid(era, snap):
         if era in ALONE:   # 每一国只用自己的府州来分，国界两边不会互相伸过去
             cells = {}
             for s in states:
-                g = shape(R, s).buffer(.3); mine = [(at(u), u['id']) for u in own if u['zhou'] == s['name'] and g.distance(at(u)) < 40]
+                g = shape(R, s).buffer(.3); mine = [(at(u), u['id']) for u in own if (u['zhou'] == s['name'] if any(v['zhou'] == s['name'] for v in own) else g.contains(at(u))) and g.distance(at(u)) < 40]   # 名单里没有府州的国（唃厮啰）：用落在它里面的那几州
                 for n, c in (split(g, mine, sys.argv[1]) if len({n for _, n in mine}) > 1 else {}).items():
                     cells[n] = c.intersection(g)
         else:

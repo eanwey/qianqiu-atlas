@@ -59,8 +59,8 @@ function listView() {
   if (era.relics) return relicList();
   if (era.flat) return intro + groups.map(p => `<h3>${p.du ? named(p.name) : `<a href="#${p.id}">${named(p.name)}</a>`}</h3>${rows(unitsOf(p).filter(u => !u.of && !(p.du && u.shut)))}`).join('') + happened + about();
   // 一统的朝代远看是一片：资料栏也先说这一片（都城、大事），进去以后才列分区
-  if (era.one && !inside()) return `${intro}<p class="lead">${[...units.filter(u => u.cap).map(u => [u.id, era.capital ? u.seat.name : u.name, u.cap]), ...(era.capital || []).map(c => [capHref(c), c.name.replace(/^[京都]城/, ''), c.on])].sort((a, b) => (a[2]?.[0][0] || 0) - (b[2]?.[0][0] || 0)).map(([id, name, on]) => `都城${id ? `<a href="#${id}">${name}</a>` : name}${on ? `（${on.map(([a, b]) => `${yr(a)}—${yr(b)}`).join('、')} 年）` : ''}`).join('；')}。</p><p><button id="goin" class="goin">进去看${era.one.part ? `${groups.length} 个${era.one.part}、` : snapNow && groups[1] ? groups.length - 1 + ' 个' + (snapNow.part || '分区') + '、' : ''}${units.length} 个${era.unit} →</button></p>${happened}${about()}`;
-  return `${intro}<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${happened}${about()}`;
+  if (era.one && !inside()) return `${intro}<p class="lead">${[...units.filter(u => u.cap).map(u => [u.id, era.capital ? u.seat.name : u.name, u.cap]), ...(era.capital || []).map(c => [capHref(c), c.name.replace(/^[京都]城/, ''), c.on])].sort((a, b) => (a[2]?.[0][0] || 0) - (b[2]?.[0][0] || 0)).map(([id, name, on]) => `都城${id ? `<a href="#${id}">${name}</a>` : name}${on ? `（${on.map(([a, b]) => `${yr(a)}—${yr(b)}`).join('、')} 年）` : ''}`).join('；')}。</p><p><button id="goin" class="goin">进去看${era.one.part ? `${groups.length} 个${era.one.part}、` : snapNow && groups[1] && !era.plain ? groups.length - 1 + ' 个' + (snapNow.part || '分区') + '、' : ''}${era.plain ? units.filter(u => !u.cap && !u.shut).length : units.length} 个${era.unit} →</button></p>${happened}${about()}`;
+  return `${intro}${era.lead ? `<p class="note">${era.lead}</p>` : ''}<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.du ? `${p.count} 座` : `${unitsOf(p).filter(u => !u.shut).length} 个${era.unit}`}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${happened}${about()}`;
 }
 // 国和州的更多情况（data/shared/more.js）：照今人词条写的几句话，引文列在后面
 // 各国的存亡（MORE.fates）。一个郡国算在哪个国名下：三国是它所在的国，春秋战国就是它自己
@@ -88,11 +88,11 @@ function zhouView(p) {
   const list = unitsOf(p).filter(u => !u.of), sum = i => list.reduce((a, u) => a + (u.n[i] || 0), 0), blank = list.filter(u => u.n[2] === null).map(u => u.name), some = sum(3) > 0;
   return `<button class="back" id="back">← ${era.top}</button>
   <h2>${named(p.name)}</h2>
-  ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
+  ${some ? `<dl class="nums">${box(era.unit, list.filter(u => !u.shut).length)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
   ${p.say ? `<p class="why">${p.say}</p>` : ''}${noteRows(p.rows)}${p.kings ? kingsOf(p) : ''}
   ${moreView(moreOf('zhou', p.name) || moreOf('states', p.name))}
-  ${p.rows ? `<h3>${era.unit}</h3>` : ''}${rows(list)}
+  ${p.rows ? `<h3>${era.unit}</h3>` : ''}${rows(list.filter(u => !u.shut))}${list.some(u => u.shut) ? `<details><summary>${yr(year)} 年没有的 ${list.filter(u => u.shut).length} 个</summary>${rows(list.filter(u => u.shut))}</details>` : ''}
   ${p.text ? `<p class="text old">${esc(p.text)}</p>
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.note ?? (p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。')}</p>` : ''}`;
 }

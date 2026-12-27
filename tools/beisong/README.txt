@@ -13,3 +13,5 @@
 
 金的府州（data/periods/jinzhou.js）：jin.cjs 拆《金史·地理志》卷24—26，按人写的表（H）对上本站宋、辽的旧州；genjin.mjs 补上对不上的十几处的今地，合成文件。先要有 songzhou.js。
 南宋的府州就用 songzhou.js 里的行，1127 年以后的名字也在里面；归哪一路写在 data/periods/nansong.js。疆域照《南宋金夏疆域圖》描。
+
+fixg.py：照史书改正北宋、南宋疆域底稿里落错国的府州（2 公里一格的底稿在描图时的临时文件夹里，不在仓库）。

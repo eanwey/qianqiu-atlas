@@ -104,7 +104,8 @@ function setYear(y) {
   if (id && !ERAS[id]) return fetchEra(id, () => setYear(y));   // 这个时期还没载入，到了再换
   if (!id) address('#y' + y);
   if ($('intro').textContent && (era?.id || null) === id) { if (!id) caption(); return; }
-  setEra(id); mark(y);   // 换了时期再写一遍说明：哪些国已亡要按新时期算
+  const k = inside() && era?.one ? 0 : view.k;   // 原来已经在朝代里面看州郡，换过去也看州郡
+  setEra(id); crossed = k; mark(y);   // 换了时期再写一遍说明：哪些国已亡要按新时期算
   if (id) address(home0());
   showPanel(); $('body').scrollTop = 0;
   if (roamed) draw(); else go(target());

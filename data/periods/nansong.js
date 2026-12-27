@@ -23,7 +23,8 @@ for (const r of JIN_ZHOU.rows) if (r[9] && typeof r[9][0] === 'number') SOURCES[
   const MORE_NAMES = { 成州: [[1225, '同庆府', '同慶府', '同慶府，下。本成州，隸秦鳳路']], 岷州: [[1142, '西和州', '西和州', '']] };
   const yearsOf = open => open.map(([a, b]) => `${a <= 1127 ? '南宋初' : `${a} 年`}${b >= END ? '以后' : `到 ${b} 年`}`).join('、').replace(/^(?=\d)/, ' ');
   const SONG = SONG_ZHOU.rows.map(r => {
-    const [id, , names0, v, open0, seat, seatT, xian, hu, kou, when, text, past, sq] = r, last = names0.at(-1)[1], lu = luOf(r, last); if (!lu) return null;
+    const [id, , names0, v, open00, seat, seatT, xian, hu, kou, when, text, past, sq] = r, last = names0.at(-1)[1], lu = luOf(r, last); if (!lu) return null;
+    const open0 = id === 'bz-lianshui' ? [[1087, 1134], [1162, 1164], [1228, 1279]] : open00;   // 《宋史》：绍兴五年废为县，三十二年复为军，绍定元年又有；中间归金的海州
     const extra = MORE_NAMES[names0[0][1]] || [], names = [...names0, ...extra.map(x => x.slice(0, 3))], open = open0 && open0.filter(o => o[1] > 1127).map(([a, b]) => [Math.max(1127, a), b]);
     if (open && !open.length) return null;
     const cur = names.filter(n => n[0] <= 1127).at(-1) || names[0], mine = [[1127, cur[1], cur[2]], ...names.filter(n => n[0] > 1127)], now = mine.filter(n => n[0] <= AT).at(-1), whole = !open || open[0][0] <= 1127 && open[0][1] >= END;
@@ -85,6 +86,7 @@ for (const r of JIN_ZHOU.rows) if (r[9] && typeof r[9][0] === 'number') SOURCES[
     around: [['吐蕃', 91, 31.5], ['高丽', 127.4, 37.6], ['高昌回鹘', 87.5, 43.4], ['蒙古', 107, 45.4], ['大越', 105.2, 20.6], ['流求', 121, 23.7]],
     shared: {
       year: { grade: '推定', say: '对照图集没有写这张图是哪一年的，图上宋金以淮河、大散关为界，又标着 1206 年北伐的地点，本站按嘉定和议（1208 年）前后算。别的年份，图上按年份一块一块换：1130 到 1137 年的刘齐，1139 年金朝归还又夺回河南、陕西，1214 年以后蒙古一步步灭金，1236 年以后攻四川。', ev: [[NS, '绍兴和议后，大部分時間与金朝东沿淮水（今淮河），西以大散关为界'], ['w96084739', '1130年秋，金專注進攻關中，金國又立劉豫為帝，國號齊']] },
+      edge: { grade: '推定', say: '疆域先照图集描，再用史书检验：每个府州的圆点应当落在当年所属那一国的颜色里。《金史·地理志》写了金的四至，西边包括会州、积石州，南边以淮河中流为界；图集描出来兰州、会州、积石州落在金以外的，改归金；西和州改归宋；金的上京会宁府在图框边上，往北补了一片。补画的边是照府州的位置推的，不是界线。', ev: [['js24', '出臨洮府，會州、積石之外，與生羌地相錯'], ['js24', '取淮之中流為界，而與宋為表裏'], ['ss88', '紹興五年，廢爲縣']] },
       lu: { grade: '推定', say: '各路的颜色是照府州的位置推的大概范围，不是界线。宋的十六路照今人的整理，府州照《宋史·地理志》；金的十九路和府州照《金史·地理志》。', ev: [[D, LIU], ['js24', '是為十九路']] },
       names: { grade: '推定', say: '宋的府州名字跟着年份换，《宋史》用的是南宋末年的名字。金的府州只照《金史》写的，没有逐个排年份；《金史》在上京路、东京路列的蒲与路、合懒路、恤品路等只管部族，没有府州，这里没有收。', ev: [['ss88', '臨安府，大都督府，本杭州，餘杭郡'], ['js24', '合懶路，置總管府']] },
       hu: { grade: '推定', say: '宋的户口是《宋史》记的北宋的数，南宋各州的数《宋史》没有写；金的户数《金史》没有写年份。', ev: [['ss88', '紹興三十二年，戸一十一萬八百九十七']] },

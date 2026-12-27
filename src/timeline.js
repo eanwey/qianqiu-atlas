@@ -99,6 +99,7 @@ function useSnap() {
 // 迁过都的国：这一年用哪一座都城。哪一段都不在的年份（出处没有写都城在哪里），图上不画方框。换了返回 true
 function settle() {
   let changed = false;
+  for (const [y, unit, words] of era?.unitBy || []) if (y <= year || y === era.unitBy[0][0]) { era.unit = unit; if (words) era.rank = { ...era.rank, words }; }   // 隋 607 年改州为郡，唐 742—757 年又改过一次
   for (const u of era?.units || []) if (u.moves) { const m = u.moves.find(m => m.y[0] <= year && year <= m.y[1]) || null;
     if (m === u.move) continue;
     changed = true; u.move = m; const s = m || u.moves.find(m => !m.main) || u.moves[0];
