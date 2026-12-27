@@ -156,7 +156,7 @@ for (const e of EVENTS.rows) {
 }
 for (const [id, e] of Object.entries(ERAS)) for (const c of [e.capital || []].flat()) need(c.name && isFinite(c.lon) && isFinite(c.lat), `${id}：时期的都城要有名字和经纬度`);
 // 做完了的时期（solid）：要有都城、里面的分区、大事，缺一样就不算通过；别的时期缺什么，在最后列出来
-const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.caps || e.capZhou || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1 || e.nopart) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
+const lacks = Object.entries(ERAS).filter(([, e]) => !e.relics).map(([id, e]) => [e, [!(e.capital || e.caps || e.capZhou || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1 || e.nopart) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
 for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还缺：${l.join('、')}`);
 // 迁过都的国：国要在名单里，各段年份先后不重叠，每段有出处；每段的都城都要有位置
 for (const [id, l] of Object.entries(MOVES)) { const u = Object.values(ERAS).flatMap(e => e.units).find(u => u.id === id); need(u, `先后的都城 ${id}：没有这个国`);

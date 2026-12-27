@@ -513,7 +513,7 @@ function drawMarks() {
       if (![[0, 0], [-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [-hw, 0], [hw, 0]].some(([dx, dy]) => r.states.some(s => probe.isPointInPath(s.path, q[0] + dx, q[1] + dy, 'evenodd')))) return q; }
     return p; };
   if (!era?.relics) nameHolders();
-  if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {
+  if (era && show.realm && k < 1.3 && !evented) for (const [name, p0] of era.around) {   // 看大事时四周的族名让开
     const px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1, [x, y] = at(outside(name, p0, w / 2 / k, h / 2 / k));
     if (!claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
     // 有介绍的才是链接；没有的写得淡一些，不像能点
@@ -636,7 +636,7 @@ function target() {
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   if (citied) { const nat = citied[0] === '~' && natural(citied.slice(1)), c = CITIES.find(c => c[0] === citied); if (nat || c) return fit(nat ? nat.pts : [[c[1], c[2]]], 420); }   // 今城市、山、河、湖：到它那里去
   if (noted && noteSpot()) return noteSpot();
-  if (e) { const pts = [e.at, ...(e.steps || []).map(s => s[1])].map(placeOf2).filter(w => w?.p).map(w => w.p); if (pts.length) return fit(pts, 500); }
+  if (e) { const pts = [e.at, ...(e.steps || []).map(s => s[1]), ...(e.routes || []).flatMap(r => r[1])].map(placeOf2).filter(w => w?.p).map(w => w.p); if (pts.length) return fit(pts, 500); }
   // 没有疆域图的时期，圆点挤在中原：先看圆点所在的一片，名字才写得下
   const pts = era && !realm ? units.flatMap(u => u.main ? [u.main.p] : []) : [];
   return u ? focus(u) : p ? focusZhou(p) : pts.length ? fit(pts, 320) : (home = whole());

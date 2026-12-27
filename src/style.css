@@ -133,7 +133,7 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .steps { margin: 8px 0 0; padding: 0; list-style: none; }
 .steps li { display: flex; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line, #e6dfd0); }
 .steps li.later { opacity: .5; }
-.steps button { flex: none; width: 4.2em; padding: 1px 0; border: 1px solid var(--line, #d8cfbc); border-radius: 6px; background: none; color: var(--link); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; align-self: flex-start; }
+.steps button { flex: none; min-width: 4.2em; align-self: flex-start; white-space: nowrap; padding: 1px 0; border: 1px solid var(--line, #d8cfbc); border-radius: 6px; background: none; color: var(--link); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; align-self: flex-start; }
 .steps button:hover { background: var(--wash); }
 .moves button { width: auto; align-self: flex-start; padding: 1px 8px; }
 .moves .on button { background: var(--main); border-color: var(--main); color: #fff; }
