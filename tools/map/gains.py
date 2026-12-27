@@ -107,11 +107,11 @@ def part(era, snap, js, inn):
 
 ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
 path = os.path.join(HERE, 'map/realm/gains.js')
-out = {}; clash = []
-if sys.argv[2:]:
-    out = json.loads(re.search(r'const GAINS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1])
+clash = []; out = json.loads(re.search(r'const GAINS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1])
+if not sys.argv[2:]:
+    out = {'yuangu': out['yuangu']}
 for era, rows in HOLDS.items():
-    if sys.argv[2:] and era not in sys.argv[2:]:
+    if era == 'yuangu' or sys.argv[2:] and era not in sys.argv[2:]:   # 远古由 yuangu.py 圈
         continue
     out[era] = []; taken = {}
     for h in [{**h, 'snap': k and int(k), 'areas': v} for h in rows for k, v in (h['maps'].items() if 'maps' in h else [(h.get('snap'), h['areas'])])]:

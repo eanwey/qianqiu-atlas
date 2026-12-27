@@ -327,3 +327,7 @@ svg a { cursor: pointer; }
 @media (max-width: 1700px) { .ages u { display: none; } }   /* 窄窗口写不下“年起”，只写“年”；再窄就只写数字 */
 @media (max-width: 1400px) { .ages s { display: none; } }
 .time:has(#evtip:not([hidden])) { z-index: 4; }   /* 名单不被右下角的图例盖住 */
+/* 远古：考古、传说两个开关 */
+.tabs { display: flex; gap: 4px; margin: 14px 0 4px; padding: 4px; background: var(--wash); border-radius: 9px; }
+.tabs button { flex: 1; padding: 8px 4px; border: 0; border-radius: 7px; background: none; color: var(--soft); font-size: 15px; cursor: pointer; }
+.tabs [aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 4px rgba(40, 30, 15, .22); }

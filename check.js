@@ -50,7 +50,7 @@ const addEvidence = (where, ev) => {
 for (const p of PERIODS) {
   quotes.push({ where: `时间轴 ${p.name}`, src: p.src || 'wDynasty', quote: p.ev });
   const years = [...p.ev.matchAll(/(前?)(\d+)年/g)].map(m => (m[1] ? -1 : 1) * m[2]);
-  need(String(years) === String([p.from, p.to]), `时间轴 ${p.name}：起止年和引文不符`);
+  need(p.open ? years[0] === p.from : String(years) === String([p.from, p.to]), `时间轴 ${p.name}：起止年和引文不符`);
   need(!p.era || (ERAS[p.era] && ERAS[p.era].at >= p.from && ERAS[p.era].at <= p.to), `时间轴 ${p.name}：地图的年份不在这个朝代里`);
 }
 // 君主和年号：每一行的引文就是出处里的那一行，起止年要和引文里写的一致；年号不能早于出处说的第一个年号
@@ -94,6 +94,7 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
       need(h.ev?.length, `${name}：没有引文`); addEvidence(name, h.ev);
       for (const [a, b, units] of h.areas) need((a === null || a >= p.from) && b > (a ?? p.from) && (b <= p.to + 1 || b === 9999) && units.length, `${name} ${a}—${b}：年份不对`);
       need(!h.snap || ERAS[id].snaps?.some(s => s.at === h.snap), `${name}：没有 ${h.snap} 年的图`);
+      if (id === 'yuangu') need(h.where && h.y?.[0] < h.y?.[1] && (h.areas[0][0] ?? h.y[0]) === h.y[0] && (h.areas[0][1] === h.y[1] || h.areas[0][1] === 9999 && h.y[1] > p.to), `${name}：起止年或地区不对`);
       need(!h.who || list.filter(x => x.who === h.who).length === 1, `${name}：同一家写了两遍`);
     }
     need(GAINS[id]?.every(g => list.some(h => h.who === g.who && (h.areas || h.maps[g.snap]).some(([a, b]) => a === g.y || b === g.y))), `占地 ${id}：map/realm/gains.js 和资料对不上，请重跑 tools/map/gains.py`);
@@ -217,7 +218,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 40], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 40], ['shangchao', 20], ['xia', 8], ['yuangu', 50]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
 for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name]), ...Object.values(MOVES).flat().flatMap(m => m.seat ? [m.seat.name] : [])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);

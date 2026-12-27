@@ -149,6 +149,7 @@ const atlasOf = (title, pages, scale = '1∶12,500,000') => `${title}${pages}，
 
 // 时间轴。era 是已经做好的时期，没有 era 的还没做；ev 是出处里的那一行（不写 src 就是 wDynasty），起止年要和它一致。
 const PERIODS = [
+  { name: '远古', from: -7000, to: -2071, era: 'yuangu', src: 'w89087959', ev: '前7000年－前5000年', open: true },   // open：引文只写了从哪年起；止于夏朝的前一年
   { name: '夏', from: -2070, to: -1600, era: 'xia', ev: '夏朝……公元前2070年……公元前1600年' },
   { name: '商', from: -1600, to: -1046, era: 'shangchao', ev: '商朝，子，華夏，公元前1600年……公元前1046年' },
   { name: '西周', from: -1046, to: -771, era: 'xizhou', ev: '西周與東周統稱為周朝，姬，華夏，公元前1046年……公元前771年' },

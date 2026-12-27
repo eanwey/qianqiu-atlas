@@ -19,7 +19,11 @@ function apart(u) {
   return `图上各说最远相距约 ${d < 10 ? Math.round(d) : Math.round(d / 10) * 10} 公里。${[...new Set(close)].join('')}`;
 }
 
-const about = () => `<details class="plain"><summary>资料说明</summary>
+const about = () => era.relics ? `<details class="plain"><summary>资料说明</summary>
+  <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>考古的话都照今人的词条，引文和词条的固定版本比对过；没有对过考古报告。五帝的话照《史记》和三家注。</p>
+  ${Object.values(era.shared).map(s => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
+  <p class="note">图上的今天海岸线和河流不是当时的样子：几千年里海平面和黄河、长江的河道都变过很多。遗址的坐标来自维基数据。</p>
+</details>` : `<details class="plain"><summary>资料说明</summary>
   <p class="why"><strong>试做版，由 AI 整理，还没有人工核对。</strong>每个治所的今地都对过古书，绝大多数也对过今人的词条。引文已和维基文库、维基百科的固定版本比对过，没有对过古籍扫描本。${hant ? '古文照原书的繁体字，标点' : '古文已转成简体，标点'}为本站所加。</p>
   <p class="why">${badge('有载')} 单看所引的那句古书就能得出。${badge('推定')} 要多走一步或几步。${badge('异说')} 有两种以上带出处的说法，都列出来。</p>
   ${Object.entries(era.shared).filter(([key]) => key !== 'river' || realm).map(([, s]) => `<p class="why">${s.say}${badge(s.grade)}</p>${evidence('', s.ev)}`).join('')}
@@ -36,7 +40,7 @@ const MAPS = [
   ['OpenStreetMap', (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}`],
 ];
 const mapLinks = u => { const spots = plotted(u); return spots.length ? `<div class="maps"><b>在今天的地图上看</b>${spots.map(s => `<p>${spots.length > 1 ? `一说${s.place}：` : ''}${MAPS.map(([name, url]) => `<a href="${url(s.lat, s.lon, s.place)}" target="_blank" rel="noopener noreferrer">${name}</a>`).join(' · ')}</p>`).join('')}<p class="note">打开的位置和图上的圆点相同，是遗址或今天市县的坐标，不是古城的确切位置。</p></div>` : ''; };
-const seatWord = u => u?.of ? '治所' : era.seat || '治所';   // 国下面的州郡说“治所”
+const seatWord = u => u?.tale ? '都城' : u?.of ? '治所' : era.seat || '治所';   // 国下面的州郡说“治所”
 const title = u => u.king ? `${u.name === '西楚' ? `${named('西楚')}霸王` : named(u.name) + '王'} ${named(u.king)}` : named(u.name);
 const capIcon = '<svg class="capi" viewBox="-9 -9 18 18" width="14" height="14" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="M-7-7H7V7H-7Z M-4.2-4.2V4.2H4.2V-4.2Z M-2-2H2V2H-2Z"/></svg>';   // 名单里都城的记号，和地图上的一样
 const kindOf = (e, u) => u.cap ? `都城（${u.cap.map(([a, b]) => a === b ? yr(a) : `${yr(a)}—${yr(b)}`).join('、')} 年）` : e.unit === '州府' ? (u.name.endsWith('府') ? '府' : '州') : e.unit;   // 这一处是什么：都城、府、州，不一律叫这个时期的单位名
@@ -52,6 +56,7 @@ function listView() {
   if (matches) return rows(units.filter(u => matches.has(u.id))) + (found.length ? `<h3>大事</h3>${eventRows(found)}` : '');
   const happened = eventsOf(era.id).length ? `<details class="evs"${evOpen ? ' open' : ''}><summary>大事 ${eventsOf(era.id).length} 件</summary>${eventRows(eventsOf(era.id))}</details>` : '';
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
+  if (era.relics) return relicList();
   if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p).filter(u => !u.of))}`).join('') + happened + about();
   // 一统的朝代远看是一片：资料栏也先说这一片（都城、大事），进去以后才列分区
   if (era.one && !inside()) return `${intro}<p class="lead">${[...units.filter(u => u.cap).map(u => [u.id, era.capital ? u.seat.name : u.name, u.cap]), ...(era.capital || []).map(c => [capHref(c), c.name.replace(/^[京都]城/, ''), c.on])].sort((a, b) => (a[2]?.[0][0] || 0) - (b[2]?.[0][0] || 0)).map(([id, name, on]) => `都城${id ? `<a href="#${id}">${name}</a>` : name}${on ? `（${on.map(([a, b]) => `${yr(a)}—${yr(b)}`).join('、')} 年）` : ''}`).join('；')}。</p><p><button id="goin" class="goin">进去看${era.one.part ? `${groups.length} 个${era.one.part}、` : snapNow && groups[1] ? groups.length - 1 + ' 个' + (snapNow.part || '分区') + '、' : ''}${units.length} 个${era.unit} →</button></p>${happened}${about()}`;
@@ -93,7 +98,27 @@ function zhouView(p) {
 }
 // 先后的都城：哪几年在哪里，点年份，图就到那一年
 const movesView = u => !u.moves ? '' : `${u.move ? '' : '<p class="why">这一年它的都城在哪里，出处没有写清楚，图上没有画方框；下面写的是它后来的一座。</p>'}<h3>先后的都城</h3><ul class="steps moves">${u.moves.map(m => `<li${m === u.move ? ' class="on"' : ''}><button type="button" data-y="${m.y[0]}">${yr(m.y[0])}—${yr(m.y[1])} 年</button> ${m.seat.name}，${m.now.say}${m.say ? `。${m.say}` : ''}</li>`).join('')}</ul><details><summary>先后都城的出处</summary>${u.moves.map(m => evidence(`${m.seat.name}（${yr(m.y[0])}—${yr(m.y[1])} 年）`, m.ev)).join('')}</details>`;
+// 远古：考古和传说分开列
+const cultureId = name => noteId(name);
+const spanOf = h => `约${yr(h.y[0])}—${yr(h.y[1])} 年`;
+function relicList() {
+  const H = typeof HOLDS === 'undefined' ? [] : HOLDS.yuangu, now = H.filter(h => alive(h.who)), row = h => `<li><a href="#${cultureId(h.who)}"><i style="background:${h.color}"></i><b>${named(h.who)}</b><span>${spanOf(h)}，${h.where}</span></a></li>`;
+  const tabs = `<div class="tabs" role="group" aria-label="看考古还是看传说"><button type="button" data-tale="" aria-pressed="${!tale}">考古挖到的</button><button type="button" data-tale="1" aria-pressed="${tale}">五帝的传说</button></div>`;
+  return tabs + (tale ? `<p class="why">这些是古书里的故事，写下来的时候离故事里的年代已经有两千多年，到今天也没有挖出能证明的文字。图上的点只是古人认为在那里。</p>${rows(units)}`
+    : `<h3>${said(year)}有过的文化</h3>${now.length ? `<ul class="rows zhou">${now.map(row).join('')}</ul>` : '<p class="why">这一年本站还没有收。</p>'}<details><summary>别的年代，另外 ${H.length - now.length} 个</summary><ul class="rows zhou">${H.filter(h => !now.includes(h)).map(row).join('')}</ul></details>`) + about();
+}
+$('view').addEventListener('click', e => { const b = e.target.closest('[data-tale]'); if (b && !!b.dataset.tale !== tale) { setTale(!tale); showPanel(); roamed = false; go(target()); } });
+// 一处遗址，或一位传说里的帝王
+const relicView = u => `<button class="back" id="back">← 远古</button>
+  <h2>${named(u.name)}</h2>
+  ${u.tale ? `<p class="why"><strong>这是传说，不是考古证实的事。</strong></p>` : `<p class="lead">${u.culture.map(c => `<a href="#${cultureId(c)}">${c}</a>`).join('、')}</p>`}
+  <p class="gloss">${u.origin}</p>
+  ${u.tale ? `<h3>古书说他的都城</h3><p class="fact"><strong>${named(u.seat.name)}</strong></p>` : ''}
+  <h3>今天在哪</h3><p class="fact"><strong>${u.now.say}</strong>${badge(u.now.grade)}</p>${u.tale ? `<p class="why">${u.now.why}</p>` : ''}
+  ${mapLinks(u)}
+  ${evidence('出处', u.facts)}`;
 function unitView(u) {
+  if (era.relics) return relicView(u);
   const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u, mine = units.filter(x => x.hold ? Object.values(x.hold).includes(u.id) : x.of === u.id);   // 这个州的郡
   return `<button class="back" id="back">← ${u.of ? units.find(x => x.id === u.of).name : era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
@@ -132,6 +157,7 @@ function noteView(name) {
   <h2>${named(n.title || name)}</h2>
   ${(n.rows || []).map(([h, text, grade, ev]) => `${h ? `<h3>${h}</h3>` : ''}<p class="why">${text}${grade ? badge(grade) : ''}</p>${ev ? evidence('', ev) : ''}`).join('')}
   ${n.kings ? kingsOf(n) : ''}
+  ${era.relics && holdOf(name) ? (l => l.length ? `<h3>本站标了位置的遗址</h3>${rows(l)}` : '')(era.units.filter(u => u.culture?.includes(name))) : ''}
   ${n.dyn ? `<h3>图上画的是什么</h3><p class="why">${$('keyRealm').textContent}。${era.whole ? `地图画的是${era.when}` : `图上是${(snapOf(era, year) || era).when}的样子`}。</p><p class="note">对照图集：${era.atlas}</p><p class="note">${era.unit}都在名单里：点左上角的“← ${era.top}”回去看。</p>` : ''}
   ${s ? `<p class="text">${esc(n.near[1])}</p><p class="note">今人的说法，照抄<a href="${s.site}${s.rev}" target="_blank" rel="noopener">${esc(s.title)}</a>开头的一句。说的是它前后的整个历史，不专指${era.name}这一段。</p>
   <p class="note">图上只照对照图集写了它的大概方位，没有画它的范围，也没有查它的都城。</p>` : ''}`;

@@ -85,11 +85,11 @@
   const stop = () => { clearTimeout(timer); timer = 0; shown(); };
   // 点网站名：回到刚打开时的样子（默认的时期和年份，什么都没选）
   for (const a of document.querySelectorAll('[data-home]')) a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); stop(); $('q').value = ''; matches = null; $('found').textContent = ''; history.pushState(null, '', location.pathname + location.search); fold(false); if (era?.id === 'sanguo') mark(ERAS.sanguo.at); viewBefore = null; pick(); };
-  function tick() {
+  function tick() {   // 远古五千年里变化少，走快 20 倍
     const n = +pace.value, wait = Math.max(100, 1000 / n);   // 一秒最多换 10 次，再快就一次跨几年
     const p = periodOf(year);
     if (!document.hidden && (!p.era || era?.id === p.era)) {   // 切到别的标签页，或这个时期还在载入：等着
-      setYear(Math.min(END, step(year, Math.round(n * wait / 1000))));
+      setYear(Math.min(END, step(year, Math.round(n * wait / 1000 * (p.era === 'yuangu' ? 20 : 1)))));
       if (year >= END) return stop();
     }
     timer = setTimeout(tick, wait);

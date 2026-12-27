@@ -32,6 +32,7 @@ const yearNote = y => typeof MORE === 'undefined' ? null : MORE.years.find(n => 
 function reignLine(y) {
   const all = reigning(y);
   if (!all.length && yearNote(y)) return yearNote(y).short;
+  if (periodOf(y).name === '远古') return '这时还没有文字，没有君主和年号的记载';
   if (!all.length) return periodOf(y).name === '夏' ? '<b>夏</b> 出处只列了君主的先后，没有各人在位的年份' : '出处没有列这一年的君主和年号';
   // 一行里最多写三个政权，其余的点开看
   return all.slice(0, 3).map(r => `<button type="button" title="看这一年的君主、年号和出处"><b>${r.name}</b> ${r.rulers.map(k => titled(r.name, k.x[0])).join('、') || (under(r) ? `${under(r)}（年号列在他名下）` : '出处没有列君主')}${r.eras.length ? ' · ' + [...new Set(r.eras.map(e => eraYear(e, y)))].join('、') : ''}</button>`).join('　') + (y < FIRST_ERA_YEAR ? '　这时还没有年号' : '') + (all.length > 3 ? `　另有 ${all.length - 3} 个政权` : '');
@@ -57,8 +58,8 @@ function yearBox(y) {
     ${r.rulers.map(k => face(k.x[0])).join('')}${emblems(r.name, y)}
     ${y < FIRST_ERA_YEAR ? '' : `<p>${r.eras.map(e => `<strong>${eraYear(e, y, named)}</strong> <small>${e.x[4]}</small>`).join('；') || '<small>出处没有列这一年的年号</small>'}</p>${r.eras.filter(e => benji(r, e)).map(e => `<p class="note">${e.x[0]}：${benjiSay(benji(r, e))}。</p>`).join('')}`}</dd>`).join('')}</dl>
   ${xia ? `<h3>夏</h3><p class="why">出处只列了 17 位君主的先后：${XIA_KINGS.names.join('、')}。没有各人在位的公历年份，不能说这一年是谁。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}` : ''}
-  ${!all.length && !xia ? yearNote(y) ? `<p class="why">${yearNote(y).say}${badge(yearNote(y).grade)}</p>${evidence('', yearNote(y).ev)}` : '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
-  ${y < FIRST_ERA_YEAR ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
+  ${periodOf(y).name === '远古' ? '<p class="why">这时还没有文字，没有君主和年号的记载。五帝的传说没有可靠的年份，不能对到哪一年。</p>' : !all.length && !xia ? yearNote(y) ? `<p class="why">${yearNote(y).say}${badge(yearNote(y).grade)}</p>${evidence('', yearNote(y).ev)}` : '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
+  ${y < FIRST_ERA_YEAR && periodOf(y).name !== '远古' ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
   ${all.some(r => r.eras.length) ? `<p class="why">年号后面的“几年”是本站照公历年数的：起用的那一年算元年。${badge('推定')}年底年初改元的，和史书会差一年；一年里换年号的，几个都列出，后面是出处写的起讫月份。</p>` : ''}
   ${all.some(r => r.rulers.some(k => faces()[k.x[0]])) ? `<p class="why">${PORTRAITS.say}${badge(PORTRAITS.grade)}${PORTRAITS.copy}其余君主的画像还没有收。</p>${evidence('', PORTRAITS.ev)}` : ''}
   ${all.some(r => emblemsOf(r.name, y).some(e => e[6])) ? `<p class="why">${EMBLEMS.flag.say}${badge(EMBLEMS.flag.grade)}</p>${evidence('', EMBLEMS.flag.ev)}` : ''}
