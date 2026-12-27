@@ -428,6 +428,7 @@ function drawMarks() {
   const rings = [];
   // 正看的这件大事标在今县市的：红圈和旁边的字（“城濮 前 632”）先占住，都城的名字让开
   const held = []; if (evented) { const e = eventNow(), w = typeof e.at === 'object' && placeOf2(e.at); if (w?.p) { const [x, y] = at(w.p); held.push([x - 13, y - 13, x + 13, y + 13], [x + 13, y - 11, x + 78 + 15 * (w.old || w.name).length, y + 11]); taken.push(...held); } }
+  if (evented) for (const [, a] of eventNow().steps || [[0, eventNow().at]]) { const w = placeOf2(a); if (w?.p) { const [x, y] = at(w.p), b = [x - 14, y - 14, x + 14, y + 14]; held.push(b); taken.push(b); } }   // 每个红圈都先占住，大名字让开
   const centres = drawn.map(u => [u, at(u.main.p)]);
   // 窗口里的圆点多过三十个：普通的圆点和名字都画小一号，让州名和都城先被看见（老地图集也是这样分大小的）
   const busy = !zhou && drawn.filter(u => { const [x, y] = at(u.main.p); return x > left && x < W && y > 0 && y < H; }).length > 30;
@@ -636,7 +637,11 @@ function target() {
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   if (citied) { const nat = citied[0] === '~' && natural(citied.slice(1)), c = CITIES.find(c => c[0] === citied); if (nat || c) return fit(nat ? nat.pts : [[c[1], c[2]]], 420); }   // 今城市、山、河、湖：到它那里去
   if (noted && noteSpot()) return noteSpot();
-  if (e) { const pts = [e.at, ...(e.steps || []).map(s => s[1]), ...(e.routes || []).flatMap(r => r[1])].map(placeOf2).filter(w => w?.p).map(w => w.p); if (pts.length) return fit(pts, 500); }
+  if (e) { const pts = [e.at, ...(e.steps || []).map(s => s[1]), ...(e.routes || []).flatMap(r => r[1])].map(placeOf2).filter(w => w?.p).map(w => w.p);
+    if (pts.length) {   // 有地点被右下角的图例盖住：往左让出图例的宽
+      const v = fit(pts, 500), box = document.querySelector('.key').getBoundingClientRect(), hid = pts.some(p => (p[0] - v.x) * v.k + W / 2 > box.left - 24 && (p[1] - v.y) * v.k + H / 2 > box.top - 24);
+      return hid && box.width < W / 3 ? fit([...pts, [Math.max(...pts.map(p => p[0])) + (box.width + 30) / v.k, pts[0][1]]], 500) : v;
+    } }
   // 没有疆域图的时期，圆点挤在中原：先看圆点所在的一片，名字才写得下
   const pts = era && !realm ? units.flatMap(u => u.main ? [u.main.p] : []) : [];
   return u ? focus(u) : p ? focusZhou(p) : pts.length ? fit(pts, 320) : (home = whole());

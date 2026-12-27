@@ -42,6 +42,7 @@
       for (const g of new Map([...e.groups, ...(e.snaps || []).flatMap(s => s.groups || [])].map(g => [g.id, g])).values()) if (!g.du) add(id, g.name, `${e.name}`, g.id);
       for (const u of e.units) add(id, u.king ? `${u.name} ${u.king}` : u.name, `${e.name}，${u.now.say}`, u.id, words0(u));
       for (const n of e.notes || []) add(id, n.names[0], `${e.name}，介绍`, `${id}~${n.names[0]}`, n.names.join(' '));
+      if (typeof HOLDS !== 'undefined') for (const h of HOLDS[id] || []) if (h.who && !e.units.some(u => u.name === h.who) && !e.notes?.some(n => n.names.includes(h.who))) add(id, h.who, h.y ? `${e.name}，考古文化，${h.where}` : `${e.name}，占过一块地方`, `${id}~${h.who}`, h.say);
     }
     if (typeof EVENTS !== 'undefined') for (const e of EVENTS.rows) add(e.era, e.name, `大事，${years(e)}`, e.id, e.what);
     if (typeof REGIMES !== 'undefined') for (const r of [...REGIMES, ...MORE.reigns]) for (const [list, word] of [[r.rulers, '君主'], [r.eras, '年号']]) for (const x of list) if (eraAt(x[1])?.era) add('', word === '君主' ? titled(r.name, x[0]) : x[0], `${r.name}${word}，${span(x)}`, '', `${r.name} ${x[0]}`, x[1]);
