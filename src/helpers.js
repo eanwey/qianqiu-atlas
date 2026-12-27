@@ -47,7 +47,8 @@ const unitsOf = p => units.filter(u => u.zhou === p.name);
 let noted = '';   // 点开的大名字
 let evented = '';   // 点开的大事（data/shared/events.js）
 let citied = '';   // 点开的今城市
-const noteOf = name => era && ERAS[era.id].notes?.find(n => n.names.includes(name)) || (typeof AROUND !== 'undefined' && AROUND[name] && era?.around.some(a => a[0] === name) ? { names: [name], near: AROUND[name] } : null);
+const holdOf = name => name && typeof HOLDS !== 'undefined' && HOLDS[era?.id]?.find(h => h.who === name);   // 这一时期占过一块地方的一家
+const noteOf = name => era && ERAS[era.id].notes?.find(n => n.names.includes(name)) || (h => h && { names: [name], rows: [['', h.say, h.grade, h.ev], ['', '图上它的范围照那几个郡的位置推，不是当时真正的界线。', '', null]] })(holdOf(name)) || (typeof AROUND !== 'undefined' && AROUND[name] && era?.around.some(a => a[0] === name) ? { names: [name], near: AROUND[name] } : null);
 const noteId = name => `${era.id}~${name}`;
 const ROAD = { 东: '以东', 西: '以西', 南: '以南', 北: '以北' };
 

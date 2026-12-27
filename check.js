@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES, HOLDS } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES, HOLDS };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -82,10 +82,22 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
     addEvidence(`${id} 范围 ${r.name}`, r.ev);
   }
 }
-// 后来才得到的地方、各国里面分的州（map/realm/gains.js、parts.js）：年份在那个时期里，郡名和州名都在名单里
+// 哪一年谁占着哪里（data/holds）：每一家都有话、有等级、有引文，年份在那个时期里；图上的范围（map/realm/gains.js）和它对得上，改了资料要重新生成
+// 各国里面分的州（map/realm/parts.js）：州名都在名单里
 {
   const { GAINS, PARTS } = new Function(['gains', 'parts'].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();
-  for (const [id, list] of Object.entries(GAINS)) { const p = PERIODS.find(p => p.era === id), known = new Set([...ERAS[id].units.map(u => u.name), '西域', '闽中郡', '关中', '关东']); for (const g of list) need(g.y > p.from && (g.y <= p.to || g.y === 9999) && g.rings.length && g.jun.every(n => known.has(n)), `后来得到的地方 ${id} ${g.y} ${g.jun}：年份或郡名不对`); }
+  for (const [id, list] of Object.entries(HOLDS)) {
+    const p = PERIODS.find(p => p.era === id);
+    for (const h of list) {
+      const name = `占地 ${id} ${h.who || h.areas[0][2]}`;
+      need(!h.who || h.say && GRADES.includes(h.grade), `${name}：没有说明或等级`);
+      need(h.ev?.length, `${name}：没有引文`); addEvidence(name, h.ev);
+      for (const [a, b, units] of h.areas) need((a === null || a >= p.from) && b > (a ?? p.from) && (b <= p.to + 1 || b === 9999) && units.length, `${name} ${a}—${b}：年份不对`);
+      need(!h.snap || ERAS[id].snaps?.some(s => s.at === h.snap), `${name}：没有 ${h.snap} 年的图`);
+      need(new Set(list.map(x => x.who + '|' + x.snap)).size >= 1 && (!h.who || list.filter(x => x.who === h.who && x.snap === h.snap).length === 1 || h.early), `${name}：同一张图上写了两遍`);
+    }
+    need(GAINS[id]?.every(g => list.some(h => h.who === g.who && h.areas.some(([a, b]) => a === g.y || b === g.y))), `占地 ${id}：map/realm/gains.js 和资料对不上，请重跑 tools/map/gains.py`);
+  }
   for (const [key, { parts }] of Object.entries(PARTS)) { const e = ERAS[key.replace(/\d+$/, '')], known = new Set(e.units.flatMap(u => [u.name, u.sub])); for (const p of parts) need(known.has(p.name) && p.rings.length, `分州 ${key} ${p.name}：名单里没有这个州`); }
 }
 // 各国的存亡：国名要在那个时期里，年份要落在那个时期里，每一条都有引文

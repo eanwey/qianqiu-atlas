@@ -1,7 +1,7 @@
-"""这一年还不归它管的地方：写进 map/realm/gains.js。疆域图只有一个年份的，别的年份网页照这里把一块地方从图上去掉、或涂成当时占着它的那一家的颜色：
-秦、西汉后来才打下的地方，东汉初年各路割据，后赵那一片先后换的几个国。
-哪几个郡、哪些年、是谁，照下面的 GROUPS（出处写在 data/shared/notes.js 的朝代简介和 data/shared/more.js 的存亡表里）；每一块是这几个郡的范围，郡界是推的（split.py）。西域整片照图集。
-改了郡的今地或疆域以后再跑：python tools/map/gains.py S     S 和要装的东西同 split.py，另要 node
+"""这一年还不归它管的地方：读 data/holds/*.js（谁、哪些年、占哪几个郡，都有出处），写成 map/realm/gains.js 里的一块块范围。
+疆域图多半只有一个年份，别的年份网页照这里把一块地方从图上去掉、或涂成当时占着它的那一家的颜色。
+每一块是那几个郡的范围，郡界是推的（split.py）。同一家在同一段时间里占的几块并成一片。西域整片照图集。
+改了 data/holds、郡的今地或疆域以后再跑：python tools/map/gains.py S [只做哪几个时期]     S 和要装的东西同 split.py，另要 node
 """
 import json
 import os
@@ -15,29 +15,20 @@ from shapely.ops import unary_union
 from proj import fwd
 from split import HERE, pts, split
 
-# [从哪年起（没有写 None）, 哪年并进来或换人, 是谁（不好说的不写）, 颜色（没有写 None：不涂色）, 哪几个郡]
-YI = ['汉中郡', '巴郡', '广汉郡', '蜀郡', '犍为郡', '牂牁郡', '越嶲郡', '益州郡', '广汉属国', '蜀郡属国', '犍为属国']
-GROUPS = {
-    'xihan': [(None, -135, '', None, ['犍为郡']), (None, -127, '', None, ['朔方郡', '五原郡']), (None, -121, '匈奴', None, ['武威郡', '张掖郡', '酒泉郡', '敦煌郡']),
-              (None, -111, '南越', '#b98fc0', ['南海郡', '郁林郡', '苍梧郡', '合浦郡', '九真郡', '日南郡']), (None, -111, '夜郎', None, ['牂柯郡']), (None, -111, '邛都', None, ['越嶲郡']), (None, -111, '', None, ['武都郡']),
-              (None, -110, '闽越', '#9db56a', ['闽中郡']), (None, -109, '滇', None, ['益州郡']), (None, -108, '朝鲜', '#7fa6b8', ['乐浪郡']), (None, -108, '', None, ['玄菟郡']), (None, -60, '', None, ['西域'])],
-    'qin': [(None, -214, '百越', None, ['南海郡', '桂林郡', '象郡']), (None, -214, '匈奴', None, ['九原郡'])],
-    'donghan': [(None, 27, '赤眉', '#a98a5c', ['京兆尹', '左冯翊', '右扶风', '弘农郡']), (None, 27, '刘永', '#6f9a4f', ['梁国', '济阴郡', '山阳郡', '沛国', '彭城国', '陈国', '汝南郡']),
-                (None, 29, '张步', '#5f86c9', ['齐国', '北海国', '东莱郡', '济南国', '乐安国', '琅邪国']), (26, 29, '彭宠', '#9a6fb5', ['渔阳郡', '右北平郡']), (None, 29, '秦丰', '#7f7fc9', ['南郡']),
-                (None, 29, '窦融', '#d9b24a', ['武威郡', '张掖郡', '酒泉郡', '敦煌郡', '金城郡', '张掖居延属国']), (None, 29, '邓让', '#b98fc0', ['南海郡', '苍梧郡', '郁林郡', '合浦郡', '交趾郡', '九真郡']),
-                (None, 30, '李宪', '#3f9a9a', ['庐江郡']), (None, 30, '董宪', '#d08f4a', ['东海郡']), (None, 30, '王调', '#8f9f3f', ['乐浪郡']),
-                (29, 31, '卢芳', '#7f8c74', ['朔方郡', '云中郡']), (29, 37, '卢芳', '#7f8c74', ['五原郡', '定襄郡', '雁门郡']),
-                (None, 34, '隗嚣', '#5f8f8a', ['汉阳郡', '陇西郡', '武都郡', '安定郡', '北地郡']), (None, 36, '公孙述', '#5aa06a', YI), (None, 69, '哀牢', None, ['永昌郡']), (None, 94, '', None, ['西域'])],
-    'xizhou': [(None, -1042, '武庚', '#a98a5c', ['卫', '宋', '邢', '凡', '胙', '雍'])],
-    'dongjin': [(319, 329, '前赵', '#6d9b61', ['关中']), (351, 9999, '前秦', None, ['关中']), (352, 353, '冉魏', '#b9896a', ['关东']), (353, 9999, '前燕', '#4f9fa8', ['关东'])],
-}
-SNAP = {'dongjin': 340}   # 一个时期有几张图的：用在哪一张
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
-const {ERAS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
-console.log(JSON.stringify(Object.fromEntries(['xizhou','qin','xihan','donghan','xijin'].map(id=>[id,ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return [u.name,s.lon,s.lat,u.zhou]})]))))"""
-units = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
-at = lambda lon, lat: Point(*map(float, fwd(lon, lat)))
-realm = lambda f: json.loads(re.search(r'^const \w+ = (\{.*\});?\s*$', open(os.path.join(HERE, 'map/realm', f), encoding='utf8').read(), re.M | re.S)[1])
+const {ERAS,HOLDS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS,HOLDS}')();
+const units={};for(const id in ERAS)units[id]=ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return {id:u.id,name:u.name,lon:s.lon,lat:s.lat,zhou:u.zhou,at:u.at,of:u.of,sub:u.sub}});
+console.log(JSON.stringify({units,holds:HOLDS,ends:Object.fromEntries(Object.keys(ERAS).map(id=>[id,(ERAS[id].groups||[]).map(g=>g.name)]))}))"""
+data = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
+units, HOLDS = data['units'], data['holds']
+at = lambda u: Point(*map(float, fwd(u['lon'], u['lat'])))
+
+
+def realm(name, snap=None):
+    f = {'xin': 'xihan', 'xizhou': 'early'}.get(name, name)
+    R = json.loads(re.search(r'^const \w+ = (\{.*\});?\s*$', open(os.path.join(HERE, 'map/realm', f + '.js'), encoding='utf8').read(), re.M | re.S)[1])
+    R = R['xizhou'] if name == 'xizhou' else R
+    return R[str(snap)] if snap else R['609'] if name == 'sui' else R
 
 
 def shape(R, s):
@@ -47,34 +38,90 @@ def shape(R, s):
     return unary_union([g, *[make_valid(Polygon(pts(d))) for d in s.get('more', [])]])
 
 
-Q, H = realm('qin.js'), realm('xihan.js')
-cells = {'qin': {s['name']: shape(Q, s).buffer(.3) for s in Q['states'][1:]}}
-han = unary_union([shape(H, s) for s in H['states'] if s['name'] != '西域']).buffer(.3)
-# 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
-seats = [(at(lon, lat), n) for n, lon, lat, _ in units['xihan']] + [(at(lon, lat), n) for n, lon, lat, _ in units['qin'] if n == '闽中郡']
-cells['xihan'] = {n: c.intersection(han) for n, c in split(han, seats, sys.argv[1]).items()} | {'西域': next(shape(H, s) for s in H['states'] if s['name'] == '西域')}
-E = realm('donghan.js'); east = unary_union([shape(E, s) for s in E['states'] if s['name'] != '西域']).buffer(.3)
-cells['donghan'] = {n: c.intersection(east) for n, c in split(east, [(at(lon, lat), n) for n, lon, lat, _ in units['donghan']], sys.argv[1]).items()} | {'西域': next(shape(E, s) for s in E['states'] if s['name'] == '西域')}
-# 后赵分成关中、关东：西晋的雍州、秦州算关中，其余算关东
-D = realm('dongjin.js')['340']; zhao = shape(D, next(s for s in D['states'] if s['name'] == '后赵')).buffer(.3); x0, y0, x1, y1 = zhao.bounds
-cells['dongjin'] = {n: c.intersection(zhao) for n, c in split(zhao, [(p, '关中' if z in ('雍州', '秦州') else '关东') for n, lon, lat, z in units['xijin'] for p in [at(lon, lat)] if x0 - 70 < p.x < x1 + 70 and y0 - 70 < p.y < y1 + 70], sys.argv[1]).items()}
-# 西周：范围照图集的淡黄色，各国之间照离都城的远近分
-Z = realm('early.js')['xizhou']; zhou = shape(Z, Z['states'][0]).buffer(.3)
-cells['xizhou'] = {n: c.intersection(zhou) for n, c in split(zhou, [(p, n) for n, lon, lat, _ in units['xizhou'] for p in [at(lon, lat)] if zhou.buffer(60).contains(p)], sys.argv[1]).items()}
-out = {}
-for era, groups in GROUPS.items():
-    out[era] = []
-    for since, y, who, color, names in groups:
-        g = unary_union([cells[era][n] for n in names if n in cells[era]]).buffer(0)
-        if g.is_empty:
-            print(era, names, '不在图上那片里'); continue
-        solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 4]
-        big = max(solid, key=lambda p: p.area); c = big.centroid if big.contains(big.centroid) else big.representative_point()
-        ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
-        out[era].append({'y': y, **({'from': since} if since else {}), **({'snap': SNAP[era]} if era in SNAP else {}), 'who': who, **({'color': color} if color else {}), 'jun': names, 'at': [round(c.x), round(c.y)], 'r': round((big.area / 3.14) ** .5), 'rings': [ring(r) for p in solid for r in [p.exterior, *p.interiors]]})
+state = lambda name, st, snap=None: (lambda R: shape(R, next(s for s in R['states'] if s['name'] == st)))(realm(name, snap))
+# 有的图上没有郡的名单，借别的时期的郡来分：东晋和南北朝的北方借西晋的
+BORROW = {'dongjin': ['xijin'], 'nanbeichao': ['xijin'], 'sanguo': ['xijin']}
+# 没有查到今地的几个郡，分范围时要有个大概的位置：只用来分，网页上不标。鄯善、且末照今若羌、且末县，西海、河源照青海湖西和它的南面
+ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海郡': (99.4, 37.0), '河源郡': (99.9, 35.6)}}
+grids = {}
+
+
+def grid(era, snap):
+    """这张图分成一格一格：{郡名: 范围}，和每个郡属哪个州"""
+    if (era, snap) in grids:
+        return grids[era, snap]
+    R = realm(era, snap); states = [s for s in R['states'] if era == 'qin' and s.get('near') or era != 'qin' and s['name'] != '西域']
+    if era == 'qin':
+        cells = {s['name']: shape(R, s).buffer(.3) for s in states}; own = [u for u in units['qin']]
+    else:
+        land = unary_union([shape(R, s) for s in states]).buffer(.3); x0, y0, x1, y1 = land.bounds
+        own = [u for e in BORROW.get(era, [era]) for u in units[e]]
+        if era == 'xihan':   # 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
+            own = own + [u for u in units['qin'] if u['name'] == '闽中郡']
+        own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': ''} for n, p in ROUGH.get(era, {}).items()]
+        own = [u for u in own if x0 - 70 < at(u).x < x1 + 70 and y0 - 70 < at(u).y < y1 + 70]
+        cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era == 'tang' else u['name']) for u in own], sys.argv[1]).items()}
+        for s in R['states']:
+            if s['name'] == '西域':
+                cells['西域'] = shape(R, s)
+    grids[era, snap] = cells, own
+    return grids[era, snap]
+
+
+def pick(era, snap, words):
+    """“@州名”是整个州，“>时期/国名[/年份]”是那张图上那一国里的郡，“-郡名”是去掉这一个"""
+    cells, own = grid(era, snap); key = 'id' if era == 'tang' else 'name'; got = []
+    for w in words:
+        if w[0] == '@':
+            hit = [u[key] for u in own if ((u.get('at') or {}).get(str(snap)) if era == 'tang' else u['zhou']) == w[1:]]
+        elif w[0] == '>':
+            a, b, *c = w[1:].split('/'); g = state(a, b, *c); hit = [u[key] for u in own if g.buffer(5).contains(at(u))]
+        elif w[0] == '-':
+            got.remove(w[1:]); continue
+        else:
+            hit = [u[key] for u in own if u['name'] == w or u['id'] == w] or ([w] if w in cells else [])
+        assert hit, f'{era} {snap}：没有“{w}”'
+        got += [h for h in hit if h not in got]
+    return got
+
+
+ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
 path = os.path.join(HERE, 'map/realm/gains.js')
-text = ('// 这一年还不归它管的地方，示意。由 tools/map/gains.py 生成，说明见那里：from 到 y 以前归 who，y 那一年并进来或换人，jun 是哪几个郡，snap 是用在哪一张图上。\n'
-        '// 外沿用的是 map/realm/各时期的疆域，那是照现代图集描的，图集的版权属于原作者（见 NOTICE.txt）。删掉这个文件，页面会自动一直画最后的样子。\n'
+out = {}
+if sys.argv[2:]:
+    out = json.loads(re.search(r'const GAINS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1])
+for era, rows in HOLDS.items():
+    if sys.argv[2:] and era not in sys.argv[2:]:
+        continue
+    out[era] = []; taken = {}
+    for h in rows:
+        snap = h.get('snap'); cells, _ = grid(era, snap)
+        spans = [(a if a is not None else -9999, b, pick(era, snap, js), (rest or [None])[0]) for a, b, js, *rest in h['areas']]
+        for a, b, js, inn in spans:   # 一个郡同一年只能归一家
+            for j in js:
+                for c, d, who, other in taken.get((snap, j), []):
+                    assert b <= c or d <= a or other != inn, f'{era} {j}：{max(a, c)} 年既归 {h["who"]} 又归 {who}'
+                taken.setdefault((snap, j), []).append((a, b, h['who'], inn))
+        cuts = sorted({v for a, b, *_ in spans for v in (a, b)})
+        last = None
+        for a, b in zip(cuts, cuts[1:]):
+            now = [(js, inn) for c, d, js, inn in spans if c <= a and b <= d]
+            if not now:
+                last = None; continue
+            jun = [j for js, _ in now for j in js]
+            if last and last['key'] == (sorted(jun), [i for _, i in now]):   # 和前一段一样：接上
+                last['item']['y'] = b; continue
+            g = unary_union([unary_union([cells[j] for j in js if j in cells]).intersection(state(era, inn, snap).buffer(.3)) if inn else unary_union([cells[j] for j in js if j in cells]) for js, inn in now]).buffer(0)
+            solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 60]
+            if not solid:
+                print(era, h['who'], a, b, '不在图上那片里'); last = None; continue
+            big = max(solid, key=lambda p: p.area); c = big.centroid if big.buffer(-15).contains(big.centroid) else big.representative_point()
+            item = {'y': b, **({'from': a} if a > -9999 else {}), **({'snap': snap} if snap else {}), 'who': h['who'], **({'color': h['color']} if h.get('color') else {}),
+                    **({'early': jun} if h.get('early') else {}), 'at': [round(c.x), round(c.y)], 'r': round((big.area / 3.14) ** .5), 'rings': [ring(r) for p in solid for r in [p.exterior, *p.interiors]]}
+            out[era].append(item); last = {'key': (sorted(jun), [i for _, i in now]), 'item': item}
+    print(era, len(out[era]), '块')
+text = ('// 这一年还不归它管的地方，示意。由 tools/map/gains.py 照 data/holds/ 生成：from 到 y 以前归 who，y 那一年换人，snap 是用在哪一张图上，early 是那时还没有的郡。\n'
+        '// 外沿用的是 map/realm/各时期的疆域，那是照现代图集描的，图集的版权属于原作者（见 NOTICE.txt）。删掉这个文件，页面会自动一直画图上那一年的样子。\n'
         'const GAINS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 open(path, 'w', encoding='utf8', newline='\n').write(text)
 print(os.path.getsize(path), '字节')
