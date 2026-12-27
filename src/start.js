@@ -46,6 +46,8 @@ function arrived() {
   drawMarks();   // 大名字的介绍到了，才是链接
   if (year) mark(year);   // 大事也是后到的：时间轴上的竖线、下一件大事补上
 }
+// 图例浮在时间轴上面：时间轴有多高，跟着让开
+new ResizeObserver(() => document.documentElement.style.setProperty('--time', $('time').offsetHeight + 'px')).observe($('time'));
 base0().img.decode().catch(() => {}).then(() => {
   let left = LATER.length;
   if (!left) arrived();

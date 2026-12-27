@@ -1,32 +1,32 @@
 /* 网站本身的东西：名字、介绍、仓库入口、全站搜索、时间播放。地图和资料栏的样式在 src/style.css */
 [hidden] { display: none !important; }
-.tools .link { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 14px; color: var(--ink); text-decoration: none; }
+.tools .link { display: flex; align-items: center; gap: var(--g2); height: 36px; padding: 0 var(--g3); font-size: 14px; color: var(--ink); text-decoration: none; }
 .tools .link:hover { background: var(--wash); }
 /* 资料栏收起来以后，网站的名字和搜索还在左上角 */
-#brand { display: none; position: fixed; z-index: 2; left: 16px; top: 16px; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
+#brand { display: none; position: fixed; z-index: 2; left: 16px; top: 16px; align-items: center; gap: var(--g4); padding: var(--g2) var(--g2) var(--g2) var(--g4); background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
 .folded #brand { display: flex; }
 @media (max-width: 860px) { .folded .tools { top: 88px; } .folded #fold { top: 136px; } }   /* 窄屏：名字卡占了第一排，按钮排到它下面 */
 #brand b { display: block; font: 700 22px/1.25 var(--serif); letter-spacing: .08em; }
 #brand small { display: block; font-size: 12px; line-height: 1.4; color: var(--soft); }
-#brand button { height: 36px; padding: 0 14px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-size: 14px; }
+#brand button { height: 36px; padding: 0 var(--g3); border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-size: 14px; }
 #brand button:hover { background: var(--wash); }
 
 #about, #fb { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgba(40, 30, 15, .45); }
 #about::backdrop, #fb::backdrop { background: rgba(38, 34, 29, .45); }
-#about .in, #fb .in { padding: 24px 28px 26px; }
+#about .in, #fb .in { padding: var(--g6); }
 #about header, #fb header { display: flex; justify-content: space-between; align-items: flex-start; }
 #about h2 { margin: 0 0 0 -.25em; font-size: 38px; }
-#about .big { margin: 6px 0 0; font-size: 17px; }
+#about .big { margin: var(--g2) 0 0; font-size: 17px; line-height: 28px; }
 /* 印和匾额只是装饰：名字先用普通的字写出来，印跟在后面 */
-.seal { margin-left: 10px; vertical-align: -5px; }
+.seal { margin-left: var(--g2); vertical-align: -5px; }
 #brand .seal { margin-left: 8px; vertical-align: -4px; }
-.board { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; }
+.board { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g2) var(--g4); margin: calc(var(--g5) - 6px) 0 0; }
 .board img { flex: none; max-width: 100%; height: auto; }
-.board figcaption { flex: 1 1 200px; font-size: 13px; color: var(--soft); }
-#about ul { margin: 4px 0 0; padding-left: 1.2em; }
-#about li { margin: 2px 0; }
-#about .do { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
-#about .do button { height: 40px; padding: 0 18px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-weight: 700; }
+.board figcaption { flex: 1 1 200px; font-size: 13px; line-height: 20px; color: var(--soft); }
+#about ul { margin: 0; padding-left: 1.2em; }
+#about li + li { margin-top: var(--p); }
+#about .do { display: flex; flex-wrap: wrap; gap: var(--g2); margin: var(--g5) 0 0; }
+#about .do button { height: 40px; padding: 0 var(--g4); border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-weight: 700; }
 #about .do button:first-child { border-color: var(--main); background: var(--main); color: #fff; }
 
 /* 别的时期里搜到的：搜索框空着就不显示 */
@@ -34,45 +34,45 @@
 
 .when #run { flex: none; display: grid; place-items: center; width: 34px; background: var(--main); color: #fff; }
 .when #run:hover { background: #4a423a; }
-#pace { flex: none; height: 28px; padding: 0 4px; border: 1px solid #cfc6b5; border-radius: 6px; background: #fff; font: 13px var(--sans); color: var(--ink); }
+#pace { flex: none; height: 28px; padding: 0 var(--g1); border: 1px solid #cfc6b5; border-radius: 6px; background: #fff; font: 13px var(--sans); color: var(--ink); }
 /* 网站名是回首页的链接 */
 [data-home] { color: inherit; text-decoration: none; }
 [data-home]:hover { color: #8f1d14; }
 /* 反馈 */
 #fb { width: min(520px, calc(100vw - 32px)); }
-#fb h2 { margin: 0; font-size: 26px; }
-#fbText { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #cfc6b5; border-radius: 8px; font: inherit; font-size: 15px; line-height: 1.6; resize: vertical; }
-#fb .do { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
-#fb .do > * { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+#fb h2 { margin: calc(-1 * var(--lead)) 0 0; font-size: 26px; }
+#fbText { box-sizing: border-box; width: 100%; margin-top: calc(var(--g4) - var(--lead)); padding: var(--g3); border: 1px solid #cfc6b5; border-radius: 8px; font: inherit; font-size: 15px; line-height: 24px; resize: vertical; }
+#fb .do { display: flex; flex-wrap: wrap; gap: var(--g2); margin: calc(var(--g5) - 4px) 0 var(--g3); }
+#fb .do > * { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--g4); border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
 #fb .do a { border-color: var(--main); background: var(--main); color: #fff; }
 
 /* 大事一页：上面是搜索和朝代，下面按年份排 */
 #evs { width: min(980px, calc(100vw - 32px)); height: calc(100vh - 48px); max-height: none; padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgba(40, 30, 15, .45); }
 #evs::backdrop { background: rgba(38, 34, 29, .45); }
 #evs .in { display: flex; flex-direction: column; height: 100%; }
-#evs header { display: flex; align-items: center; gap: 14px; padding: 18px 24px 12px; }
+#evs header { display: flex; align-items: center; gap: var(--g4); padding: var(--g5) var(--g6) var(--g4); }
 #evs h2 { margin: 0; font-size: 28px; }
 #evsCount { flex: 1; margin: 0; color: var(--soft); font-size: 14px; }
-#evsFind { width: 260px; padding: 8px 14px; border: 1px solid #cfc6b5; border-radius: 8px; font: 15px var(--sans); }
-#evsNav { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 24px 12px; border-bottom: 1px solid var(--line); }
-#evsNav button { padding: 5px 10px; border: 0; border-radius: 7px; background: var(--wash); color: var(--ink); font-size: 14px; cursor: pointer; }
-#evsNav small { margin-left: 4px; color: var(--soft); font-size: 12px; }
+#evsFind { width: 260px; height: 40px; padding: 0 var(--g4); border: 1px solid #cfc6b5; border-radius: 8px; font: 15px var(--sans); }
+#evsNav { display: flex; flex-wrap: wrap; gap: var(--g2); padding: 0 var(--g6) var(--g4); border-bottom: 1px solid var(--line); }
+#evsNav button { height: 32px; padding: 0 var(--g3); border: 0; border-radius: 7px; background: var(--wash); color: var(--ink); font-size: 14px; cursor: pointer; }
+#evsNav small { margin-left: var(--g1); color: var(--soft); font-size: 12px; }
 #evsNav .on { background: var(--main); color: #fff; }
 #evsNav .on small { color: #d9d2c6; }
-#evsList { position: relative; flex: 1; overflow-y: auto; padding: 0 24px 40vh; outline: 0; }
-#evsList h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 16px 0 8px; background: #fff; font: 700 22px var(--serif); }
-#evsList h3 small { margin-left: 12px; color: var(--soft); font: 400 14px var(--sans); }
+#evsList { position: relative; flex: 1; overflow-y: auto; padding: 0 var(--g6) 40vh; outline: 0; }
+#evsList h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: var(--g5) 0 var(--g3); background: #fff; font: 700 22px/24px var(--serif); }
+#evsList h3 small { margin-left: var(--g3); color: var(--soft); font: 400 14px var(--sans); }
 #evsList ol { margin: 0; padding: 0; list-style: none; }
-#evsList a { display: grid; grid-template-columns: 128px 1fr; gap: 0 26px; color: inherit; text-decoration: none; }
-#evsList time { padding: 13px 0; color: var(--soft); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+#evsList a { display: grid; grid-template-columns: 112px 1fr; gap: 0 var(--g6); color: inherit; text-decoration: none; }
+#evsList time { padding: var(--g2) 0; color: var(--soft); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
 /* 年份和事之间一条竖线，每件一个点 */
-#evsList a > span { position: relative; padding: 11px 12px 11px 0; }
-#evsList a > span::before { content: ""; position: absolute; left: -14px; top: 0; bottom: 0; width: 2px; background: #ddd6c8; }
-#evsList a > span::after { content: ""; position: absolute; left: -17px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: #a3261b; box-shadow: 0 0 0 2px #fff; }
+#evsList a > span { position: relative; padding: var(--g2) var(--g3) var(--g2) 0; }
+#evsList a > span::before { content: ""; position: absolute; left: -17px; top: 0; bottom: 0; width: 2px; background: #ddd6c8; }
+#evsList a > span::after { content: ""; position: absolute; left: -20px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: #a3261b; box-shadow: 0 0 0 2px #fff; }
 #evsList b { font-size: 17px; }
-#evsList i { margin-left: 8px; padding: 1px 7px; border-radius: 9px; background: #f6e3df; color: #8f1d14; font-size: 12px; font-style: normal; vertical-align: 1px; }
-#evsList em { margin-left: 10px; color: var(--soft); font-size: 14px; font-style: normal; }
-#evsList span span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.6; }
+#evsList i { margin-left: var(--g2); padding: 1px var(--g2); border-radius: 9px; background: #f6e3df; color: #8f1d14; font-size: 12px; font-style: normal; vertical-align: 1px; }
+#evsList em { margin-left: var(--g2); color: var(--soft); font-size: 14px; font-style: normal; }
+#evsList span span { display: block; margin-top: -2px; font-size: 15px; }
 #evsList a:hover { background: var(--wash); }
 #evsList a:hover b { color: #8f1d14; }
 @media (max-width: 700px) { #evs header { flex-wrap: wrap; } #evsFind { order: 3; width: 100%; } #evsList a { grid-template-columns: 76px 1fr; } #evsList time { font-size: 12px; } }
