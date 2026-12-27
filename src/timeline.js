@@ -128,7 +128,7 @@ function setTale(on) { tale = on; units = era.units.filter(u => !!u.tale === on)
 // 随时期、简繁和按钮状态变的几处文字
 const striped = () => !!(realm && era?.snaps && seen().states.some(s => !heirOf(s.name, year)));   // 这一年图上有没有斜线
 // 一个朝代里相邻的州、道用同一种颜色的深浅：图例写明那只是为了分开，没有别的意思
-const shadeKey = () => { const s = era?.one && inside() && !plain() && realm ? [...new Set(realm.states.map(s => s.color))] : []; return s.length > 1 && `<span><i class="kshade" style="--a:${s[0]};--b:${s[1]}"></i>深浅：分开相邻的${era.one.part || snapNow?.part || '郡'}，没有别的意思</span>`; };
+const shadeKey = () => { const s = era?.one && inside() && !plain() && realm ? [...new Set(realm.states.map(s => s.color))].sort((a, b) => parseInt(a.slice(1, 3), 16) + parseInt(a.slice(3, 5), 16) - parseInt(b.slice(1, 3), 16) - parseInt(b.slice(3, 5), 16)) : []; return s.length > 1 && `<span><i class="kshade" style="--a:${s[0]};--b:${s.at(-1)}"></i>深浅只为分开各${era.one.part || snapNow?.part || '郡'}</span>`; };
 let everyPower = false;   // 图例里的各家：全部列出，还是只列前几家
 $('keyWho').addEventListener('click', e => { if (e.target.id === 'powers') { everyPower = !everyPower; caption(); $('powers')?.focus(); } });
 function caption() {
