@@ -96,9 +96,12 @@ function prepare(id) {
     ...ERAS[id], id, realm: ERAS[id].snaps ? null : buildRealm(REALMS()[id]),
     // 一个时期有几张图的：每张各备一份。统一的朝代（one）另备合成一片的一份，远看时用
     snaps: ERAS[id].snaps?.map(s => { const R = REALMS()[id]?.[s.at], one = ERAS[id].one; return { ...s, realm: buildRealm(REALMS()[id]?.[s.inner] || R), whole: R && one ? buildRealm(asOne(R, one.name, one.color)) : null }; }),   // inner：进去以后另画一张（唐的藩镇）
+    posts: ERAS[id].posts?.map(p => ({ ...p, p: project(p) })),
     capital: ERAS[id].capital && [ERAS[id].capital].flat().map(c => ({ ...c, p: project(c) })),   // 都城可以不止一座，各有年份
     around: (ERAS[id].around || []).map(([name, lon, lat]) => [name, project({ lon, lat })]),
-    units: ERAS[id].units.map(u => { const pts = plotted(u).map(s => ({ ...s, p: project(s) })); return { label: 'e', ...u, pts, main: pts.find(s => s.atlas) || pts[0] }; }),
+    units: ERAS[id].units.map(u => { const pts = plotted(u).map(s => ({ ...s, p: project(s) })), at = { pts, main: pts.find(s => s.atlas) || pts[0] };
+      const moves = typeof MOVES !== 'undefined' && MOVES[u.id]?.map(m => m.now ? { ...m, ...(p => ({ pts: p, main: p[0] }))(plotted(m).map(s => ({ ...s, p: project(s) }))) } : { ...m, seat: m.seat || u.seat, now: u.now, ...at });   // 迁过都的国：每一座都城一段（data/shared/moves.js）；没有另写今地的就是本来那一座
+      return { label: 'e', ...u, ...at, ...(moves ? { moves } : {}) }; }),
   };
 }
 const svg = $('svg'), canvas = $('land'), ctx = canvas.getContext('2d');
@@ -449,6 +452,10 @@ function drawMarks() {
     for (const { w, ys } of seenAt.values()) tag(w.p, `${w.old || w.name} ${[...new Set(ys)].map(yr).join('、')}`, ys[0] > year ? 'later' : '', '', w.old || w.name);
   } else if (era) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) tag(w.p, e.name, '', e.id); }
 
+  // 唐的都护府：这一年设在哪里（只标地点，不画它管到哪里）；进到里面以后，本来就在名单里的几个不重复画
+  for (const p of evented ? [] : era?.posts || []) if (p.y[0] <= year && year <= p.y[1] && !(inn && p.id)) { const [x, y] = at(p.p), w = 14 * p.name.length + 4, right = x + 9 + w < W - 4, x0 = right ? x + 9 : x - 9 - w;
+    if (!claim([Math.min(x - 7, x0), y - 10, Math.max(x + 7, x0 + w), y + 10])) continue;
+    out.push(`<a href="#${p.id || noteId(p.name)}" class="post${noted === p.name ? ' on' : ''}" aria-label="${p.name}，看介绍"><rect class="hit" x="${Math.min(x - 8, x0)}" y="${y - 11}" width="${w + 18}" height="22"/><path class="postm" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/><text class="pname halo" font-size="14" x="${x0}" y="${y + 5}">${p.name}</text></a>`); }
   for (const c of capsNow()) { const [cx, cy] = at(c.p); out.push(`${capMark(cx, cy)}<text class="place halo" x="${cx + 12}" y="${cy + 5}">${c.name}</text>`); }   // 都城一定画，不管旁边有什么字
 
   const word = (cls, text, x, y, w, h, extra = '', pad = cls.startsWith('t河') ? 9 : 0) => claim([x - w / 2 - pad, y - h / 2 - pad, x + w / 2 + pad, y + h / 2 + pad]) && out.push((t => cls === 't岸' ? t : `<a href="#nat-${text}" class="nat${citied === '~' + text ? ' on' : ''}" aria-label="${text}，看它旁边有哪些地方"><rect class="hit" x="${x - text.length * 8}" y="${y - 10}" width="${text.length * 16}" height="20" ${extra}/>${t}</a>`)(`<text class="halo ${cls}" text-anchor="middle" x="${x}" y="${y + h * .3}" ${extra}>${text}</text>`));

@@ -27,6 +27,7 @@ function showPanel() {
   write('view', (wen && era ? wenNote() : '') + (citied ? cityView(citied) : e ? eventView(e) : noted ? noteView(noted) : u ? unitView(u) : p ? zhouView(p) : listView()));
   if (citied) { $('back').onclick = clearPick; const h = Object.keys(HEAVY).find(id => !ERAS[id]); if (h) fetchEra(h, () => citied && showPanel()); return; }
   if (e) { $('back').onclick = clearPick; for (const b of document.querySelectorAll('.steps button')) b.onclick = () => setYear(+b.dataset.y); return; }
+  for (const b of document.querySelectorAll('.moves button')) b.onclick = () => { setYear(+b.dataset.y); roamed = false; go(target()); };
   if (u && (u.of || !era.flat) && !noted) $('back').onclick = () => { location.hash = u.of || zhouOf(u.zhou).id; };
   else if (u || p || noted) $('back').onclick = clearPick;
 }

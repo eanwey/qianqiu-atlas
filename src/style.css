@@ -134,6 +134,8 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .steps li.later { opacity: .5; }
 .steps button { flex: none; width: 4.2em; padding: 1px 0; border: 1px solid var(--line, #d8cfbc); border-radius: 6px; background: none; color: var(--link); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; align-self: flex-start; }
 .steps button:hover { background: var(--wash); }
+.moves button { width: auto; align-self: flex-start; padding: 1px 8px; }
+.moves .on button { background: var(--main); border-color: var(--main); color: #fff; }
 .evring { fill: rgba(255,255,255,.35); stroke: #a8140b; stroke-width: 3; }
 .tevent { fill: #5c0c07; font-weight: 700; font-size: 15px; }
 .sat .tevent { fill: #fff; }
@@ -233,6 +235,7 @@ a.city.on .sq { fill: #ffc74a; }
 .hit { fill: transparent; }
 /* 郡国和小国的名字：圆点旁直接写粗体字，不垫色块；比今城市的字大一号 */
 #svg .tick { fill: none; stroke: #17120f; stroke-width: 1.2; pointer-events: none; }
+.postm { fill: #17120f; stroke: #fff; stroke-width: 1.6; }
 .pname { fill: #17120f; font-weight: 700; }
 .on .pname { fill: #8f1d14; text-decoration: underline; }
 .on .dot { stroke: #ffc74a; stroke-width: 3; }

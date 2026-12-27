@@ -90,6 +90,8 @@ function zhouView(p) {
   ${p.text ? `<p class="text old">${esc(p.text)}</p>
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.note ?? (p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。')}</p>` : ''}`;
 }
+// 先后的都城：哪几年在哪里，点年份，图就到那一年
+const movesView = u => !u.moves ? '' : `${u.move ? '' : '<p class="why">这一年它的都城在哪里，出处没有写清楚，图上没有画方框；下面写的是它后来的一座。</p>'}<h3>先后的都城</h3><ul class="steps moves">${u.moves.map(m => `<li${m === u.move ? ' class="on"' : ''}><button type="button" data-y="${m.y[0]}">${yr(m.y[0])}—${yr(m.y[1])} 年</button> ${m.seat.name}，${m.now.say}${m.say ? `。${m.say}` : ''}</li>`).join('')}</ul><details><summary>先后都城的出处</summary>${u.moves.map(m => evidence(`${m.seat.name}（${yr(m.y[0])}—${yr(m.y[1])} 年）`, m.ev)).join('')}</details>`;
 function unitView(u) {
   const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u, mine = units.filter(x => x.hold ? Object.values(x.hold).includes(u.id) : x.of === u.id);   // 这个州的郡
   return `<button class="back" id="back">← ${u.of ? units.find(x => x.id === u.of).name : era.flat ? era.top : u.zhou}</button>
@@ -99,6 +101,7 @@ function unitView(u) {
   ${extentView(u)}${era.flat && !u.of ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city || '县', cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${u.cap ? '都城' : seatWord(u)}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
+  ${movesView(u)}
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>
   <p class="why">${now.why}${apart(u)}</p>
   ${mapLinks(u)}

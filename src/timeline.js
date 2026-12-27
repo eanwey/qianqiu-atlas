@@ -37,11 +37,12 @@ function mark(y) {
     if (lost) { picked = zhou = ''; address(home0()); }
     caption(); if (loaded && (lost || (!picked && !zhou && !matches))) showPanel();
   }
+  if (settle() && loaded && !matches) { showPanel(); if (!roamed && units.find(u => u.id === picked)?.moves) go(target()); }   // 都城换了：资料栏跟着换；正看着这个国，图也跟过去
   { const list = eventsOf(p.era), on = list.filter(e => e.y[0] <= y && y <= e.y[1]), next = list.find(e => e.y[0] > y), link = e => `<a href="#${e.id}">${e.name}</a>（${years(e)}）`;
     write('happen', list.length ? [on.length && `<b>这一年</b>${on.map(link).join('、')}`, next && `<b>下一件大事</b>${link(next)}`].filter(Boolean).join('　') : '');
     $('happen').hidden = !list.length; }
   for (const li of document.querySelectorAll('.steps li')) li.classList.toggle('later', +li.dataset.y > y);
-  const key = era ? (evented ? y : '') + eventsOf(era.id).filter(e => e.y[0] <= y && y <= e.y[1]).map(e => e.id) + (snap ? snap.at : '') + units.filter(capNow).map(u => u.id) + capsNow().map(c => c.name) + (era.one ? oneName() : '') + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
+  const key = era ? (evented ? y : '') + eventsOf(era.id).filter(e => e.y[0] <= y && y <= e.y[1]).map(e => e.id) + (snap ? snap.at : '') + units.filter(capNow).map(u => u.id + u.seat.name) + capsNow().map(c => c.name) + (era.posts || []).filter(p => p.y[0] <= y && y <= p.y[1]).map(p => p.name + p.y[0]) + (era.one ? oneName() : '') + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
   if (key !== lostKey) { lostKey = key; if (loaded) draw(); }
   showYear();
 }
@@ -57,10 +58,19 @@ function useSnap() {
   units = era.units.filter(u => u.zhou);
   return true;
 }
+// 迁过都的国：这一年用哪一座都城。哪一段都不在的年份（出处没有写都城在哪里），图上不画方框。换了返回 true
+function settle() {
+  let changed = false;
+  for (const u of era?.units || []) if (u.moves) { const m = u.moves.find(m => m.y[0] <= year && year <= m.y[1]) || null;
+    if (m === u.move) continue;
+    changed = true; u.move = m; const s = m || u.moves.find(m => !m.main) || u.moves[0];
+    u.seat = s.seat; u.now = s.now; u.pts = m ? m.pts : []; u.main = m?.main; }
+  return changed;
+}
 function setEra(id) {
   era = id ? prepare(id) : null;
   ({ units, groups, realm } = era || { units: [], groups: [], realm: null });
-  snapNow = null; useSnap();
+  snapNow = null; useSnap(); settle();
   picked = zhou = noted = evented = citied = ''; matches = null; $('q').value = ''; $('found').textContent = '';
   caption();
 }
@@ -69,7 +79,7 @@ function caption() {
   write('intro', era ? era.intro : '这一段还没有资料');
   write('keyRealm', snapNow?.inner ? '整个疆域据现代图集。走近看到的各镇颜色是大概范围：把每一处算给离它最近的、查到今地的州，同一镇的并成一片；界线是推的，所以不画' : era?.extent ? '各王的颜色是大概范围：照今人名单里各王所领的秦郡拼的，郡界是推的，所以不画界线' : realm?.rough ? '那片颜色是大概的势力范围，据现代图集；史书没有写明疆界，所以不画界线' : realm ? `疆域是大致位置，据现代图集；四周族名是大致方位${era?.islets ? '。范围不清楚的小国不涂颜色，只标都城、写国名' + (realm.kinds['推'] ? '；虚线是推出来的界线' : '') : ''}` : era ? '史书没有写明疆界，所以没有画疆域' : '');
   $('keyDots').hidden = !era;
-  if (era) { const w = era.rank?.words || {}; write('keyDots', [!era.caps && !era.capWord && w[1] && `<span><i class="k1"></i>${w[1]}</span>`, !era.caps && !(era.capZhou && era.groups.length === 1) && `<span><i></i>${w[2] || era.unit}</span>`, (!era.caps || era.sub) && w[3] && `<span><i class="k3"></i>${w[3]}</span>`, era.caps && era.chief && `<span class="cap">${capIcon}${era.chiefWord}</span>`, era.capWord && `<span class="cap">${era.chief || !era.capZhou ? capIcon : capIcon.replace('class="capi"', 'class="capi lesser"')}${era.capWord}</span>`, (era.caps || era.tint) && `<span class="cap">${(realm ? seen().states.filter(s => s.color).slice(0, 3) : []).map(s => capIconOf(s.color)).join('') || capIconOf('', 'lesser')}${era.chief ? '别国' : '各国'}的都城，颜色随国</span>`, era.caps && era.islets && `<span class="cap">${capIconOf('', 'lesser')}深色方框、只有国名：范围不详</span>`, era.units.some(isYi) && '<span><i class="yi"></i>位置有几种说法，点开看</span>', (era.capital || !era.caps && !era.tint && !era.capWord && era.units.some(u => u.cap)) && '<span class="cap"><svg class="capk" viewBox="-9 -9 18 18" width="13" height="13" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="' + CAP + '"/></svg>都城</span>', typeof MORE !== 'undefined' && MORE.fates.rows.some(f => f.era === era.id) && '<span><i class="k0"></i>淡的：这一年不在</span>', eventsOf(era.id).length && '<span class="cap"><i class="kev"></i>大事</span>'].filter(Boolean).join('')); }
+  if (era) { const w = era.rank?.words || {}; write('keyDots', [!era.caps && !era.capWord && w[1] && `<span><i class="k1"></i>${w[1]}</span>`, !era.caps && !(era.capZhou && era.groups.length === 1) && `<span><i></i>${w[2] || era.unit}</span>`, (!era.caps || era.sub) && w[3] && `<span><i class="k3"></i>${w[3]}</span>`, era.caps && era.chief && `<span class="cap">${capIcon}${era.chiefWord}</span>`, era.capWord && `<span class="cap">${era.chief || !era.capZhou ? capIcon : capIcon.replace('class="capi"', 'class="capi lesser"')}${era.capWord}</span>`, era.posts && '<span><svg viewBox="-8 -8 16 16" width="13" height="13" aria-hidden="true"><path class="postm" d="M0-6L6 0L0 6L-6 0z"/></svg> 都护府（641 年以后跟着年份换）</span>', (era.caps || era.tint) && `<span class="cap">${(realm ? seen().states.filter(s => s.color).slice(0, 3) : []).map(s => capIconOf(s.color)).join('') || capIconOf('', 'lesser')}${era.chief ? '别国' : '各国'}的都城，颜色随国</span>`, era.caps && era.islets && `<span class="cap">${capIconOf('', 'lesser')}深色方框、只有国名：范围不详</span>`, era.units.some(isYi) && '<span><i class="yi"></i>位置有几种说法，点开看</span>', (era.capital || !era.caps && !era.tint && !era.capWord && era.units.some(u => u.cap)) && '<span class="cap"><svg class="capk" viewBox="-9 -9 18 18" width="13" height="13" aria-hidden="true"><path d="M-7-7H7V7H-7Z" fill="#fff"/><path class="capm" d="' + CAP + '"/></svg>都城</span>', typeof MORE !== 'undefined' && MORE.fates.rows.some(f => f.era === era.id) && '<span><i class="k0"></i>淡的：这一年不在</span>', eventsOf(era.id).length && '<span class="cap"><i class="kev"></i>大事</span>'].filter(Boolean).join('')); }
   for (const a of ['aria-label', 'title']) $('fold').setAttribute(a, say(document.body.classList.contains('folded') ? '展开资料栏' : '收起资料栏'));
   $('who').textContent = say($('yearbox').hidden ? '查看详情' : '收起详情');
   $('fullText').textContent = say(wide ? '退出全屏' : '全屏');

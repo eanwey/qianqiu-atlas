@@ -4,8 +4,8 @@ const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
 const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
-const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS } = new Function(
-  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS };')();
+const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES } = new Function(
+  files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES };')();
 
 const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -138,6 +138,12 @@ for (const [id, e] of Object.entries(ERAS)) for (const c of [e.capital || []].fl
 // 做完了的时期（solid）：要有都城、里面的分区、大事，缺一样就不算通过；别的时期缺什么，在最后列出来
 const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.caps || e.capZhou || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1 || e.nopart) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
 for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还缺：${l.join('、')}`);
+// 迁过都的国：国要在名单里，各段年份先后不重叠，每段有出处；每段的都城都要有位置
+for (const [id, l] of Object.entries(MOVES)) { const u = Object.values(ERAS).flatMap(e => e.units).find(u => u.id === id); need(u, `先后的都城 ${id}：没有这个国`);
+  l.forEach((m, i) => { need(m.y[0] <= m.y[1] && (!i || m.y[0] > l[i - 1].y[1]) && !!m.seat === !!m.now, `先后的都城 ${u?.name} ${m.y}：年份不对，或都城和今地没有写全`); addEvidence(`先后的都城 ${u?.name} ${m.y}`, m.ev);
+    for (const s of m.now?.spots || []) { addEvidence(`先后的都城 ${u?.name} ${s.place}`, s.ev); if (s.wd) eventSpots.push(s); } }); }
+// 唐的都护府：年份在朝代里，有今地坐标和出处
+for (const [id, e] of Object.entries(ERAS)) for (const p of e.posts || []) { need(p.y[0] <= p.y[1] && p.say && p.place && p.wd && (!p.id || e.units.some(u => u.id === p.id)), `${id} ${p.name}：都护府写得不全`); addEvidence(`${id} ${p.name}`, p.ev); eventSpots.push(p); }
 // 四周的族名：有一句今人词条的才是链接；名字要在某个时期的图上
 for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
 // 疆域图上每一块的名字都要点得开：是国、是州，或者有介绍
@@ -193,7 +199,7 @@ for (const era of Object.values(ERAS)) {
 }
 for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
-for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name])])) {
+for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name]), ...Object.values(MOVES).flat().flatMap(m => m.seat ? [m.seat.name] : [])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);
 }
 for (const [word, [src, quote]] of Object.entries(PINYIN_EV)) { need(SOURCES[src], `读音 ${word}：没有登记的出处 ${src}`); quotes.push({ where: `读音 ${word}`, src, quote }); }

@@ -1,5 +1,5 @@
 // 收集页面上会出现的、要转成繁体的文字（古书引文除外），给 fanti.py 用。在仓库根目录运行
-const fs=require('fs');const f=[...fs.readFileSync('index.html','utf8').matchAll(/"data\/([^"]+)"/g)].map(m=>m[1]).filter(x=>x!=='text/fanti.js');const X=new Function(f.map(x=>fs.readFileSync('data/'+x,'utf8')).join('\n')+'\nreturn {EVENTS,MORE,ERAS,SIMPLE,SOURCES,PERIODS,REGIMES,XIA_KINGS:typeof XIA_KINGS==="undefined"?null:XIA_KINGS,FIRST_ERA}')();
+const fs=require('fs');const f=[...fs.readFileSync('index.html','utf8').matchAll(/"data\/([^"]+)"/g)].map(m=>m[1]).filter(x=>x!=='text/fanti.js');const X=new Function(f.map(x=>fs.readFileSync('data/'+x,'utf8')).join('\n')+'\nreturn {EVENTS,MORE,ERAS,SIMPLE,SOURCES,PERIODS,REGIMES,XIA_KINGS:typeof XIA_KINGS==="undefined"?null:XIA_KINGS,FIRST_ERA,MOVES}')();
 const B=fs.readFileSync('map/basemap.js','utf8');const S=new Set(),add=s=>{if(typeof s==='string'&&/\p{Script=Han}/u.test(s))S.add(s)};
 for(const e of Object.values(X.ERAS)){for(const k of ['name','when','intro','top','unit','city','seat','atlas'])add(e[k]);for(const c of [e.capital||[]].flat())add(c.name);for(const n of e.snaps||[]){add(n.when);add(n.say)}add(e.extent?.say);add(e.extent?.left);add(e.extent?.unread);for(const r of e.extent?.rows||[]){add(r.note);for(const n of r.of)add(n)}for(const a of e.around||[])add(a[0]);for(const g of e.groups)add(g.name);for(const s of Object.values(e.shared)){add(s.say);for(const v of s.ev||[]){add(v[2]);if(v[0][0]==='w')add(v[1])}}
 for(const u of e.units){for(const k of ['name','origin','textNote','king','zhou'])add(u[k]);add(u.seat.name);add(u.now.say);add(u.now.why);add(u.now.atlas);if(u.src[0]==='w')add(u.text);const evs=[...u.seat.ev,...(u.now.ev||[]),...(u.founded?.ev||[]),...u.now.spots.flatMap(s=>s.ev)];add(u.founded?.say);for(const s of u.now.spots){add(s.place);add(s.note)}for(const v of evs){add(v[2]);if(v[0][0]==='w')add(v[1])}}}
@@ -12,6 +12,9 @@ add(X.MORE.say);add(X.MORE.fates.say);for(const f of X.MORE.fates.rows){for(cons
 // 分组（道、镇）自己的话、圆点分几等的说法、大事
 for(const e of Object.values(X.ERAS)){for(const g of [...e.groups,...(e.snaps||[]).flatMap(s=>s.groups||[])]){add(g.name);add(g.say);add(g.note)}for(const w of Object.values(e.rank?.words||{}))add(w)}
 add(X.EVENTS.basis.say);for(const e of X.EVENTS.rows){add(e.name);add(e.what);add(e.then);for(const s of e.steps||[])add(s[2]);for(const r of e.routes||[])add(r[0])}
+// 先后的都城（data/shared/moves.js）、唐的都护府
+for(const m of Object.values(X.MOVES).flat()){add(m.say);if(m.seat){add(m.seat.name);add(m.now.say);add(m.now.why)}for(const v of m.ev)if(v[0][0]==='w')add(v[1])}
+for(const e of Object.values(X.ERAS))for(const p of e.posts||[]){add(p.name);add(p.say);add(p.place)}
 // 图上大名字的说明（data/shared/notes.js）
 for(const e of Object.values(X.ERAS))for(const n of e.notes||[]){add(n.title);n.names.forEach(add);for(const r of n.rows){add(r[0]);add(r[1])}}
 // 文言文对照的右边（data/text/wenyan/），繁体下也要转
