@@ -84,6 +84,7 @@ $('who').onclick = () => openYear($('yearbox').hidden);
 document.addEventListener('pointerdown', e => {
   if (!$('yearbox').hidden && !e.target.closest('#time')) openYear(false);
   if (!$('mAbout').hidden && !e.target.closest('#music')) $('mInfo').click();
+  if (!$('evtip').hidden && !e.target.closest('#evtip, #evdots')) hideTip();
   if ($('keyMore').open && !e.target.closest('.key')) $('keyMore').open = false;
 }, true);
 $('tell').onclick = e => { if (e.target.closest('button')) { openYear(true); $('shut')?.focus(); } };

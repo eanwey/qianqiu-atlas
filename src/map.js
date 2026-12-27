@@ -186,9 +186,9 @@ function heirOf(name, y, n = 0) {
   return !g || next === name ? name : next && n < 6 ? heirOf(next, y, n + 1) : null;
 }
 // 这一年还没得到的地方
-const notYet = () => era?.gains?.filter(g => year < g.y) || [];
+const notYet = () => era?.gains?.filter(g => year < g.y && !(year < g.from) && (!g.snap || g.snap === snapNow?.at)).map(g => ({ ...g, color: g.color || g.from && colorIn(g.who) })) || [];   // color：当时占着它的那一家的颜色
 // 一国的颜色：这张图上没有它，就用它在同一时期别的图上的颜色
-const colorIn = name => [realm, ...(era.snaps || []).map(s => s.realm)].flatMap(r => r?.states || []).find(s => s.name === name)?.color || Object.values(ERAS).find(e => e.one?.name === name)?.one.color;   // 这一时期的图上都没有的（晋、隋）：用它自己那个朝代的颜色
+const colorIn = name => [realm, ...(era.snaps || []).map(s => s.realm)].flatMap(r => r?.states || []).find(s => s.name === name)?.color || era.gains?.find(g => g.who === name && g.color)?.color || Object.values(ERAS).find(e => e.one?.name === name)?.one.color;   // 这一时期的图上都没有的（晋、隋）：用它自己那个朝代的颜色
 function drawRealm(k, realm = seen()) {
   const strong = Math.min(1, Math.max(.35, 1.35 - k * .6)), later = notYet();
   ctx.save();
@@ -219,7 +219,8 @@ function drawRealm(k, realm = seen()) {
   // 落在别国颜色里的小国：不画范围，只在 drawMarks 里标都城、写国名
   ctx.globalAlpha = 1;
   // 没得到的地方和已有的地方之间：补一条当时的边界。趁“没得到的地方不画”还管用时画，只露出靠已有这一侧的半条
-  const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; for (const g of later) ctx.stroke(g.path); } ctx.restore(); };
+  const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; if (!realm.rough) for (const g of later) ctx.stroke(g.path); } ctx.restore();
+    for (const g of later) if (g.color) { ctx.save(); ctx.globalCompositeOperation = pale() ? 'multiply' : 'source-over'; ctx.globalAlpha = pale() ? .5 + .32 * strong : .4; ctx.fillStyle = g.color; ctx.fill(g.path, 'evenodd'); ctx.restore(); ctx.strokeStyle = pale() ? 'rgba(255,255,255,.75)' : '#7b1f3a'; ctx.lineWidth = 1.5 / k; ctx.stroke(g.path); } };
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
   if (pale()) {
     line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
@@ -325,7 +326,7 @@ const lens = () => { const z = 1 + .6 * Math.max(0, Math.log(view.k) / Math.log(
 // 统一的朝代是红的；几国并立时，各国的都城用本国在图上的颜色（加深），一眼看得出是谁的；为首的（周王、霸王……）还是红的，大一号
 const CAP = 'M-7-7H7V7H-7Z M-4.2-4.2V4.2H4.2V-4.2Z M-2-2H2V2H-2Z', capMark = (x, y, s = 1, cls = '', tint = '', lesser = false) => `<g transform="translate(${x} ${y}) scale(${lesser ? s * .84 : s})"><path d="M-8.2-8.2H8.2V8.2H-8.2Z" fill="#fff"${tint ? ' stroke="#17120f" stroke-width="1"' : ''}/><path class="${cls} capm${lesser ? ' lesser' : ''}" d="${CAP}"${tint ? ` style="fill:${shade(tint)}"` : ''}/></g>`;
 const chief = u => !(era.caps || era.tint || era.capZhou && !era.chief) || !!era.chief?.includes(stateOf(u));   // 这个时期为首的都城（红）
-const tintOf = u => chief(u) || !realm ? '' : (realm.states.find(s => s.name === stateOf(u)) || (realm.rough || isIslet(u) ? null : homeOf(u)))?.color || '';   // 这个国在图上的颜色；没画范围的国没有颜色，方框是深色
+const tintOf = u => chief(u) || !realm ? '' : notYet().find(g => g.who === stateOf(u))?.color || (realm.states.find(s => s.name === stateOf(u)) || (realm.rough || isIslet(u) ? null : homeOf(u)))?.color || '';   // 这个国在图上的颜色；没画范围的国没有颜色，方框是深色
 // 统一的朝代这一年叫什么（唐在 690—705 年叫周）
 const oneName = () => era.one.alt?.find(([a, b]) => a <= year && year <= b)?.[2] || era.one.name;
 // 记在时期上的都城（京城洛阳……）点开看什么：治所就在那里的郡；没有这样的郡就看朝代简介
@@ -479,7 +480,7 @@ function drawMarks() {
     for (let i = 0; i < 24; i++) { const q = [p[0] + ux * 25 * i, p[1] + uy * 25 * i];
       if (![[0, 0], [-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [-hw, 0], [hw, 0]].some(([dx, dy]) => r.states.some(s => probe.isPointInPath(s.path, q[0] + dx, q[1] + dy, 'evenodd')))) return q; }
     return p; };
-  if (show.realm && k < 1.3) for (const g of future) if (g.who) { const px = Math.min(24, Math.max(15, 60 * k)), [x, y] = at(g.at), w = px * g.who.length * 1.4, h = px * 1.1; const to = eventsOf(era.id).find(e => e.name.includes(g.who))?.id || noteId(era.one.name);   // 点了看吞并它的那件大事；没有这件事就看朝代简介
+  if (show.realm && k < 1.3) for (const g of future) if (g.who) { const px = g.color ? Math.min(30, Math.max(14, g.r * k * .55)) : Math.min(24, Math.max(15, 60 * k)), [x, y] = at(g.at), w = px * g.who.length * 1.4, h = px * 1.1; const to = units.find(u => u.name === g.who)?.id || eventsOf(era.id).find(e => e.name.includes(g.who))?.id || (era.one ? noteId(era.one.name) : era.id);   // 点了看这个国，或吞并它的那件大事；都没有就看朝代简介
     if (claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) out.push(`<a href="#${to}" aria-label="${g.who}，看它什么时候并进来"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); }
   if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {
     const px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1, [x, y] = at(outside(name, p0, w / 2 / k, h / 2 / k));

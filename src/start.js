@@ -36,8 +36,8 @@ function arrived() {
       if (Math.hypot(x1 - x0, y1 - y0) > 4 && p.length > 2) { p.forEach((q, i) => i ? seaFar.lineTo(...q) : seaFar.moveTo(...q)); seaFar.closePath(); }
     }
   }
-  for (const id in eras) if (ERAS[id].late) delete eras[id];   // 有后到的资料的时期（三国的郡）：重新准备一遍，选中的不动
-  if (era?.late) { era = prepare(era.id); ({ units, groups, realm } = era); }
+  for (const id in eras) delete eras[id];   // 疆域的变化、分州、三国的郡都是后到的：已经准备好的时期重新准备一遍，选中的不动
+  if (era) { snapNow = null; era = prepare(era.id); ({ units, groups, realm } = era); }
   showYear();
   const then = wait; wait = null;
   if (then) return then();

@@ -44,12 +44,13 @@ const kindOf = (e, u) => u.cap ? `都城（${u.cap.map(([a, b]) => a === b ? yr(
 const shade = c => `color-mix(in srgb, ${c} 70%, #000)`;
 const capIconOf = (tint, cls = '') => tint ? capIcon.replace('class="capm"', `class="capm" style="fill:${shade(tint)}"`) : cls ? capIcon.replace('class="capi"', `class="capi ${cls}"`) : capIcon;
 const rows = units => `<ul class="rows">${units.map(u => `<li><a href="#${u.id}">${u.cap ? capIconOf(tintOf(u), chief(u) ? '' : 'lesser') : `<i class="${state(u)}"${era.flat && ownState(u) ? ` style="background:${colorOf(u)}"` : ''}></i>`}<b>${title(u)}</b><span>${u.tag ? u.tag + '，' : ''}${u.seat.name === u.name ? '' : `${seatWord(u)}${u.seat.name}，`}${u.now.say}</span></a></li>`).join('')}</ul>`;
-const ownState = u => realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
-const colorOf = p => (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--main)';
+const holdNow = name => notYet().find(g => g.who === name && g.color)?.color;   // 这一年占着别国图上一块地方的（前赵、前燕）
+const ownState = u => holdNow(u.name) || realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
+const colorOf = p => holdNow(p.name) || (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--main)';
 function listView() {
   if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${PERIODS.filter(p => p.era).map(p => `<li><a href="#${p.era}"><i></i><b>${named(p.name)}</b><span>${ERAS[p.era]?.intro || ''}</span></a></li>`).join('')}</ul>`;
   if (matches) return rows(units.filter(u => matches.has(u.id))) + (found.length ? `<h3>大事</h3>${eventRows(found)}` : '');
-  const happened = eventsOf(era.id).length ? `<h3>大事</h3>${eventRows(eventsOf(era.id))}` : '';
+  const happened = eventsOf(era.id).length ? `<details class="evs"${evOpen ? ' open' : ''}><summary>大事 ${eventsOf(era.id).length} 件</summary>${eventRows(eventsOf(era.id))}</details>` : '';
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
   if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p).filter(u => !u.of))}`).join('') + happened + about();
   // 一统的朝代远看是一片：资料栏也先说这一片（都城、大事），进去以后才列分区

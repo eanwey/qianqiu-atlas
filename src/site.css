@@ -11,10 +11,10 @@
 #brand button { height: 36px; padding: 0 14px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-size: 14px; }
 #brand button:hover { background: var(--wash); }
 
-#about { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgba(40, 30, 15, .45); }
-#about::backdrop { background: rgba(38, 34, 29, .45); }
-#about .in { padding: 24px 28px 26px; }
-#about header { display: flex; justify-content: space-between; align-items: flex-start; }
+#about, #fb { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgba(40, 30, 15, .45); }
+#about::backdrop, #fb::backdrop { background: rgba(38, 34, 29, .45); }
+#about .in, #fb .in { padding: 24px 28px 26px; }
+#about header, #fb header { display: flex; justify-content: space-between; align-items: flex-start; }
 #about h2 { margin: 0 0 0 -.25em; font-size: 38px; }
 #about .big { margin: 6px 0 0; font-size: 17px; }
 /* 印和匾额只是装饰：名字先用普通的字写出来，印跟在后面 */
@@ -38,3 +38,10 @@
 /* 网站名是回首页的链接 */
 [data-home] { color: inherit; text-decoration: none; }
 [data-home]:hover { color: #8f1d14; }
+/* 反馈 */
+#fb { width: min(520px, calc(100vw - 32px)); }
+#fb h2 { margin: 0; font-size: 26px; }
+#fbText { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #cfc6b5; border-radius: 8px; font: inherit; font-size: 15px; line-height: 1.6; resize: vertical; }
+#fb .do { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+#fb .do > * { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+#fb .do a { border-color: var(--main); background: var(--main); color: #fff; }

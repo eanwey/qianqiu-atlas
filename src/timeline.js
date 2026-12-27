@@ -3,7 +3,7 @@ const FIRST = PERIODS[0].from, LAST = PERIODS[PERIODS.length - 1].to;
 const said = y => y < 0 ? `前 ${-y} 年` : `公元 ${y} 年`, brief = y => y < 0 ? `前${-y}` : y;
 let year = ERAS.sanguo.at;
 const periodOf = y => (era && PERIODS.find(p => p.era === era.id && p.from <= y && y <= p.to)) || PERIODS.findLast(p => p.from <= y);   // 起止年重叠时，算后一个朝代；正开着前一个朝代，就还算它
-$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}</small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
+$('ages').innerHTML = PERIODS.map(p => `<button style="flex-grow:${Math.min(300, p.to - p.from)}" class="${p.era ? 'has' : ''}" title="${p.name}，${said(p.from)}到${said(p.to)}${p.era ? '' : '，还没有资料'}">${p.name}<small>${brief(p.from)}<s>年</s><u>起</u></small></button>`).join('') + '<div id="knob" role="slider" tabindex="0" aria-label="拖动选年份"></div>';
 const cells = [...$('ages').querySelectorAll('button')], knob = $('knob');
 const lastOf = i => PERIODS[i + 1] ? PERIODS[i + 1].from - 1 : PERIODS[i].to;
 const step = (y, d) => { const n = Math.min(LAST, Math.max(FIRST, y + d)); return n || Math.sign(d) || 1; };   // 没有公元 0 年
@@ -21,6 +21,42 @@ const lostLine = y => { const all = era?.id === periodOf(y).era ? lostAt(y) : []
   return all.length ? `。<button type="button" id="lost" title="看各国的年份和出处">${rival ? used.slice(4, -1) : used}${rival ? '' : [['已亡', '这一年已亡'], ['一度被灭', '这一年被灭'], ['还没有', '还没有'], ['已迁走', '已迁走'], ['还没迁来', '还没迁来']].filter(([w]) => list(w)).map(([w, t]) => `${t}：${list(w)}`).join('；')}</button>` : ''; };
 let lostKey = '';
 // 只动时间轴本身：滑块、年份框、说明
+// 时间轴上的大事：一件一个红点；挨得太近的合成一个大点，指着或点一下就列出是哪几件
+let dotsAt = '', dots = [];
+function eventDots() {
+  if (typeof EVENTS === 'undefined') return;
+  const box = $('ages'), key = box.scrollWidth + '/' + EVENTS.rows.length;
+  if (key !== dotsAt) {   // 窗口宽窄变了、资料到齐了才重排
+    dotsAt = key; $('evdots')?.remove(); dots = []; hideTip();
+    const all = EVENTS.rows.map(e => { const i = PERIODS.findIndex(p => p.era === e.era), c = cells[i], from = PERIODS[i].from; return { e, x: c.offsetLeft + 3 + (c.offsetWidth - 6) * Math.min(1, Math.max(0, (e.y[0] - from) / Math.max(1, lastOf(i) - from))) }; }).sort((a, b) => a.x - b.x);
+    for (const { e, x } of all) { const last = dots.at(-1); if (last && x - last.x < 9) last.list.push(e); else dots.push({ x, list: [e] }); }
+    const layer = document.createElement('div'); layer.id = 'evdots'; layer.setAttribute('aria-hidden', 'true');   // 键盘和读屏用左栏的名单、搜索和“这一年”那行，那里都有
+    for (const d of dots) {
+      d.el = document.createElement('i'); d.el.className = d.list.length > 1 ? 'many' : ''; d.el.style.left = d.x + 'px';
+      d.el.onpointerdown = ev => ev.stopPropagation();   // 不当成拖时间轴
+      d.el.onpointerenter = ev => { if (ev.pointerType === 'mouse') showTip(d); };
+      d.el.onpointerleave = ev => { if (ev.pointerType === 'mouse') tipTimer = setTimeout(hideTip, 250); };
+      d.el.onclick = ev => { ev.stopPropagation(); if (d.list.length > 1 || ev.pointerType !== 'mouse') showTip(d); else { hideTip(); location.hash = d.list[0].id; } };
+      layer.append(d.el);
+    }
+    box.insertBefore(layer, knob);
+  }
+  for (const d of dots) d.el.classList.toggle('on', d.list.some(e => e.id === evented || e.y[0] <= year && year <= e.y[1]));
+}
+let tipTimer;
+function hideTip() { clearTimeout(tipTimer); $('evtip').hidden = true; }
+$('evtip').onpointerenter = () => clearTimeout(tipTimer);
+$('evtip').onpointerleave = e => { if (e.pointerType === 'mouse') tipTimer = setTimeout(hideTip, 250); };
+$('evtip').onclick = e => { if (e.target.closest('a')) hideTip(); };
+new ResizeObserver(() => eventDots()).observe($('ages'));   // 窗口变宽变窄：红点重排
+function showTip(d) {
+  clearTimeout(tipTimer);
+  const tip = $('evtip'), time = $('time').getBoundingClientRect(), r = d.el.getBoundingClientRect();
+  tip.innerHTML = say(d.list.map(e => `<a href="#${e.id}"><span>${years(e)}</span>${e.name}</a>`).join(''));
+  tip.hidden = false;
+  tip.style.left = Math.min(time.width - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - time.left - tip.offsetWidth / 2)) + 'px';
+  tip.style.bottom = time.bottom - r.top + 4 + 'px';
+}
 function mark(y) {
   year = y;
   const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1], drawn = snapOf(ERAS[p.era], y) || ERAS[p.era];
@@ -30,7 +66,7 @@ function mark(y) {
   $('year').value = say(said(y));
   const cap = era?.id === p.era && lostAt(y).some(x => fate(x[0]).kind);   // 都城随年份变的时期：只说这一年的都城，话才写得下
   const where = y > p.to ? `${p.name}和${next.name}之间` : p.name;
-  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${cap ? '' : ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}${ERAS[p.era].undated ? '；' + ERAS[p.era].undated : ''}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${(ERAS[p.era].gaps || []).filter(g => y >= g[0] && y <= g[1]).map(g => `<a href="#${p.era}">${g[2]}</a>，`).join('')}${ERAS[p.era].snaps?.some(s => s.from) ? `这一时期有几张图，${ERAS[p.era].snaps.filter(s => s.from > y).map(s => s.from).join('、') || '以后没有别的图'}${ERAS[p.era].snaps.some(s => s.from > y) ? ' 年起换下一张' : ''}` : ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : typeof GAINS !== 'undefined' && GAINS[p.era] ? '后来得到的地方到那一年才加上' : '疆界不随年份变'}`}${cap ? lostLine(y).slice(1) : lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
+  write('tell', p.era && !ERAS[p.era] ? `<b>${where}</b>。正在载入` : p.era ? `<b>${where}</b>。${cap ? '' : ERAS[p.era].whole ? `地图画的是${ERAS[p.era].when}${ERAS[p.era].undated ? '；' + ERAS[p.era].undated : ''}` : y === drawn.at ? drawn.when : `地图画的是${drawn.when}的样子，${(ERAS[p.era].gaps || []).filter(g => y >= g[0] && y <= g[1]).map(g => `<a href="#${p.era}">${g[2]}</a>，`).join('')}${ERAS[p.era].snaps?.some(s => s.from) ? `这一时期有几张图，${ERAS[p.era].snaps.filter(s => s.from > y).map(s => s.from).join('、') || '以后没有别的图'}${ERAS[p.era].snaps.some(s => s.from > y) ? ' 年起换下一张' : ''}` : ERAS[p.era].snaps ? '这一时期有几张图，用的是年份最近的一张' : typeof GAINS !== 'undefined' && GAINS[p.era]?.some(g => y < g.y) ? '后来得到的地方到那一年才加上' : '疆界不随年份变'}`}${cap ? lostLine(y).slice(1) : lostLine(y)}` : `<b>${where}</b>。还没有资料，只显示今天的山川`);
   const snap = era?.id === p.era && snapOf(era, y);
   if (snap && useSnap()) {   // 换一张图：各点落在哪一块要重算，图例和名单跟着换；选中的在这张图上没有，就放开
     const lost = (picked && !units.some(u => u.id === picked)) || (zhou && !groups.some(g => g.id === zhou));
@@ -39,10 +75,11 @@ function mark(y) {
   }
   if (settle() && loaded && !matches) { showPanel(); if (!roamed && units.find(u => u.id === picked)?.moves) go(target()); }   // 都城换了：资料栏跟着换；正看着这个国，图也跟过去
   { const list = eventsOf(p.era), on = list.filter(e => e.y[0] <= y && y <= e.y[1]), next = list.find(e => e.y[0] > y), link = e => `<a href="#${e.id}">${e.name}</a>（${years(e)}）`;
-    write('happen', list.length ? [on.length && `<b>这一年</b>${on.map(link).join('、')}`, next && `<b>下一件大事</b>${link(next)}`].filter(Boolean).join('　') : '');
-    $('happen').hidden = !list.length; }
+    write('happen', list.length ? on.length ? `<b>这一年</b>${on.map(link).join('、')}` : next ? `<b>下一件大事</b>${link(next)}` : list.length ? `<b>上一件大事</b>${link(list.at(-1))}` : '' : '');
+    $('happen').hidden = !list.length; }   // 有大事的时期一直占着这一行，播放时时间轴不会忽高忽低
+  eventDots();
   for (const li of document.querySelectorAll('.steps li')) li.classList.toggle('later', +li.dataset.y > y);
-  const key = era ? (evented ? y : '') + eventsOf(era.id).filter(e => e.y[0] <= y && y <= e.y[1]).map(e => e.id) + (snap ? snap.at : '') + units.filter(capNow).map(u => u.id + u.seat.name) + capsNow().map(c => c.name) + (era.posts || []).filter(p => p.y[0] <= y && y <= p.y[1]).map(p => p.name + p.y[0]) + (era.one ? oneName() : '') + notYet().length + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
+  const key = era ? (evented ? y : '') + eventsOf(era.id).filter(e => e.y[0] <= y && y <= e.y[1]).map(e => e.id) + (snap ? snap.at : '') + units.filter(capNow).map(u => u.id + u.seat.name) + capsNow().map(c => c.name) + (era.posts || []).filter(p => p.y[0] <= y && y <= p.y[1]).map(p => p.name + p.y[0]) + (era.one ? oneName() : '') + notYet().map(g => g.who + g.y) + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
   if (key !== lostKey) { lostKey = key; caption(); if (loaded) draw(); }
   showYear();
 }

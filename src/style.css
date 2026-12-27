@@ -124,7 +124,7 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .when b { color: var(--ink); }
 /* 这一年的君主和年号：时间轴上写一行，点右边的按钮在上面展开全部政权和出处 */
 /* 大事 */
-#happen { margin: 3px 0 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#happen { min-height: 1.4em; margin: 3px 0 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #happen b { margin-right: 6px; color: #a3261b; font-size: 13px; }
 #happen a { color: var(--link); font-weight: 700; }
 .evi { background: none !important; border: 2.5px solid #c2261b; border-radius: 50%; box-sizing: border-box; }
@@ -171,7 +171,7 @@ button:active { filter: brightness(.9); }
 .face figcaption { font-size: 13px; color: var(--soft); }
 .emblem img { width: auto; max-width: 120px; max-height: 96px; padding: 4px; background: #fff; }
 .emblem .ev { margin-top: 2px; }
-.ages { position: relative; display: flex; gap: 1px; margin-top: 3px; padding-top: 19px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ages { position: relative; display: flex; gap: 1px; margin-top: 1px; padding-top: 28px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
 .ages button { flex: 1 0 auto; min-width: 34px; padding: 3px 2px; border: 0; border-radius: 5px; background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }
 .ages .has { background: #e2dccf; color: var(--main); font-weight: 700; }
 .ages button:hover { filter: brightness(.96); }
@@ -180,9 +180,9 @@ button:active { filter: brightness(.9); }
 .ages [aria-current] { background: #8d867b; color: #fff; }
 .ages .has[aria-current] { background: var(--main); }
 /* 滑块：在朝代名上面走，不盖住字 */
-#knob { position: absolute; top: 0; height: 26px; width: 26px; margin-left: -13px; cursor: ew-resize; background: linear-gradient(var(--amber), var(--amber)) center 12px / 2px 12px no-repeat; }
+#knob { position: absolute; top: 9px; height: 26px; width: 26px; margin-left: -13px; cursor: ew-resize; background: linear-gradient(var(--amber), var(--amber)) center 12px / 2px 12px no-repeat; }
 /* 圆头走的轨道 */
-.ages::before { content: ""; position: absolute; top: 7px; left: 0; right: 0; height: 4px; border-radius: 2px; background: #ddd6c8; }
+.ages::before { content: ""; position: absolute; top: 16px; left: 0; right: 0; height: 4px; border-radius: 2px; background: #ddd6c8; }
 #knob::before { content: ""; position: absolute; top: 0; left: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 #knob:focus-visible { outline: 0; }
 #knob:focus-visible::before { box-shadow: 0 0 0 3px #f0a92e; }
@@ -305,3 +305,18 @@ svg a { cursor: pointer; }
 .busy .dot { stroke-width: 1.4; }
 .busy .pname { font-weight: 600; fill: #2b2420; }
 .key .cap .capi { margin-right: 4px; vertical-align: -1px; }
+/* 大事：时间轴上的红点、指着时列出的名字、左栏收起的一行 */
+#evdots i { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; cursor: pointer; }
+#evdots i::before { content: ""; position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: #a3261b; box-shadow: 0 0 0 1px #fff; }
+#evdots .many::before { left: 1px; top: 1px; width: 10px; height: 10px; }
+#evdots i:hover::before, #evdots .on::before { background: #e0301e; box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px #e0301e; }
+#evtip { position: absolute; z-index: 5; max-height: 300px; overflow: auto; padding: 5px; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); white-space: nowrap; }
+#evtip a { display: block; padding: 4px 10px; border-radius: 5px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+#evtip a:hover { background: var(--wash); }
+#evtip span { display: inline-block; min-width: 76px; margin-right: 8px; color: var(--soft); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.evs { margin: 14px 0; padding: 10px 0; border-top: 1px solid var(--line, #d8d2c4); border-bottom: 1px solid var(--line, #d8d2c4); }
+.evs summary { font-size: 15px; }
+.ages :is(s, u) { text-decoration: none; }
+@media (max-width: 1700px) { .ages u { display: none; } }   /* 窄窗口写不下“年起”，只写“年”；再窄就只写数字 */
+@media (max-width: 1400px) { .ages s { display: none; } }
+.time:has(#evtip:not([hidden])) { z-index: 4; }   /* 名单不被右下角的图例盖住 */

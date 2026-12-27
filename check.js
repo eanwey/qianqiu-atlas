@@ -85,7 +85,7 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
 // 后来才得到的地方、各国里面分的州（map/realm/gains.js、parts.js）：年份在那个时期里，郡名和州名都在名单里
 {
   const { GAINS, PARTS } = new Function(['gains', 'parts'].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();
-  for (const [id, list] of Object.entries(GAINS)) { const p = PERIODS.find(p => p.era === id), known = new Set([...ERAS[id].units.map(u => u.name), '西域', '闽中郡']); for (const g of list) need(g.y > p.from && g.y <= p.to && g.rings.length && g.jun.every(n => known.has(n)), `后来得到的地方 ${id} ${g.y} ${g.jun}：年份或郡名不对`); }
+  for (const [id, list] of Object.entries(GAINS)) { const p = PERIODS.find(p => p.era === id), known = new Set([...ERAS[id].units.map(u => u.name), '西域', '闽中郡', '关中', '关东']); for (const g of list) need(g.y > p.from && (g.y <= p.to || g.y === 9999) && g.rings.length && g.jun.every(n => known.has(n)), `后来得到的地方 ${id} ${g.y} ${g.jun}：年份或郡名不对`); }
   for (const [key, { parts }] of Object.entries(PARTS)) { const e = ERAS[key.replace(/\d+$/, '')], known = new Set(e.units.flatMap(u => [u.name, u.sub])); for (const p of parts) need(known.has(p.name) && p.rings.length, `分州 ${key} ${p.name}：名单里没有这个州`); }
 }
 // 各国的存亡：国名要在那个时期里，年份要落在那个时期里，每一条都有引文

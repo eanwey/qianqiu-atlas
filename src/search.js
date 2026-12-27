@@ -16,7 +16,8 @@ $('q').addEventListener('input', () => {
 addEventListener('hashchange', () => { const was = periodOf(year); Promise.resolve(pick()).then(() => { if (periodOf(year) !== was || $('tell').textContent.indexOf(periodOf(year).name) !== 0) mark(year); }); });   // 同一年换了朝代（两朝起止年重叠）：时间轴那行字跟着换
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
-  if (!$('yearbox').hidden) { openYear(false); $('who').focus(); }
+  if (!$('evtip').hidden) hideTip();
+  else if (!$('yearbox').hidden) { openYear(false); $('who').focus(); }
   else if (document.activeElement === $('q') && $('q').value) return;   // 搜索框自己会清空
   else if (letGo()) return;
   else if (wide && !document.fullscreenElement) full(false);

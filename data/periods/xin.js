@@ -37,7 +37,7 @@ Object.assign(SOURCES, {
   const han = ERAS.xihan;
   addEra('xin', {
     name: '新', at: 14, when: '公元 14 年前后', intro: '新朝，西汉 103 个郡国和王莽改的名字',
-    top: '新朝', unit: '郡', city: '县', one: { name: '新', color: '#8fb86a' }, capital: { ...han.capital[0], name: '京城常安', on: 0 },
+    top: '新朝', unit: '郡', city: '县', one: { name: '新', color: '#8fb86a', alt: [[24, 24, '更始']] }, capital: { ...han.capital[0], name: '京城常安', on: 0 },
     atlas: `新朝没有单独的图，用的是西汉那一幅：${han.atlas}`,
     around: han.around,
     shared: {

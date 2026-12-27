@@ -1,4 +1,6 @@
 /* ---------- 大事 ---------- */
+let evOpen = false;   // 左栏的大事展开着没有：换朝代、换年份重写名单时照旧
+$('view').addEventListener('toggle', e => { if (e.target.matches('.evs')) evOpen = e.target.open; }, true);
 const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e => e.era === id || e.also === id).sort((a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1]);   // also：年份在前一个时期，这个时期的名单里也列出来
 const eventNow = () => evented && EVENTS.rows.find(e => e.id === evented);
 const yr = y => y < 0 ? `前 ${-y}` : y, years = e => e.y[0] === e.y[1] ? `${yr(e.y[0])} 年` : `${yr(e.y[0])}—${yr(e.y[1])} 年`;   // 公元前的年份写“前 206”

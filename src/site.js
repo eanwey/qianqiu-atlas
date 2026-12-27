@@ -7,6 +7,18 @@
   for (const b of document.querySelectorAll('[data-search]')) b.onclick = search;
   for (const b of about.querySelectorAll('[data-shut]')) b.onclick = () => about.close();
   about.addEventListener('click', e => { if (e.target === about) about.close(); });   // 点旁边就收起；里面的字都在 .in 里
+  // 反馈：不收集任何东西，只把写的字和正在看的地方填进 GitHub 的新问题页，由访客自己提交
+  {
+    const box = $('fb'), text = $('fbText'), sel = () => (units.find(u => u.id === picked) || groups.find(g => g.id === zhou) || eventNow() || {}).name || noted || citied.replace('~', '');
+    const where = () => [era?.name || periodOf(year).name, said(year), sel()].filter(Boolean).join('，');
+    const whole = () => `${text.value.trim()}\n\n正在看：${where()}`;
+    const fill = () => { $('fbGo').href = 'https://github.com/eanwey/qianqiu-atlas/issues/new?' + new URLSearchParams({ title: '反馈：' + where(), body: whole().slice(0, 5000) }); };
+    $('fbOpen').onclick = () => { $('fbWhere').textContent = say(where()); $('fbCopy').textContent = say('复制文字'); fill(); box.showModal(); text.focus(); };
+    text.oninput = fill;
+    $('fbCopy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(whole()); } catch { const t = text.value; text.value = whole(); text.select(); ok = document.execCommand('copy'); text.value = t; } $('fbCopy').textContent = say(ok ? '已复制' : '复制不了，请自己选中文字复制'); };
+    box.querySelector('[data-shut]').onclick = () => box.close();
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  }
   // 第一次来先介绍网站；带着地点的网址直接看那个地点
   let seen = false;
   try { seen = localStorage.getItem('seen') === '1'; localStorage.setItem('seen', '1'); } catch { /* 存不了就每次都介绍 */ }
