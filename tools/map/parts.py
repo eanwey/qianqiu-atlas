@@ -17,16 +17,20 @@ from split import HERE, pts, split
 
 # 时期、那一张图、[图上的国名, 名单里归它的条件]
 # 新朝没有分州的名单，直接分到郡；疆域用西汉的
-JOBS = [('xin', None, ['新'], 'jun'), ('sanguo', None, ['魏', '蜀', '吴'], 'zhou'), ('nanbeichao', '471', ['宋'], 'of'), ('nanbeichao', '488', ['齐'], 'of')]
+JOBS = [('xin', None, ['新'], 'jun'), ('sanguo', None, ['魏', '蜀', '吴'], 'zhou'), ('nanbeichao', '471', ['宋'], 'of'), ('nanbeichao', '488', ['齐'], 'of'), ('beisong', None, ['北宋', '辽'], 'of')]
+ONLY = sys.argv[2:]   # 只重做哪几个时期
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
 const {ERAS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
-console.log(JSON.stringify(Object.fromEntries(['xin','sanguo','nanbeichao'].map(id=>{const name=Object.fromEntries(ERAS[id].units.map(u=>[u.id,u.name]));
-return [id,ERAS[id].units.filter(u=>u.of||id==='xin').map(u=>{const s=(u.now.spots||[]).find(s=>s.atlas)||(u.now.spots||[])[0];return id==='xin'?['新',u.name,s&&s.lon,s&&s.lat]:[id==='sanguo'?u.zhou:name[u.of],u.sub||name[u.of],s&&s.lon,s&&s.lat]})]}))))"""
+console.log(JSON.stringify(Object.fromEntries(['xin','sanguo','nanbeichao','beisong'].map(id=>{const name=Object.fromEntries(ERAS[id].units.map(u=>[u.id,u.name]));
+return [id,ERAS[id].units.filter(u=>u.of||id==='xin').map(u=>{const s=(u.now.spots||[]).find(s=>s.atlas)||(u.now.spots||[])[0];return id==='xin'?['新',u.name,s&&s.lon,s&&s.lat]:[id==='sanguo'||id==='beisong'?u.zhou:name[u.of],u.sub||name[u.of],s&&s.lon,s&&s.lat]})]}))))"""
 units = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
 encode = lambda c: [int(v) for v in np.vstack([c[:1], np.diff(c, axis=0)]).ravel()]
 tenth = lambda coords: np.round(np.array(coords) * 10).astype(int)
-out = {}
+path = os.path.join(HERE, 'map/realm/parts.js')
+out = json.loads(re.search(r'const PARTS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1]) if ONLY else {}
 for era, at, states, _ in JOBS:
+    if ONLY and era not in ONLY:
+        continue
     R = json.loads(re.search(r'^const \w+ = (\{.*\});?\s*$', open(os.path.join(HERE, f'map/realm/{"xihan" if era == "xin" else era}.js'), encoding='utf8').read(), re.M | re.S)[1])
     R = R[at] if at else R
     edges, parts = [], []
@@ -58,7 +62,6 @@ for era, at, states, _ in JOBS:
             parts.append({'name': n, 'of': state, 'tone': tone[n], 'at': [round(p.x), round(p.y)], 'r': round((big.area / 3.14) ** .5), 'rings': [encode(tenth(r.simplify(.4).coords)[:-1]) for g in solid for r in [g.exterior, *g.interiors]]})
         print(era, at or '', state, len(names), '州；没有自己一片的州：', '、'.join(sorted(lost)) or '无')
     out[era + (at or '')] = {'edges': edges, 'parts': parts}
-path = os.path.join(HERE, 'map/realm/parts.js')
 text = ('// 几国并立时各国里面分州的大概范围，示意，不是史书写的界线。由 tools/map/parts.py 生成，说明见那里；写法同 donghan.js，tone 是第几种深浅。\n'
         '// 外沿用的是 map/realm/ 里各时期的疆域，那是照现代图集描的，图集的版权属于原作者（见 NOTICE.txt）。删掉这个文件，页面会自动不分州。\n'
         'const PARTS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')

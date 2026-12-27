@@ -73,14 +73,15 @@ function mark(y) {
     if (lost) { picked = zhou = ''; address(home0()); }
     caption(); if (loaded && (lost || (!picked && !zhou && !matches))) showPanel();
   }
-  if (settle() && loaded && !matches) { showPanel(); if (!roamed && units.find(u => u.id === picked)?.moves) go(target()); }   // 都城换了：资料栏跟着换；正看着这个国，图也跟过去
+  const turned = settle();
+  if (turned && loaded && !matches) { showPanel(); if (!roamed && units.find(u => u.id === picked)?.moves) go(target()); }   // 都城换了：资料栏跟着换；正看着这个国，图也跟过去
   { const list = eventsOf(p.era), on = list.filter(e => e.y[0] <= y && y <= e.y[1]), next = list.find(e => e.y[0] > y), link = e => `<a href="#${e.id}">${e.name}</a>（${years(e)}）`;
     write('happen', list.length ? on.length ? `<b>这一年</b>${on.map(link).join('、')}` : next ? `<b>下一件大事</b>${link(next)}` : list.length ? `<b>上一件大事</b>${link(list.at(-1))}` : '' : '');
     $('happen').hidden = !list.length; }   // 有大事的时期一直占着这一行，播放时时间轴不会忽高忽低
   eventDots();
   for (const li of document.querySelectorAll('.steps li')) li.classList.toggle('later', +li.dataset.y > y);
   const key = era ? (evented ? y : '') + eventsOf(era.id).filter(e => e.y[0] <= y && y <= e.y[1]).map(e => e.id) + (snap ? snap.at : '') + units.filter(capNow).map(u => u.id + u.seat.name) + capsNow().map(c => c.name) + (era.posts || []).filter(p => p.y[0] <= y && y <= p.y[1]).map(p => p.name + p.y[0]) + (era.one ? oneName() : '') + notYet().map(g => g.who + g.y) + lostAt(y).map(x => x[0] + x[1].word).join() : '';   // 灰掉的国变了、图换了才重画地图
-  if (key !== lostKey) { lostKey = key; caption(); if (loaded) { if (era?.relics && !matches && !picked && !noted) showPanel(); draw(); } }
+  if (turned || key !== lostKey) { lostKey = key; caption(); if (loaded) { if (era?.relics && !matches && !picked && !noted) showPanel(); draw(); } }
   showYear();
 }
 // 有几张图的时期：这一年用哪一张；分组和名单跟着换（唐：640 年看十道，763 年起看藩镇）。换了返回 true
@@ -102,6 +103,12 @@ function settle() {
     if (m === u.move) continue;
     changed = true; u.move = m; const s = m || u.moves.find(m => !m.main) || u.moves[0];
     u.seat = s.seat; u.now = s.now; u.pts = m ? m.pts : []; u.main = m?.main; }
+  // 名字和存废跟着年份走的（北宋的府州）：names 是 [从哪年起，名字，原文写法]，open 是 [从哪年起，到哪年]
+  for (const u of era?.units || []) {
+    const n = u.names && (u.names.filter(n => n[0] <= year).at(-1) || u.names[0]), shut = !!u.open && !u.open.some(([a, b]) => a <= year && year <= b);
+    if (n && u.name !== n[1]) { changed = true; if (u.seat.name === u.name) u.seat = { ...u.seat, name: n[1], trad: n[2] }; [, u.name, u.trad] = n; }
+    if (shut !== !!u.shut) { changed = true; u.shut = shut; }
+  }
   return changed;
 }
 function setEra(id) {

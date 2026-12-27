@@ -70,6 +70,7 @@ const REALMS = () => ({
   sui: typeof REALM_SUI === 'undefined' ? null : { ...REALM_SUI, '609z': oneHue(REALM_SUI['609z'], '#d9925a') },
   tang: typeof REALM_TANG === 'undefined' ? null : { ...REALM_TANG, 640: oneHue(REALM_TANG[640], '#d8a23c', ['羁縻州']) },   // 藩镇各管各的，仍然各用各的颜色
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
+  beisong: typeof REALM_BEISONG === 'undefined' ? null : REALM_BEISONG,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
   yuangu: typeof GAINS === 'undefined' ? null : { edges: [['', [project({ lon: 97, lat: 38 }), project({ lon: 118.5, lat: 24.5 }), project({ lon: 124, lat: 45.5 })].flat().map((v, i, a) => Math.round((v - (a[i - 2] ?? 0)) * 10))]], states: [], rough: true, fade: 60 },   // 远古没有底：各考古文化都在 gains.js 里，按年份画
 });
@@ -230,7 +231,7 @@ function drawRealm(k, realm = seen()) {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
   }
   // 各国里面分州：同一国的颜色分深浅
-  if (realm.parts) for (const p of realm.parts) { const t = ['rgba(255,255,255,.3)', '', 'rgba(255,255,255,.15)', 'rgba(0,0,0,.08)'][p.tone % 4]; if (t) { ctx.globalAlpha = pale() ? 1 : .5; ctx.fillStyle = t; ctx.fill(p.path, 'evenodd'); } }
+  if (realm.parts && year >= (era.partsFrom ?? -9999)) for (const p of realm.parts) { const t = ['rgba(255,255,255,.3)', '', 'rgba(255,255,255,.15)', 'rgba(0,0,0,.08)'][p.tone % 4]; if (t) { ctx.globalAlpha = pale() ? 1 : .5; ctx.fillStyle = t; ctx.fill(p.path, 'evenodd'); } }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // 落在别国颜色里的小国：不画范围，只在 drawMarks 里标都城、写国名
   ctx.globalAlpha = 1;
@@ -243,13 +244,14 @@ function drawRealm(k, realm = seen()) {
   const half = !realm.rough && later.some(g => !g.color) ? 2 : 1;
   if (half > 1) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); }
   if (pale()) {
-    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5 * half); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
+    line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5 * half); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); if (year >= (era.partsFrom ?? -9999)) line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
     ctx.setLineDash([]); edge();
     return line;
   }
   line('州', 'rgba(255,255,255,.85)', 3.4); line('州', '#5b3a4a', 1.3, [7, 4]);
   line('界', 'rgba(255,255,255,.9)', 5 * half); line('界', '#7b1f3a', 2.4 * half);
-  line('分', 'rgba(255,255,255,.9)', 1.6, [5, 4]); line('推', 'rgba(255,255,255,.9)', 4); line('推', '#7b1f3a', 1.8, [6, 5]);   // 推出来的界线：虚线
+  if (year >= (era.partsFrom ?? -9999)) line('分', 'rgba(255,255,255,.9)', 1.6, [5, 4]);
+  line('推', 'rgba(255,255,255,.9)', 4); line('推', '#7b1f3a', 1.8, [6, 5]);   // 推出来的界线：虚线
   ctx.setLineDash([]); edge();
   return line;
 }
@@ -371,7 +373,7 @@ function drawMarks() {
   // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
   // 只有一张图的时期：亡了的国自己的那一点也不画；它的州郡归了别国，照画
   const future = notYet();
-  const absent = u => u.id !== picked && !matches?.has(u.id) && (u.culture && !u.culture.some(cultureOn) || future.some(g => g.early?.includes(u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
+  const absent = u => u.id !== picked && !matches?.has(u.id) && (u.shut || u.culture && !u.culture.some(cultureOn) || future.some(g => g.early?.includes(u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
   // 州名：字随州的大小变，太小或放得太大就不写
   const eraCaps = capsNow().map(c => { const [cx, cy] = at(c.p); return [cx - 8, cy - 8, cx + 10 + 16 * c.name.length, cy + 8]; });
   const zoned = !!seen()?.states[0]?.near;   // 秦：每一片就是一个郡，大字写郡名，圆点旁只写治所
@@ -674,7 +676,7 @@ function pick() {
   if (nat || hash.startsWith('city-') && CITIES.some(c => c[0] === hash.slice(5))) { if (!era) setEra('sanguo');   // 直接打开今城市的网址：先到默认的时期
     keepView(); citied = nat || hash.slice(5); picked = zhou = noted = evented = ''; showPanel(); $('body').scrollTop = 0; roamed = false; return go(target()); }
   citied = '';
-  const heavy = Object.keys(HEAVY).find(h => !ERAS[h] && (nEra || hash).split('-')[0] === h);
+  const heavy = Object.keys(HEAVY).find(h => !ERAS[h] && (nEra || hash).split('-')[0].match(HEAVY_IDS[h]));
   if (heavy) return fetchEra(heavy, pick);
   if (hash && (!id || nName) && !loaded) { wait = pick; return; }   // 也许是还没载入的时期；介绍也在后来的资料里
   if (hash && !id) history.replaceState(null, '', location.pathname + location.search);

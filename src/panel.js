@@ -57,7 +57,7 @@ function listView() {
   const happened = eventsOf(era.id).length ? `<p><button type="button" class="evall" data-events="${era.id}">大事 ${eventsOf(era.id).length} 件，排成一页看</button></p>` : '';
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
   if (era.relics) return relicList();
-  if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p).filter(u => !u.of))}`).join('') + happened + about();
+  if (era.flat) return intro + groups.map(p => `<h3>${p.du ? named(p.name) : `<a href="#${p.id}">${named(p.name)}</a>`}</h3>${rows(unitsOf(p).filter(u => !u.of && !(p.du && u.shut)))}`).join('') + happened + about();
   // 一统的朝代远看是一片：资料栏也先说这一片（都城、大事），进去以后才列分区
   if (era.one && !inside()) return `${intro}<p class="lead">${[...units.filter(u => u.cap).map(u => [u.id, era.capital ? u.seat.name : u.name, u.cap]), ...(era.capital || []).map(c => [capHref(c), c.name.replace(/^[京都]城/, ''), c.on])].sort((a, b) => (a[2]?.[0][0] || 0) - (b[2]?.[0][0] || 0)).map(([id, name, on]) => `都城${id ? `<a href="#${id}">${name}</a>` : name}${on ? `（${on.map(([a, b]) => `${yr(a)}—${yr(b)}`).join('、')} 年）` : ''}`).join('；')}。</p><p><button id="goin" class="goin">进去看${era.one.part ? `${groups.length} 个${era.one.part}、` : snapNow && groups[1] ? groups.length - 1 + ' 个' + (snapNow.part || '分区') + '、' : ''}${units.length} 个${era.unit} →</button></p>${happened}${about()}`;
   return `${intro}<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${happened}${about()}`;
@@ -90,9 +90,9 @@ function zhouView(p) {
   <h2>${named(p.name)}</h2>
   ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
   <p class="note">${era.city}数和人口是各${era.unit}相加${blank.length ? `，${blank.join('、')}原书没有记户口` : ''}。</p>` : ''}
-  ${p.say ? `<p class="why">${p.say}</p>` : ''}
+  ${p.say ? `<p class="why">${p.say}</p>` : ''}${noteRows(p.rows)}${p.kings ? kingsOf(p) : ''}
   ${moreView(moreOf('zhou', p.name) || moreOf('states', p.name))}
-  ${rows(list)}
+  ${p.rows ? `<h3>${era.unit}</h3>` : ''}${rows(list)}
   ${p.text ? `<p class="text old">${esc(p.text)}</p>
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.note ?? (p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。')}</p>` : ''}`;
 }
@@ -119,11 +119,11 @@ const relicView = u => `<button class="back" id="back">← 远古</button>
   ${evidence('出处', u.facts)}`;
 function unitView(u) {
   if (era.relics) return relicView(u);
-  const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u, mine = units.filter(x => x.hold ? Object.values(x.hold).includes(u.id) : x.of === u.id);   // 这个州的郡
+  const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u, kin = units.filter(x => x.hold ? Object.values(x.hold).includes(u.id) : x.of === u.id), mine = kin.filter(x => !x.shut), shut = kin.filter(x => x.shut);   // 这个州的郡
   return `<button class="back" id="back">← ${u.of ? units.find(x => x.id === u.of).name : era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
-  <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
-  ${mine.length ? `<h3>本站收了 ${mine.length} 个${era.sub || '郡'}</h3>${mine[0].sub ? [...new Set(mine.map(x => x.sub))].map(s => { const l = mine.filter(x => x.sub === s), at = l[0].subSeat; return `<h3>${s}</h3>${at ? `<p class="note">志里写的州治：<span class="old">“${at}”</span></p>` : ''}${rows(l)}`; }).join('') : rows(mine)}<p class="note">${era.ofNote || ''}</p>` : ''}
+  ${u.shut ? `<p class="why"><strong>${yr(year)} 年没有它。</strong></p>` : ''}<p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
+  ${mine.length ? `<h3>本站收了 ${mine.length} 个${era.sub || '郡'}</h3>${mine[0].sub ? [...new Set(mine.map(x => x.sub))].map(s => { const l = mine.filter(x => x.sub === s), at = l[0].subSeat; return `<h3>${s}</h3>${at ? `<p class="note">志里写的州治：<span class="old">“${at}”</span></p>` : ''}${rows(l)}`; }).join('') : rows(mine)}${shut.length ? `<p class="why">${yr(year)} 年没有的：${shut.map(x => `<a href="#${x.id}">${x.name}</a>`).join('、')}。</p>` : ''}<p class="note">${era.ofNote || ''}</p>` : ''}
   ${extentView(u)}${era.flat && !u.of ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city || '县', cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${u.cap ? '都城' : seatWord(u)}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
@@ -151,11 +151,12 @@ const kingsOf = n => {
   if (!list) return `<h3>君主</h3><p class="why">${XIA_KINGS.names.join('、')}。</p><p class="note">照抄 ${link}，只有先后，没有各人在位的年份。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}`;
   return list.length ? `<h3>君主</h3><ul class="kings">${list.map(k => `<li><b>${named(titled(k.of, k.x[0]))}</b> <small>${k.x[4] ? '约 ' : ''}${span(k.x)}</small></li>`).join('')}</ul><p class="note">照抄 ${link}和年号表的固定版本，没有对过史书；名单里没有的不列。想看某一年是谁，把时间轴拖到那一年。</p><details><summary>名单原文</summary>${evidence('', list.map(k => [k.src, k.x[3]]))}</details>` : '';
 };
+const noteRows = l => (l || []).map(([h, text, grade, ev]) => `${h ? `<h3>${h}</h3>` : ''}<p class="why">${text}${grade ? badge(grade) : ''}</p>${ev ? evidence('', ev) : ''}`).join('');
 function noteView(name) {
   const n = noteOf(name), s = n.near && SOURCES[n.near[0]];
   return `<button class="back" id="back">← ${era.top}</button>
   <h2>${named(n.title || name)}</h2>
-  ${(n.rows || []).map(([h, text, grade, ev]) => `${h ? `<h3>${h}</h3>` : ''}<p class="why">${text}${grade ? badge(grade) : ''}</p>${ev ? evidence('', ev) : ''}`).join('')}
+  ${noteRows(n.rows)}
   ${n.kings ? kingsOf(n) : ''}
   ${era.relics && holdOf(name) ? (l => l.length ? `<h3>本站标了位置的遗址</h3>${rows(l)}` : '')(era.units.filter(u => u.culture?.includes(name))) : ''}
   ${n.dyn ? `<h3>图上画的是什么</h3><p class="why">${$('keyRealm').textContent}。${era.whole ? `地图画的是${era.when}` : `图上是${(snapOf(era, year) || era).when}的样子`}。</p><p class="note">对照图集：${era.atlas}</p><p class="note">${era.unit}都在名单里：点左上角的“← ${era.top}”回去看。</p>` : ''}
