@@ -79,7 +79,7 @@ const moreView = g => !g ? '' : `<h3>更多情况</h3>${g.facts.filter(f => f[0]
   <p class="note">${MORE.say}</p><details><summary>这几句的出处</summary>${evidence('', g.facts.map(f => [g.src, f[1]]))}</details>`;
 const box = (name, n) => `<div><dt>${name}</dt><dd>${n === null ? '没有记' : num(n)}</dd></div>`;
 function zhouView(p) {
-  const list = unitsOf(p), sum = i => list.reduce((a, u) => a + (u.n[i] || 0), 0), blank = list.filter(u => u.n[2] === null).map(u => u.name), some = sum(3) > 0;
+  const list = unitsOf(p).filter(u => !u.of), sum = i => list.reduce((a, u) => a + (u.n[i] || 0), 0), blank = list.filter(u => u.n[2] === null).map(u => u.name), some = sum(3) > 0;
   return `<button class="back" id="back">← ${era.top}</button>
   <h2>${named(p.name)}</h2>
   ${some ? `<dl class="nums">${box(era.unit, p.count)}${box(era.city, sum(1))}${box('人口', sum(3))}</dl>
