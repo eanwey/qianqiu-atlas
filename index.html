@@ -57,8 +57,7 @@
     <button id="prev" aria-label="早一年" title="早一年">‹</button><input id="year" autocomplete="off" inputmode="numeric" title="点这里输入年份，按回车" aria-label="输入年份，例如“前 206”或“140”"><button id="next" aria-label="晚一年" title="晚一年">›</button>
     <p id="tell" role="status"></p>
   </div>
-  <p id="happen" role="status" hidden></p>
-  <div class="who"><p id="reign" role="status"></p><button id="who" aria-expanded="false" aria-controls="yearbox" title="这一年的全部政权、君主、年号和出处">查看详情</button></div>
+  <div class="who"><p id="reign" role="status"></p><p id="happen" role="status" hidden></p><button id="who" aria-expanded="false" aria-controls="yearbox" title="这一年的全部政权、君主、年号和出处">查看详情</button></div>
   <section id="yearbox" hidden aria-label="这一年的君主和年号"></section>
   <div class="ages" id="ages"></div>
   <div id="evtip" hidden></div>
@@ -72,10 +71,12 @@
     <button data-base="color"><img src="media/terrain/thumb/color.webp" alt="" width="48" height="36"><span>地形</span></button>
     <button data-base="sat"><img src="media/terrain/thumb/sat.webp" alt="" width="48" height="36"><span>卫星</span></button>
   </div>
+  <div id="keyWho" hidden></div>
   <div id="keyDots"></div>
   <details id="keyMore"><summary>图上画的是什么</summary>
     <p id="keyRealm"></p>
     <p>山川、海岸和方框标的城市是今天的，用今名；点城市看这里在各时期是什么</p>
+    <p>时间轴上的彩带：一条是一国，颜色和图上一样；分成几条的是几国并立，断了就是亡了</p>
     <p>写不下名字的圆点先不画，放大就出来；名单和搜索里都有</p>
     <p>沿海浅色的一条：图集画的古海岸以外，今天是陆地</p>
   </details>

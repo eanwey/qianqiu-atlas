@@ -186,7 +186,27 @@ const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !ev
 // 远古：看考古，还是看五帝的传说。两样不同时画
 let tale = false;
 const cultureOn = name => !!(typeof HOLDS === 'undefined' ? null : HOLDS.yuangu)?.some(h => h.who === name && h.y[0] <= year && year < h.y[1]);   // 这一年有没有这个考古文化
-const plain = () => !!era?.plain && !(zhou && !picked);   // 隋：九州只是《隋书》的排法，不是官府，走近了也不分片，仍写朝代的名字
+const plain = () => (!!era?.plain || scattered()) && !(zhou && !picked);
+// 统一的朝代四分五裂的年份（汉末、唐末）：都城在别家手里，或四成以上的州郡归了别家。这时不写州名，只写各家；剩下没写谁占着的，写朝代的名字
+let scat = ['', false, []];
+function scattered() {
+  if (!era?.one || tale) return false;
+  const key = era.id + year + (snapNow?.at || '');
+  if (scat[0] !== key) {
+    const f = notYet().filter(g => g.who && g.color && g.who !== era.one.name), held = p => f.some(g => probe.isPointInPath(g.path, ...p, 'evenodd')), all = f.length ? units.filter(u => u.main && u.zhou && !u.cap && !u.shut) : [], free = all.filter(u => !held(u.main.p));
+    scat = [key, !!f.length && (free.length < all.length * .6 || [...capsNow(), ...units.filter(capNow).map(u => u.main)].some(c => c?.p && held(c.p))), free];
+  }
+  return scat[1];
+}
+// 这一年图上的各家：[名字，颜色，点了去哪里]
+function powersNow() {
+  if (!era || !realm || era.relics) return [];
+  const got = new Map(), add = (n, c) => c && !got.has(n) && got.set(n, c), f = notYet().filter(g => g.who && g.color), split = scattered();
+  if (era.one) { if (!f.length) return []; if (!split || scat[2].length) add(oneName(), era.one.color); }
+  else for (const s of realm.states) { const h = gone(s.name, year) ? heirOf(s.name, year) : s.name; if (h) add(h, colorIn(h)); }
+  for (const g of [...f].sort((a, b) => b.r - a.r)) add(g.who, g.color);
+  return [...got].map(([n, c]) => [n, c, units.find(u => u.name === n && !u.of)?.id || groups.find(g => g.name === n)?.id || (noteOf(n) ? noteId(n) : n === (era.one && oneName()) && noteOf(era.one.name) ? noteId(era.one.name) : '')]);
+}   // 隋：九州只是《隋书》的排法，不是官府，走近了也不分片，仍写朝代的名字
 const seen = () => ((!inside() || plain()) && (snapNow?.whole || era?.mass)) || realm;
 const isIslet = u => !!(era?.islets && realm && u.main && !realm.states.some(s => s.name === u.name) && !gone(u.name, year));   // 没有自己那片颜色的小国
 // y 年这片地是谁的：国还在就是它自己；亡了的、还没立的，照存亡表（MORE.fates）的 won、was、held 找下去；没有写的返回 null
@@ -390,13 +410,14 @@ function drawMarks() {
     if (renamed && all.some(t => t.r > s0.r && heirOf(t.name, year) === heir)) continue;
     const s = whole ? { ...s0, name: oneName() } : renamed ? { ...s0, name: heir } : s0;
     const gap = s.name.startsWith('未归');   // 不是史书上的名字，是本站资料的缺口：字小，不和真的镇名争
-    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, seen().states.length > 1 || inn ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, whole && scattered() ? 22 : seen().states.length > 1 || inn ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
     const p = whole ? inn ? { id: noteId(era.one.name), name: s.name, note: 1 } : { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }) || (renamed && (id => id && { id, name: s.name, note: 1 })(Object.keys(ERAS).find(id => ERAS[id].one?.name === s.name))), w = px * (s.name.length + .5), h = px * 1.35;
     // 正中被资料栏、图例挡住，或压着都城的圆点（战国、春秋）：在疆域里挪一挪
     const open = room < 6 ? [] : SPOTS.map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
     // 放大到正中已经在窗口外：在窗口里看得见的那一块上写
     if (!open.length && s.r * k / z > 180) for (const b of [.5, .4, .6, .3, .7, .2, .8]) for (const a of [.5, .4, .6, .3, .7, .2, .8]) { const x = left + (W - left) * a, y = low * b, c = [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]; if (free(c[2]) && [[x, y], [c[2][0], y], [c[2][2], y]].every(([u, v]) => probe.isPointInPath(s0.path, (u * z - W * z / 2) / k + view.x, (v * z - H * z / 2) / k + view.y, 'evenodd'))) open.push(c); }
-    if (future.length && s0.name === era.one?.name && [...capsNow(), ...units.filter(capNow).map(u => u.main)].some(c => c?.p && future.some(g => g.color && probe.isPointInPath(g.path, ...c.p, 'evenodd')))) continue;   // 皇帝在别家手里（汉末）：不写朝代的名字，写各家的
+    if (future.length && s0.name === era.one?.name && scattered() && !scat[2].length) continue;   // 四分五裂，地方都有主了：不写朝代的名字
+    if (s0.name === era.one?.name && scattered()) for (const u of scat[2]) { const [x, y] = at(u.main.p); for (const d of [0, -26, 26]) { const c = [x, y + d, [x - w / 2, y + d - h / 2, x + w / 2, y + d + h / 2]]; if (free(c[2])) open.push(c); } }   // 剩下的地方零散：在那几个郡旁边找
     if (future.length) { const mine = ([x, y]) => { const q = [(x * z - W * z / 2) / k + view.x, (y * z - H * z / 2) / k + view.y]; return probe.isPointInPath(s0.path, ...q, 'evenodd') && !future.some(g => probe.isPointInPath(g.path, ...q, 'evenodd')); }; for (let i = open.length; i--;) if (!mine(open[i])) open.splice(i, 1); }   // 别家占着的地方不写它的名字，挪到自己还有的地方
     const press = b => dots.filter(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]).length, off = c => Math.hypot(c[0] - x0, c[1] - y0) / Math.max(1, s.r * k / z) + press(c[2]) * .3;
     const spot = open.filter(c => !hits(c[2], caps)).sort((a, b) => off(a) - off(b))[0];   // 离正中越近越好，压着一个圆点等于挪开三成   // 先找不压圆点的地方；压着都城就不写，国名写在都城旁边

@@ -44,8 +44,8 @@ function showPanel() {
     const words = plainOf(find.value.trim()).split(/\s+/).filter(Boolean), rows = EVENTS.rows.filter(e => words.every(w => text(e).includes(w)));
     const parts = PERIODS.map(p => [p, rows.filter(e => e.era === p.era).sort((a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1])]).filter(([, l]) => l.length);
     write('evsCount', words.length ? rows.length ? `找到 ${rows.length} 件` : '没有找到，换个字试试' : `一共 ${rows.length} 件`);
-    write('evsNav', parts.map(([p, l]) => `<button type="button" data-to="${p.era}"${p.era === era?.id ? ' class="on"' : ''}>${p.name}<small>${l.length}</small></button>`).join(''));
-    write('evsList', parts.map(([p, l]) => `<section data-era="${p.era}"><h3>${p.name}<small>${said(p.from)}—${said(p.to)}</small></h3><ol>${l.map(e => `<li><a href="#${e.id}"><time>${years(e)}</time><span><b>${e.name}</b>${e.steps || e.routes ? `<i>${e.routes ? '有路线' : '有经过'}</i>` : ''}<em>${placeText(e)}</em><span>${e.what}</span></span></a></li>`).join('')}</ol></section>`).join(''));
+    write('evsNav', parts.map(([p, l]) => `<button type="button" data-to="${p.era}" style="--c:${AGE[p.name]}"${p.era === era?.id ? ' class="on"' : ''}>${p.name}<small>${l.length}</small></button>`).join(''));
+    write('evsList', parts.map(([p, l]) => `<section data-era="${p.era}" style="--c:${AGE[p.name]}"><h3>${p.name}<small>${said(p.from)}—${said(p.to)}</small></h3><ol>${l.map(e => `<li><a href="#${e.id}"><time>${years(e)}</time><span><b>${e.name}</b>${e.steps || e.routes ? `<i>${e.routes ? '有路线' : '有经过'}</i>` : ''}<em>${placeText(e)}</em><span>${e.what}</span></span></a></li>`).join('')}</ol></section>`).join(''));
   }
   const to = id => { const s = $('evsList').querySelector(`[data-era="${id}"]`); if (s) $('evsList').scrollTop = s.offsetTop; };
   function openEvents(id) {
