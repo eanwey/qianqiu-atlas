@@ -20,6 +20,7 @@ addEventListener('keydown', e => {
   else if (!$('yearbox').hidden) { openYear(false); $('who').focus(); }
   else if (document.activeElement === $('q') && $('q').value) return;   // 搜索框自己会清空
   else if (letGo()) return;
+  else if (bare) onlyMap(false);
   else if (wide && !document.fullscreenElement) full(false);
 });
 // 页面上写死的字：记住简体原文，切换时重写

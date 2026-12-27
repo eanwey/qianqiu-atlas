@@ -100,8 +100,8 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .wen { margin: 0 0 var(--g3); }
 #zi span { width: 28px; line-height: 28px; border-radius: var(--r2); color: var(--soft); }
 #zi[data-on="简"] span:first-child, #zi[data-on="繁"] span:last-child { background: var(--main); color: #fff; font-weight: 700; }
-#full { display: flex; align-items: center; gap: var(--g2); height: 36px; padding: 0 var(--g3); font-size: 14px; }
-#zi:hover, #full:hover { background: var(--wash); }
+#mapOnly, #full { display: flex; align-items: center; gap: var(--g2); height: 36px; padding: 0 var(--g3); font-size: 14px; }
+#zi:hover, #mapOnly:hover, #full:hover { background: var(--wash); }
 /* 图上显示什么：打勾的方框，和图例放在一起 */
 .ticks { display: flex; justify-content: space-between; margin: 0 0 var(--g3); }
 .ticks button { display: flex; align-items: center; gap: var(--g1); padding: 0; border: 0; background: none; font-size: 14px; line-height: 16px; }
@@ -124,6 +124,11 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 /* 收起、展开资料栏：贴在资料栏右边的小耳朵，地图网站常见的样子 */
 #fold { position: fixed; z-index: 3; top: 84px; left: min(400px, calc(100vw - 24px)); display: grid; place-items: center; width: 24px; height: 48px; padding: 0; border: 0; border-radius: 0 var(--r3) var(--r3) 0; background: #fff; color: var(--ink); box-shadow: 5px 2px 8px rgba(40, 30, 15, .22); }
 #fold:hover { background: var(--wash); }
+/* 只看地图：别的都收起来，右上角留一个小按钮 */
+.bare :is(.panel, #fold, #brand, .tools, .key, .time) { display: none !important; }
+#unbare { position: fixed; z-index: 3; right: 16px; top: 16px; height: 36px; padding: 0 var(--g3); border: 0; border-radius: var(--r4); background: rgba(255, 255, 255, .92); box-shadow: 0 4px 16px rgba(40, 30, 15, .28); font-size: 14px; }
+#unbare b { margin-right: var(--g3); font-family: var(--serif); }
+#unbare span { color: var(--link); font-weight: 700; }
 .folded .panel { display: none; }
 .folded #fold { left: 0; box-shadow: 2px 2px 10px rgba(40, 30, 15, .3); }
 .folded #fold svg { transform: rotate(180deg); }
@@ -192,10 +197,10 @@ button:active { filter: brightness(.9); }
 .face figcaption { font-size: 13px; color: var(--soft); }
 .emblem img { width: auto; max-width: 120px; max-height: 96px; padding: 4px; background: #fff; }
 .emblem .ev { margin-top: 0; }
-.ages { position: relative; display: flex; gap: 1px; margin-top: var(--g2); padding-top: 44px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
-.ages button { flex: 1 0 auto; min-width: 34px; padding: var(--g1) 2px; border: 0; border-radius: var(--r1); background: none; color: #a39c90; font-size: 13px; line-height: 1.35; white-space: nowrap; }
-.ages .has { background: none; color: var(--ink); font-weight: 700; }
-.ages button:hover { background: var(--wash); }
+.ages { position: relative; display: flex; gap: 1px; margin-top: var(--g1); padding-top: 28px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ages button { flex: 1 0 auto; min-width: 34px; padding: var(--g1) 2px; border: 0; border-radius: var(--r1); background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.ages .has { background: #e2dccf; color: var(--main); font-weight: 700; }
+.ages button:hover { filter: brightness(.96); }
 .ages button:focus-visible { outline-offset: -3px; }
 /* 春秋和战国合起来就是东周：下面一条括线，中间写字 */
 .ages { padding-bottom: 16px; }
@@ -205,11 +210,12 @@ button:active { filter: brightness(.9); }
 .ages em { position: absolute; z-index: 1; left: -1px; bottom: -15px; padding: 0 5px; transform: translateX(-50%); background: #fff; color: #6d6558; font-size: 11px; font-style: normal; font-weight: 400; line-height: 14px; pointer-events: none; }
 .ages small { display: block; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .ages [aria-current] { background: #8d867b; color: #fff; }
-#band { position: absolute; top: 17px; left: 0; line-height: 0; border-radius: 3px; overflow: hidden; pointer-events: none; }
-.ages .has[aria-current] { background: var(--c); color: #fff; }
+.ages .has[aria-current] { background: var(--main); }
 /* 滑块：在朝代名上面走，不盖住字 */
-#knob { position: absolute; top: 12px; height: 34px; width: 26px; margin-left: -13px; cursor: ew-resize; }
-#knob::before { content: ""; position: absolute; top: 0; left: 8px; width: 10px; height: 34px; border-radius: 5px; background: var(--ink); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+#knob { position: absolute; top: 9px; height: 26px; width: 26px; margin-left: -13px; cursor: ew-resize; background: linear-gradient(var(--amber), var(--amber)) center 12px / 2px 12px no-repeat; }
+/* 圆头走的轨道 */
+.ages::before { content: ""; position: absolute; top: 16px; left: 0; right: 0; height: 4px; border-radius: 2px; background: #ddd6c8; }
+#knob::before { content: ""; position: absolute; top: 0; left: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 #knob:focus-visible { outline: 0; }
 #knob:focus-visible::before { box-shadow: 0 0 0 3px #f0a92e; }
 .key { position: fixed; z-index: 1; right: 16px; bottom: calc(32px + var(--time, 170px)); width: 248px; max-height: calc(100vh - 230px - var(--time, 170px)); overflow-y: auto; padding: var(--g4); background: rgba(255, 255, 255, .95); border-radius: var(--r4); font-size: 13px; line-height: 20px; box-shadow: 0 4px 16px rgba(40, 30, 15, .22); }
@@ -228,6 +234,7 @@ button:active { filter: brightness(.9); }
 .key i.k1 { margin: 0 8px 0 3px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.6px var(--main); }
 .key i.k3 { width: 7px; height: 7px; margin-left: 2px; vertical-align: 1px; }
 .key i.k0 { opacity: .42; }
+.key i.kshade { width: 22px; border-radius: 3px; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); vertical-align: -1px; }
 .key i.khatch { border-radius: 2px; border-color: #6f6f6f; background: repeating-linear-gradient(135deg, #6f6f6f 0 1.5px, #fff 1.5px 4px); }
 .key i.kev { background: none; border: 2.5px solid #a8140b; box-sizing: border-box; }
 #keyMore { margin-top: calc(var(--g3) - 4px); padding-top: calc(var(--g3) - 4px); }

@@ -137,8 +137,10 @@ let W = 1, H = 1, view = { x: 0, y: 0, k: 1 }, home, picked = '', zhou = '', mat
 
 const at = ([x, y]) => [(x - view.x) * view.k + W / 2, (y - view.y) * view.k + H / 2];
 // 资料栏盖住的左边、时间轴盖住的底边，都不算可用画面
+let captionIn;
+let bare = false;   // 只看地图
 const cover = () => $('panel').getBoundingClientRect().right;
-const base = () => $('time').getBoundingClientRect().top;
+const base = () => bare ? H : $('time').getBoundingClientRect().top;
 
 // 不让画面跑到地形图外面
 // 竖着的窗口（例如手机）比图还高，就让图居中，上下留空
@@ -383,7 +385,7 @@ function drawMarks() {
   const { k } = view, { z, W, H, at } = lens(), out = [], taken = [], left = cover() / z, low = base() / z, box = $('map').getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const claim = b => free(b) && taken.push(b);
-  for (const el of document.querySelectorAll('.tools .grp, .key, #fold')) {
+  for (const el of document.querySelectorAll('.tools .grp, .key, #fold, #unbare')) {
     const r = el.getBoundingClientRect();
     // 手机上图例在地图外面
     if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top].map(v => v / z));
@@ -622,6 +624,7 @@ function drawMarks() {
   if (focused) svg.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
   marksAt = view; svg.style.transform = ''; stale = false;
   // 放大进到里面、缩小退出来：名单跟着换
+  if (era?.one && captionIn !== inside()) { captionIn = inside(); caption(); }   // 进到里面才有深浅的州，图例跟着写
   if (era?.one && shownIn !== inside() && !(picked || zhou || noted || evented || citied || matches)) { shownIn = inside(); write('view', (wen ? wenNote() : '') + listView()); }
 }
 function draw() { drawLand(); drawMarks(); }
@@ -755,6 +758,16 @@ $('out').onclick = () => { roamed = true; go(zoomed(1 / 1.6)); };
 $('china').onclick = () => { clearPick(); go(home); };
 $('fold').onclick = () => fold(!document.body.classList.contains('folded'));
 // 全屏：先收起资料栏，让地图铺满窗口；浏览器允许的话再真正全屏。退出后恢复原来的样子
+// 只看地图：面板全收起来。没有拖动过的，图也放大到占满；点了图上的名字就把面板放回来，好看介绍
+function onlyMap(on) {
+  if (on === bare) return;
+  bare = on; document.body.classList.toggle('bare', on); $('unbare').hidden = !on; openYear(false); caption();
+  if (roamed) draw(); else go(target());
+  (on ? $('unbare') : $('mapOnly')).focus({ preventScroll: true });
+}
+$('mapOnly').onclick = () => onlyMap(true);
+$('unbare').onclick = () => onlyMap(false);
+addEventListener('hashchange', () => onlyMap(false));
 let wide = false, before = false;
 function full(on) {
   if (on === wide) return;
