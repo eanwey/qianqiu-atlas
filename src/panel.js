@@ -51,7 +51,7 @@ function listView() {
   if (matches) return rows(units.filter(u => matches.has(u.id))) + (found.length ? `<h3>大事</h3>${eventRows(found)}` : '');
   const happened = eventsOf(era.id).length ? `<h3>大事</h3>${eventRows(eventsOf(era.id))}` : '';
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
-  if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p))}`).join('') + happened + about();
+  if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p).filter(u => !u.of))}`).join('') + happened + about();
   // 一统的朝代远看是一片：资料栏也先说这一片（都城、大事），进去以后才列分区
   if (era.one && !inside()) return `${intro}<p class="lead">${units.filter(u => u.cap).map(u => `都城<a href="#${u.id}">${u.name}</a>（${u.cap.map(([a, b]) => `${a}—${b}`).join('、')} 年）`).join('；')}。</p><p><button id="goin" class="goin">进去看${groups[1] ? groups.length - 1 + ' 个' + (snapNow?.part || '分区') + '、' : ''}${units.length} 个${era.unit} →</button></p>${happened}${about()}`;
   return `${intro}<ul class="rows zhou">${groups.map(p => `<li><a href="#${p.id}"><i style="background:${colorOf(p)}"></i><b>${named(p.name)}</b><span>${p.count} 个${era.unit}${p.cheng ? `，${p.cheng} ${era.city}` : ''}</span></a></li>`).join('')}</ul>${happened}${about()}`;
@@ -91,11 +91,12 @@ function zhouView(p) {
   <p class="note"><a href="${SOURCES[p.src].site}${SOURCES[p.src].rev}" target="_blank" rel="noopener">${SOURCES[p.src].title}</a>。${p.note ?? (p.cheng ? '原书在每州末尾自己写的总数，和各郡国相加一致。' : '原书在这一州开头写的总数。')}</p>` : ''}`;
 }
 function unitView(u) {
-  const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u;
-  return `<button class="back" id="back">← ${era.flat ? era.top : u.zhou}</button>
+  const [li, cheng, hu, kou] = u.n, { seat, now, founded } = u, mine = units.filter(x => x.of === u.id);   // 这个州的郡
+  return `<button class="back" id="back">← ${u.of ? units.find(x => x.id === u.of).name : era.flat ? era.top : u.zhou}</button>
   <h2>${title(u)}</h2>
   <p class="gloss">${u.origin}${li ? `在京城雒阳${ROAD[u.dir] || u.dir} ${num(li)} 里。` : ''}</p>
-  ${extentView(u)}${era.flat ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
+  ${mine.length ? `<h3>本站收了 ${mine.length} 个郡</h3>${rows(mine)}<p class="note">${era.ofNote || ''}</p>` : ''}
+  ${extentView(u)}${era.flat && !u.of ? fateView(stateOf(u)) + moreView(moreOf('states', u.name) || moreOf('zhou', u.name)) : ''}
   ${u.n.some(v => v !== null) ? `<dl class="nums">${box(era.city, cheng)}${box('户', hu)}${box('人口', kou)}</dl>` : ''}
   <h3>${u.cap ? '都城' : seatWord()}</h3><p class="fact"><strong>${named(seat.name)}</strong>${badge(seat.sure ? '有载' : '推定')}</p>
   <h3>今天在哪</h3><p class="fact"><strong>${now.say}</strong>${badge(now.grade)}</p>

@@ -324,7 +324,7 @@ function drawMarks() {
   if (era?.flat) { if (room) taken.push(room); nameStates(); if (room) taken.splice(taken.indexOf(room), 1); }
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
-  const named = u => u.id === picked || matches?.has(u.id) || capNow(u) || (!matches && inn && (era.flat || (zhou ? zhouOf(u.zhou).id === zhou : !far || era.one)));
+  const named = u => u.id === picked || matches?.has(u.id) || capNow(u) || (!matches && inn && (era.flat ? !u.of || !far : zhou ? zhouOf(u.zhou).id === zhou : !far || era.one));
   // 写得下名字的才画圆点：没有名字的圆点认不出是谁。要紧的先占位置，其余的放大了再出来；名单和搜索里都有
   const drawn = sorted.filter(u => u.pts.length && !absent(u) && (u.id === picked || named(u)) && (!evented || capNow(u)));   // 看大事时只留都城，别的圆点让开
   const mine0 = (units.find(u => u.id === picked)?.pts || []).map(s => at(s.p)), several = mine0.length > 1;   // 选中的有几种说法：别的圆点都变淡，免得把这一说认成旁边的地方
@@ -360,7 +360,7 @@ function drawMarks() {
     let places = '';
     if (on) places = pts.map(([x, y], i) => {
       // 每一说前面都写上是谁的说法
-      const text = (main ? '' : `${u.seat.name}：一说`) + (/^原/.test(seen[i].place) ? '' : '今') + seen[i].place, w = text.length * 14;
+      const text = (main ? '' : `${seen[i].seat || u.seat.name}：一说`) + (/^原/.test(seen[i].place) ? '' : '今') + seen[i].place, w = text.length * 14;
       const first = main ? 0 : x === Math.min(...xs) ? -1 : x === Math.max(...xs) ? 1 : 0;
       // 先放惯用的一侧；压到别的字或圆点，就换一侧、再往下挪
       const tries = [[first, 0], [0, 0], [1, 0], [-1, 0], [0, 18], [1, 18], [-1, 18], [0, 36]].map(([side, dy]) => {
@@ -377,7 +377,7 @@ function drawMarks() {
     const sides = on ? ['n', 'nw', 'ne', 'w', 'e', 's', 'sw', 'se', 'n'] : [u.label, ...Object.keys(LABEL)], home = realm && show.realm && named(u) ? homeOf(u) : null;
     // 国名后面带王的名字或都城；放不下就只写国名。国名已经写在疆域里的，圆点旁只写都城
     const lead = u.lead?.[snapNow?.at];   // 节度使驻在这个州：名字前面写镇名
-    const names = capNow(u) && !era.flat ? [u.seat.name] : lead && !far ? [`${lead} ${u.name}`, u.name] : u.king ? (written.has(u.name) ? [u.king] : [`${u.name} ${u.king}`, u.name]) : written.has(u.name) ? (u.seat.name === u.name ? [] : [u.seat.name]) : era.flat && u.seat.name !== u.name ? [`${u.name} ${u.seat.name}`, u.name] : [u.name];
+    const names = capNow(u) && !era.flat ? [u.seat.name] : lead && !far ? [`${lead} ${u.name}`, u.name] : u.king ? (written.has(u.name) ? [u.king] : [`${u.name} ${u.king}`, u.name]) : written.has(u.name) ? (u.seat.name === u.name ? [] : [u.seat.name]) : era.flat && !u.of && u.seat.name !== u.name ? [`${u.name} ${u.seat.name}`, u.name] : [u.name];
     if (named(u)) place: for (const name of names) for (const strict of home ? [1, 0] : [0]) for (const [i, side] of sides.entries()) {
       const w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * size + 6;
       const [dx, dy, ax] = LABEL[side], out = (rank === 1 && !on ? 4 : 0) + (rings.some(q => Math.hypot(q[0] - from[0], q[1] - from[1]) < 6) ? 7 : 0),   // 圆点上有大事的红圈：名字写在圈外

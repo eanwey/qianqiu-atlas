@@ -39,7 +39,7 @@ const state = u => isYi(u) ? 'yi' : '';
 const capsNow = () => (era?.capital || []).filter(c => !c.on || c.on.some(([a, b]) => a <= year && year <= b));   // 记在时期上的都城，这一年的
 // 这一年是不是都城。几国并立的时期（era.caps）：各国的都城都算
 const capNow = u => !!(u.cap?.some(([a, b]) => a <= year && year <= b) || (era?.caps || era?.capZhou === u.zhou) && u.main && !gone(stateOf(u), year));
-const rankOf = u => { if (capNow(u)) return 1; if (u.rk) return u.rk[snapNow?.at] || 3; if (gone(stateOf(u), year)) return 3; const r = era.rank; if (r) for (const k of [u.name, u.zhou]) for (const n of [1, 2, 3]) if (r[n]?.includes(k)) return n; return 2; };
+const rankOf = u => { if (capNow(u)) return 1; if (u.of) return 3; if (u.rk) return u.rk[snapNow?.at] || 3; if (gone(stateOf(u), year)) return 3; const r = era.rank; if (r) for (const k of [u.name, u.zhou]) for (const n of [1, 2, 3]) if (r[n]?.includes(k)) return n; return 2; };
 // 现在看的时期：era 是 ERAS 里的一项（没有资料的朝代是 null），其余是它的郡国、州和疆域，由 setEra 换
 let era = null, units = [], groups = [], realm = null, snapNow = null, shownIn = true;   // snapNow：有几张图的时期，这一年用的那一张
 const zhouOf = name => groups.find(p => p.name === name);
