@@ -145,7 +145,7 @@ function dragTo() {
   const y = yearAt(grip.to - $('ages').getBoundingClientRect().left + $('ages').scrollLeft);
   if (y !== year) setYear(y);
 }
-$('ages').addEventListener('pointerup', () => { if (grip?.frame) dragTo(); if (grip && !grip.moved && grip.cell >= 0) jump(grip.cell); grip = null; });
+$('ages').addEventListener('pointerup', () => { if (grip?.frame) dragTo(); if (grip && !grip.moved) { if (grip.cell >= 0) jump(grip.cell); else { grip.to = grip.x; dragTo(); } } grip = null; });   // 点名字看这个朝代，点彩带到那一年
 $('ages').addEventListener('pointercancel', () => { grip = null; });
 knob.addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
