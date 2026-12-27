@@ -181,7 +181,7 @@ function hatch(k) {
 const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !evented && view.k >= least() * 1.25;
 // 远古：看考古，还是看五帝的传说。两样不同时画
 let tale = false;
-const alive = name => !!(typeof HOLDS === 'undefined' ? null : HOLDS.yuangu)?.some(h => h.who === name && h.y[0] <= year && year < h.y[1]);   // 这一年有没有这个考古文化
+const cultureOn = name => !!(typeof HOLDS === 'undefined' ? null : HOLDS.yuangu)?.some(h => h.who === name && h.y[0] <= year && year < h.y[1]);   // 这一年有没有这个考古文化
 const seen = () => (!inside() && (snapNow?.whole || era?.mass)) || realm;
 const isIslet = u => !!(era?.islets && realm && u.main && !realm.states.some(s => s.name === u.name) && !gone(u.name, year));   // 没有自己那片颜色的小国
 // y 年这片地是谁的：国还在就是它自己；亡了的、还没立的，照存亡表（MORE.fates）的 won、was、held 找下去；没有写的返回 null
@@ -369,7 +369,7 @@ function drawMarks() {
   // 有几张图的时期国太多：这一年不在的国不画圆点（名单里还有），除非正选中或搜到
   // 只有一张图的时期：亡了的国自己的那一点也不画；它的州郡归了别国，照画
   const future = notYet();
-  const absent = u => u.id !== picked && !matches?.has(u.id) && (u.culture && !u.culture.some(alive) || future.some(g => g.early?.includes(u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
+  const absent = u => u.id !== picked && !matches?.has(u.id) && (u.culture && !u.culture.some(cultureOn) || future.some(g => g.early?.includes(u.name)) || (era.snaps ? u.out || gone(stateOf(u), year) : gone(u.name, year) && !fate(u.name).kind && heirOf(u.name, year) !== u.name));
   // 州名：字随州的大小变，太小或放得太大就不写
   const eraCaps = capsNow().map(c => { const [cx, cy] = at(c.p); return [cx - 8, cy - 8, cx + 10 + 16 * c.name.length, cy + 8]; });
   const zoned = !!seen()?.states[0]?.near;   // 秦：每一片就是一个郡，大字写郡名，圆点旁只写治所
@@ -400,6 +400,16 @@ function drawMarks() {
 
   // 选中的都城上下要写名字和今地，国名先让开
   const mine = units.find(u => u.id === picked)?.main, room = mine && (([x, y]) => [x - 75, y - 40, x + 75, y + 34])(at(mine.p));
+  const nameHolders = () => {
+  if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year) || heirOf(s.name, year) === g.who)) {
+    const full = g.color ? Math.min(30, Math.max(14, g.r * k * (era.relics ? .42 : .55))) : Math.min(24, Math.max(15, 60 * k)), [x0, y0] = at(g.at), to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
+    // 正中被别的字占了，就在它自己的范围里挪一点；还放不下就把字缩小
+    fit: for (const px of [full, full * .75, full * .55, 12].filter((v, i, a) => !i || v >= 12 && v < a[i - 1])) { const w = px * g.who.length * 1.4, h = px * 1.1;
+      for (const [i, j] of NUDGE) { const x = x0 + i * w, y = y0 + j * h;
+        if ((i || j) && !within([x - w / 3, y - h / 3, x + w / 3, y + h / 3], g) || !claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
+        out.push(`<a href="#${to}" aria-label="${g.who}，看它的介绍"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); break fit; } } }
+  };
+  if (era?.relics) nameHolders();   // 远古：文化的名字比遗址要紧，先占位置
   if (era?.flat) { if (room) taken.push(room); nameStates(); if (room) taken.splice(taken.indexOf(room), 1); }
   // 郡国：先放指定的一侧，被挡住就换一侧；都放不下就先不写名字
   // 看全国时只画小圆点；选了一个州，就只写这个州的郡名
@@ -501,13 +511,7 @@ function drawMarks() {
     for (let i = 0; i < 24; i++) { const q = [p[0] + ux * 25 * i, p[1] + uy * 25 * i];
       if (![[0, 0], [-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh], [-hw, 0], [hw, 0]].some(([dx, dy]) => r.states.some(s => probe.isPointInPath(s.path, q[0] + dx, q[1] + dy, 'evenodd')))) return q; }
     return p; };
-  if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year) || heirOf(s.name, year) === g.who)) {
-    const full = g.color ? Math.min(30, Math.max(14, g.r * k * .55)) : Math.min(24, Math.max(15, 60 * k)), [x0, y0] = at(g.at), to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
-    // 正中被别的字占了，就在它自己的范围里挪一点；还放不下就把字缩小
-    fit: for (const px of [full, full * .75, full * .55, 12].filter((v, i, a) => !i || v >= 12 && v < a[i - 1])) { const w = px * g.who.length * 1.4, h = px * 1.1;
-      for (const [i, j] of NUDGE) { const x = x0 + i * w, y = y0 + j * h;
-        if ((i || j) && !within([x - w / 3, y - h / 3, x + w / 3, y + h / 3], g) || !claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
-        out.push(`<a href="#${to}" aria-label="${g.who}，看它什么时候并进来"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); break fit; } } }
+  if (!era?.relics) nameHolders();
   if (era && show.realm && k < 1.3) for (const [name, p0] of era.around) {
     const px = Math.min(26, Math.max(15, 60 * k)), w = px * name.length * 1.4, h = px * 1.1, [x, y] = at(outside(name, p0, w / 2 / k, h / 2 / k));
     if (!claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
@@ -676,7 +680,7 @@ function pick() {
   // 要看的国（或它的州、郡）这一年不在：到它在的那张图去
   if (era.relics) { const t = era.units.find(u => u.id === hash); if (nName ? tale : t && !!t.tale !== tale) setTale(!tale);
     // 这一年它还没有，或已经没了：到它在的年份去（取中间，别家也多半还在）
-    const c = nName ? [nName] : t?.culture; if (c && !c.some(alive)) { const h = HOLDS.yuangu.find(h => h.who === c[0]); if (h) mark(Math.round((Math.max(FIRST, h.y[0]) + Math.min(-2071, h.y[1])) / 2)); } }
+    const c = nName ? [nName] : t?.culture; if (c && !c.some(cultureOn)) { const h = HOLDS.yuangu.find(h => h.who === c[0]); if (h) mark(Math.round((Math.max(FIRST, h.y[0]) + Math.min(-2071, h.y[1])) / 2)); } }
   const goal = era.snaps && era.units.find(u => u.id === hash), alive = (s, y) => goal.hold ? goal.hold[s.at] : !gone(stateOf(goal), y);
   if (goal && !goal.at && !alive(snapNow, year)) { const s = era.snaps.find(s => alive(s, s.at)); if (s) mark(s.at); }
   keepView();

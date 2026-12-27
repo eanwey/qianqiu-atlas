@@ -102,7 +102,7 @@ const movesView = u => !u.moves ? '' : `${u.move ? '' : '<p class="why">这一�
 const cultureId = name => noteId(name);
 const spanOf = h => `约${yr(h.y[0])}—${yr(h.y[1])} 年`;
 function relicList() {
-  const H = typeof HOLDS === 'undefined' ? [] : HOLDS.yuangu, now = H.filter(h => alive(h.who)), row = h => `<li><a href="#${cultureId(h.who)}"><i style="background:${h.color}"></i><b>${named(h.who)}</b><span>${spanOf(h)}，${h.where}</span></a></li>`;
+  const H = typeof HOLDS === 'undefined' ? [] : HOLDS.yuangu, now = H.filter(h => cultureOn(h.who)), row = h => `<li><a href="#${cultureId(h.who)}"><i style="background:${h.color}"></i><b>${named(h.who)}</b><span>${spanOf(h)}，${h.where}</span></a></li>`;
   const tabs = `<div class="tabs" role="group" aria-label="看考古还是看传说"><button type="button" data-tale="" aria-pressed="${!tale}">考古挖到的</button><button type="button" data-tale="1" aria-pressed="${tale}">五帝的传说</button></div>`;
   return tabs + (tale ? `<p class="why">这些是古书里的故事，写下来的时候离故事里的年代已经有两千多年，到今天也没有挖出能证明的文字。图上的点只是古人认为在那里。</p>${rows(units)}`
     : `<h3>${said(year)}有过的文化</h3>${now.length ? `<ul class="rows zhou">${now.map(row).join('')}</ul>` : '<p class="why">这一年本站还没有收。</p>'}<details><summary>别的年代，另外 ${H.length - now.length} 个</summary><ul class="rows zhou">${H.filter(h => !now.includes(h)).map(row).join('')}</ul></details>`) + about();
