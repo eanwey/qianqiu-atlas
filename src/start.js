@@ -42,7 +42,7 @@ function arrived() {
   const then = wait; wait = null;
   if (then) return then();
   if (!era || picked || zhou || ERAS[era.id].notes) showPanel();   // 打开着的国或州：“更多情况”这时才到
-  if (view.k >= .85) drawLand();   // 细河流近看才画
+  drawLand();   // 海岸线这时才到：重画一遍，盖住画到海上的疆域
   drawMarks();   // 大名字的介绍到了，才是链接
 }
 base0().img.decode().catch(() => {}).then(() => {

@@ -55,7 +55,7 @@ function asOne(R, name, color) {
 // 疆域：哪个时期的 realm 文件不在，就不画哪个
 const REALMS = () => ({
   donghan: typeof REALM === 'undefined' ? null : REALM,
-  xihan: typeof REALM_XIHAN === 'undefined' ? null : REALM_XIHAN,
+  xihan: typeof REALM_XIHAN === 'undefined' ? null : oneHue(REALM_XIHAN, '#c8553d', ['西域']),
   xin: typeof REALM_XIHAN === 'undefined' ? null : asOne(REALM_XIHAN, '新', '#8fb86a'),
   qin: typeof REALM_QIN === 'undefined' ? null : REALM_QIN,
   sanguo: typeof REALM_SANGUO === 'undefined' ? null : REALM_SANGUO,
@@ -70,6 +70,20 @@ const REALMS = () => ({
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
 });
+// 统一的朝代：各州用同一种颜色的深浅，一眼看出是一国；相邻的两州不同深浅（两州共用一段界线，就是相邻）
+// 河流当时的名字：《水经》各篇的篇名（河水、江水、淮水……），汉水见《汉书·地理志》
+const OLD_RIVERS = { 黄河: '河水', 长江: '江水', 淮河: '淮水', 渭河: '渭水', 汾河: '汾水', 汉江: '汉水', 沅江: '沅水', 湘江: '湘水', 赣江: '赣水' };
+const OLD_RIVERS_IN = ['xihan', 'sanguo'];   // shortcut: 样图只在这两个时期用，主人点头后再推到其他时期
+const TONES = [['#fff', 52], ['#fff', 14], ['#fff', 34], ['#7a2a10', 10], ['#fff', 68]];
+function oneHue(R, color, loose = []) {
+  const near = R.states.map(s => new Set(s.rings.flat().map(i => i < 0 ? ~i : i))), tone = [];
+  return { ...R, states: R.states.map((s, n) => {
+    const used = tone.filter((t, m) => [...near[m]].some(i => near[n].has(i)));
+    tone[n] = loose.includes(s.name) ? 4 : [0, 1, 2, 3].find(t => !used.includes(t)) ?? 0;
+    return { ...s, color: mix(color, ...TONES[tone[n]]) };
+  }) };
+}
+const mix = (a, b, share) => { const rgb = c => (c.length < 5 ? [...c.slice(1)].map(x => x + x) : c.match(/\w\w/g)).map(x => parseInt(x, 16)), to = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v + (to[i] - v) * share / 100).toString(16).padStart(2, '0')).join(''); };
 function buildRealm(R) {
   if (!R) return null;
   const line = d => { const p = []; for (let i = 0, x = 0, y = 0; i < d.length; i += 2) p.push([(x += d[i]) / 10, (y += d[i + 1]) / 10]); return p; };
@@ -105,7 +119,7 @@ function prepare(id) {
   };
 }
 const svg = $('svg'), canvas = $('land'), ctx = canvas.getContext('2d');
-const show = { realm: true, nature: true, city: true, base: 'flat' };
+const show = { realm: true, nature: true, city: true, base: 'plain' };
 let loaded = false, wait = null;   // 其余的资料到齐了没有；没到齐时想做的事，到齐了再做
 let W = 1, H = 1, view = { x: 0, y: 0, k: 1 }, home, picked = '', zhou = '', matches = null;   // picked 是郡国，zhou 是州
 
@@ -171,7 +185,7 @@ function drawRealm(k, realm = seen()) {
       for (let i = 1; i <= 6; i++) { ctx.lineWidth = realm.fade / 3 * i; ctx.stroke(s.path); }
       ctx.restore(); ctx.globalCompositeOperation = 'source-over'; continue;
     }
-    if (pale()) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55 + .4 * strong; ctx.fill(s.path, 'evenodd'); ctx.globalCompositeOperation = 'source-over'; continue; }
+    if (pale()) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .5 + .32 * strong; ctx.fill(s.path, 'evenodd'); ctx.globalCompositeOperation = 'source-over'; continue; }
     if (show.base === 'sat') { ctx.globalAlpha = .12 + .36 * strong; ctx.fill(s.path, 'evenodd'); continue; }
     ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .55 * strong; ctx.fill(s.path, 'evenodd');
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
@@ -351,6 +365,7 @@ function drawMarks() {
     if (!b) return '';   // 放不下就先不写，走近了再写
     taken.push(b); written.add(u.name);
     return `<a href="#${u.id}" aria-label="${u.name}"><rect class="hit" x="${b[0]}" y="${b[1]}" width="${w}" height="16" rx="4"/><text class="halo t州${u.id === picked ? ' on' : ''}" text-anchor="middle" x="${b[0] + w / 2}" y="${b[1] + 13.5}" font-size="14">${u.name}</text></a>`; }).join('');
+  const todays = [];   // 古地名下面用小字写今地：等所有的名字都放好了，还有空的地方才写
   const marks = isletNames + drawn.map(u => {
     const on = u.id === picked, seen = spots(u), pts = seen.map(s => at(s.p)), xs = pts.map(p => p[0]), main = pts.length === 1, rank = rankOf(u);
     if (!rest && !top(u)) others();
@@ -395,7 +410,7 @@ function drawMarks() {
       if (!(on && last) && ticks.some(q => q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3])) continue;   // 不压着别人的细线
       if (!claim(b)) { if (on && last) taken.push(b); else continue; }   // 选中的一定要写；别的（都城也是）写不下就先不写，方框照画
       if (top(u)) capNames.push(b);
-      lbls.push(b);
+      lbls.push(b); if (!on && k > .9) todays.push([x + w / 2, y + h + 1.5, u.main.place, u.pts.length > 1]);
       label = `<text class="pname halo" font-size="${size}" text-anchor="middle" x="${x + w / 2}" y="${y + h / 2 + size * .36}">${name}</text>`;
       break place;
     }
@@ -417,6 +432,7 @@ function drawMarks() {
   }).reverse().join('') + (mine && performance.now() - pulseAt < 2500 ? (([x, y]) => `<circle class="pulse" cx="${x}" cy="${y}" r="12"/>`)(at(mine.p)) : '');
 
   if (!far && !era?.one && !era?.flat) nameStates();
+  for (const [x, y, place, maybe] of todays) { const t = `（${maybe ? '一说' : ''}${/^原|故城|遗址/.test(place) ? '' : '今'}${place.replace(/（.*?）/g, '')}）`, w = t.length * 11; if (t.length < 14 && claim([x - w / 2, y, x + w / 2, y + 13])) out.push(`<text class="halo ttoday" text-anchor="middle" x="${x}" y="${y + 10}">${t}</text>`); }
   // 四周的族名不能压在别人的疆域上：字的四角和中心有一处落在某一片颜色里，就顺着离开疆域中心的方向往外挪，一次 25 公里
   const outside = (name, p, hw, hh) => { const r = realm && show.realm && !realm.rough && seen(), b = r?.bbox; if (!b) return p;
     const cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2, d = Math.hypot(p[0] - cx, p[1] - cy) || 1, ux = (p[0] - cx) / d, uy = (p[1] - cy) / d;
@@ -458,7 +474,7 @@ function drawMarks() {
     out.push(`<a href="#${p.id || noteId(p.name)}" class="post${noted === p.name ? ' on' : ''}" aria-label="${p.name}，看介绍"><rect class="hit" x="${Math.min(x - 8, x0)}" y="${y - 11}" width="${w + 18}" height="22"/><path class="postm" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/><text class="pname halo" font-size="14" x="${x0}" y="${y + 5}">${p.name}</text></a>`); }
   for (const c of capsNow()) { const [cx, cy] = at(c.p); out.push(`${capMark(cx, cy)}<text class="place halo" x="${cx + 12}" y="${cy + 5}">${c.name}</text>`); }   // 都城一定画，不管旁边有什么字
 
-  const word = (cls, text, x, y, w, h, extra = '', pad = cls.startsWith('t河') ? 9 : 0) => claim([x - w / 2 - pad, y - h / 2 - pad, x + w / 2 + pad, y + h / 2 + pad]) && out.push((t => cls === 't岸' ? t : `<a href="#nat-${text}" class="nat${citied === '~' + text ? ' on' : ''}" aria-label="${text}，看它旁边有哪些地方"><rect class="hit" x="${x - text.length * 8}" y="${y - 10}" width="${text.length * 16}" height="20" ${extra}/>${t}</a>`)(`<text class="halo ${cls}" text-anchor="middle" x="${x}" y="${y + h * .3}" ${extra}>${text}</text>`));
+  const word = (cls, text, x, y, w, h, extra = '', say = text, pad = cls.startsWith('t河') ? 9 : 0) => claim([x - w / 2 - pad, y - h / 2 - pad, x + w / 2 + pad, y + h / 2 + pad]) && out.push((t => cls === 't岸' ? t : `<a href="#nat-${text}" class="nat${citied === '~' + text ? ' on' : ''}" aria-label="${text}，看它旁边有哪些地方"><rect class="hit" x="${x - text.length * 8}" y="${y - 10}" width="${text.length * 16}" height="20" ${extra}/>${t}</a>`)(`<text class="halo ${cls}" text-anchor="middle" x="${x}" y="${y + h * .3}" ${extra}>${say}</text>`));
   if (realm && show.realm && k > .2) for (const { name, at: [x, y, ang] } of realm.rivers) {
     const [a, b] = at([x, y]), w = name.length * 13 + 6, c = Math.abs(Math.cos(ang * rad)), s = Math.abs(Math.sin(ang * rad));
     word('t河 han', name, a, b, w * c + 14 * s, w * s + 14 * c, `transform="rotate(${ang} ${a} ${b})"`);
@@ -477,7 +493,9 @@ function drawMarks() {
         const [a, b] = at([x, y]);
         if (last && Math.hypot(a - last[0], b - last[1]) < 420) continue;
         const w = name.length * 13 + 6, c = Math.abs(Math.cos(ang * rad)), s = Math.abs(Math.sin(ang * rad));
-        if (word('t河', name, a, b, w * c + 14 * s, w * s + 14 * c, `transform="rotate(${ang} ${a} ${b})"`)) last = [a, b];
+        // 黄河出荥阳以后改过道，今天的河道不是当时的“河水”，照写今名
+        const old = OLD_RIVERS_IN.includes(era?.id) && !(name === '黄河' && x > 800) && OLD_RIVERS[name];
+        if (word('t河', name, a, b, w * c + 14 * s, w * s + 14 * c, `transform="rotate(${ang} ${a} ${b})"`, old || (name === '黄河' && OLD_RIVERS_IN.includes(era?.id) ? '今黄河' : name))) last = [a, b];
       }
     }
     // 图集画的古海岸和今天的海岸之间：今天是陆地，疆域没有涂到。就地写一句，免得看成画错了

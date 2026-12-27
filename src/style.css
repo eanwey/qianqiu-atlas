@@ -252,6 +252,8 @@ svg a:focus-visible .hit { stroke: #f0a92e; stroke-width: 4; }
 .pale { background: #a8cfee; }
 .pale .t山, .pale .t地 { fill: #55514b; font-weight: 600; }
 .pale .t河, .pale .t湖 { fill: #134a86; }
+.pale :is(.t河, .t湖, .t山, .t地, .ttoday, .t城) { stroke: rgba(255, 255, 255, .72); stroke-width: 2.6px; stroke-linejoin: round; paint-order: stroke; }   /* 山影和疆域的颜色上面也看得清 */
+.ttoday { font-size: 11px; fill: #4a423b; }
 .t邻 { letter-spacing: .4em; }
 /* 大名字：能点的鼠标移上去变色；没有介绍的写得淡，不像能点 */
 .t邻.off { fill: #efeae0; stroke: #6b655c; stroke-width: .1em; font-weight: 400; opacity: .75; }
