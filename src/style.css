@@ -321,8 +321,13 @@ svg a { cursor: pointer; }
 #evtip a { display: block; padding: 4px 10px; border-radius: 5px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
 #evtip a:hover { background: var(--wash); }
 #evtip span { display: inline-block; min-width: 76px; margin-right: 8px; color: var(--soft); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.evs { margin: 14px 0; padding: 10px 0; border-top: 1px solid var(--line, #d8d2c4); border-bottom: 1px solid var(--line, #d8d2c4); }
-.evs summary { font-size: 15px; }
+/* 大事：左栏的入口、大事页面里的前后一件 */
+.evall { height: 38px; padding: 0 14px; border: 1px solid #cfc6b5; border-radius: 8px; background: none; color: var(--link); font-size: 14px; font-weight: 700; cursor: pointer; }
+.evall:hover { background: var(--wash); }
+.evnav { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.evnav a { max-width: 48%; color: var(--link); font-weight: 700; text-decoration: none; }
+.evnav a + a, .evnav span + a { text-align: right; }
+.evnav small { display: block; color: var(--soft); font-size: 12px; font-weight: 400; }
 .ages :is(s, u) { text-decoration: none; }
 @media (max-width: 1700px) { .ages u { display: none; } }   /* 窄窗口写不下“年起”，只写“年”；再窄就只写数字 */
 @media (max-width: 1400px) { .ages s { display: none; } }

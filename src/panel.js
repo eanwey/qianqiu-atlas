@@ -54,7 +54,7 @@ const colorOf = p => holdNow(p.name) || (realm && realm.states.find(s => s.name 
 function listView() {
   if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${PERIODS.filter(p => p.era).map(p => `<li><a href="#${p.era}"><i></i><b>${named(p.name)}</b><span>${ERAS[p.era]?.intro || ''}</span></a></li>`).join('')}</ul>`;
   if (matches) return rows(units.filter(u => matches.has(u.id))) + (found.length ? `<h3>大事</h3>${eventRows(found)}` : '');
-  const happened = eventsOf(era.id).length ? `<details class="evs"${evOpen ? ' open' : ''}><summary>大事 ${eventsOf(era.id).length} 件</summary>${eventRows(eventsOf(era.id))}</details>` : '';
+  const happened = eventsOf(era.id).length ? `<p><button type="button" class="evall" data-events="${era.id}">大事 ${eventsOf(era.id).length} 件，排成一页看</button></p>` : '';
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
   if (era.relics) return relicList();
   if (era.flat) return intro + groups.map(p => `<h3>${named(p.name)}</h3>${rows(unitsOf(p).filter(u => !u.of))}`).join('') + happened + about();

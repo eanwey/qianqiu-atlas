@@ -308,6 +308,8 @@ function drawLand() {
   }
   ctx.lineCap = ctx.lineJoin = 'round';
   const line = realm && show.realm && drawRealm(k);
+  // 正看一件大事：整张图罩一层纸色，疆域退到后面，突出地点和路线
+  if (evented) { ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = show.base === 'sat' ? 'rgba(20, 24, 28, .45)' : 'rgba(252, 249, 242, .52)'; ctx.fillRect(...BOX); ctx.restore(); }
   // 疆域的海岸是照图集描的，很粗；底图的海岸放大了发虚，卫星图的海面还有拼缝。所以照今天的海岸线（map/coast.js）把海再涂一遍，盖住画到海上的疆域
   const seaPath = k < 1.2 ? seaFar : seaNear;
   if (seaPath && pale()) { ctx.fillStyle = '#a9cfee'; ctx.fill(seaPath, 'evenodd'); }
@@ -424,7 +426,6 @@ function drawMarks() {
   const others = () => { rest = true; for (const v of drawn) if (!top(v) && rankOf(v) < 3) { const q = at(v.main.p); if (capNames.some(b => q[0] > b[0] - 9 && q[0] < b[2] + 9 && q[1] > b[1] - 5 && q[1] < b[3] + 5)) hidden.add(v); else for (const s of spots(v)) taken.push(dotBox(s, v)); } };
   const shown = [];   // 已经画了的圆点
   const rings = [];
-  if (era && !evented) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) { const [x, y] = at(w.p); taken.push([x - 13, y - 13, x + 13, y + 13]); rings.push([x, y]); } }   // 这一年的大事的红圈先占住，地名不写在圈上
   // 正看的这件大事标在今县市的：红圈和旁边的字（“城濮 前 632”）先占住，都城的名字让开
   const held = []; if (evented) { const e = eventNow(), w = typeof e.at === 'object' && placeOf2(e.at); if (w?.p) { const [x, y] = at(w.p); held.push([x - 13, y - 13, x + 13, y + 13], [x + 13, y - 11, x + 78 + 15 * (w.old || w.name).length, y + 11]); taken.push(...held); } }
   const centres = drawn.map(u => [u, at(u.main.p)]);
@@ -520,7 +521,7 @@ function drawMarks() {
     out.push(noteOf(name) ? `<a href="#${noteId(name)}" aria-label="${name}，看介绍"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/>${text}</a>` : text);
   }
 
-  // 大事：点开的一件画出经过（到这一年为止的实，以后的淡）；没点开时，这一年正在发生的各标一个红圈和名字
+  // 大事：点开的一件画出经过（到这一年为止的实，以后的淡）；没点开时图上不标，时间轴上和“大事”那一页都有
   for (const b of held) taken.splice(taken.indexOf(b), 1);   // 该写这件大事自己的字了
   const ev = era && eventNow(), tag = (p, text, cls, href, short) => {
     const [x, y] = at(p), w = [...text].length * 14 + 6;
@@ -539,7 +540,7 @@ function drawMarks() {
     for (const [y, a] of ev.steps || [[ev.y[0], ev.at]]) { const w = placeOf2(a); if (w?.p) (seenAt.get(w.name) || seenAt.set(w.name, { w, ys: [] }).get(w.name)).ys.push(y); }
     for (const { w } of seenAt.values()) { const [x, y] = at(w.p); taken.push([x - 12, y - 12, x + 12, y + 12]); }   // 先占住各个圈，名字才不会压在别的圈上
     for (const { w, ys } of seenAt.values()) tag(w.p, `${w.old || w.name} ${[...new Set(ys)].map(yr).join('、')}`, ys[0] > year ? 'later' : '', '', w.old || w.name);
-  } else if (era) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) tag(w.p, e.name, '', e.id); }
+  }
 
   // 唐的都护府：这一年设在哪里（只标地点，不画它管到哪里）；进到里面以后，本来就在名单里的几个不重复画
   for (const p of evented ? [] : era?.posts || []) if (p.y[0] <= year && year <= p.y[1] && !(inn && p.id)) { const [x, y] = at(p.p), w = 14 * p.name.length + 4, right = x + 9 + w < W - 4, x0 = right ? x + 9 : x - 9 - w;

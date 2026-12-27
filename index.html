@@ -26,6 +26,7 @@
         <div id="mAbout" hidden></div>
       </div>
       <button class="grp link" data-about title="这个网站是什么、怎么用、资料从哪来"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M4 3.2h8v9.6H4z" fill="#f3e6c8" stroke="#8a5a2b" stroke-width="1"/><path d="M6 5.6h4M6 8h4M6 10.4h2.6" stroke="#a8140b" stroke-width="1.1" stroke-linecap="round"/><path d="M3 1.6v12.8M13 1.6v12.8" stroke="#5a3416" stroke-width="2.2" stroke-linecap="round"/></svg>介绍</button>
+      <button class="grp link" data-events title="各朝大事排成一页，可以翻，可以搜"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.4 1.6v13" stroke="#5a3416" stroke-width="1.8" stroke-linecap="round"/><path d="M4.4 2.6h8.8l-2.2 3 2.2 3H4.4z" fill="#a8140b"/></svg>大事</button>
       <button class="grp link" id="fbOpen" title="发现错误、想要什么，写给我们"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12v8.2H7.4L4.4 14v-2.8H2z" fill="#f3e6c8" stroke="#8a5a2b" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.8 6h6.4M4.8 8.4h4" stroke="#a8140b" stroke-width="1.2" stroke-linecap="round"/></svg>反馈</button>
       <a class="grp link" href="https://github.com/eanwey/qianqiu-atlas" target="_blank" rel="noopener" title="代码和资料都在 GitHub 仓库里"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>仓库</a>
       <button id="zi" class="grp" aria-label="简体、繁体切换"><span>简</span><span>繁</span></button>
@@ -90,6 +91,7 @@
   <h3>怎么用</h3>
   <ul>
     <li>拖动下面的时间轴，或直接输入年份；按三角形的播放键，年份会自己往后走。时间轴上的红竖线是这个朝代的大事，指着看名字，点了看经过。</li>
+    <li>右上角的“大事”把各朝的大事排成一页，可以翻、可以搜；点一件就回到地图，看它发生在哪里、怎么走的。</li>
     <li>点图上的国名、地名、今天的城市和山河，左边会写它是什么、今天在哪、依据是什么。</li>
     <li>搜索可以找各个时期的地名、国家、君主、年号和大事，写今天的地名也行；按 / 键直接开始搜。</li>
   </ul>
@@ -99,6 +101,12 @@
   <p class="gloss">这是试做版。内容由 AI 整理，还没有人工核对，请不要当作权威资料引用。北宋以后还没有做。</p>
   <h3>仓库</h3>
   <p class="gloss">代码和资料都公开在 <a href="https://github.com/eanwey/qianqiu-atlas" target="_blank" rel="noopener">GitHub 仓库</a>，许可也写在那里。发现错误，可以在<a href="https://github.com/eanwey/qianqiu-atlas/issues" target="_blank" rel="noopener">问题页</a>告诉我们。</p>
+</div></dialog>
+
+<dialog id="evs" aria-labelledby="evsName"><div class="in">
+  <header><h2 id="evsName">大事</h2><p id="evsCount" role="status"></p><input id="evsFind" type="search" autocomplete="off" aria-label="在大事里找" placeholder="搜大事、人名、地名"><button class="x" data-shut aria-label="关闭" title="关闭（Esc）"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+  <nav id="evsNav" aria-label="按朝代跳"></nav>
+  <div id="evsList" tabindex="-1"></div>
 </div></dialog>
 
 <dialog id="fb" aria-labelledby="fbName"><form class="in" method="dialog">
