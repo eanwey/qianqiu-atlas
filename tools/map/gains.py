@@ -18,7 +18,7 @@ from split import HERE, pts, split
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
 const {ERAS,HOLDS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS,HOLDS}')();
 const units={};for(const id in ERAS)units[id]=ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return {id:u.id,name:u.name,lon:s.lon,lat:s.lat,zhou:u.zhou,at:u.at,of:u.of,sub:u.sub}});
-console.log(JSON.stringify({units,holds:HOLDS,names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>[u.name,u.zhou])]))}))"""
+console.log(JSON.stringify({units,holds:HOLDS,names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>[u.name,u.zhou,u.id])]))}))"""
 data = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
 units, HOLDS = data['units'], data['holds']
 at = lambda u: Point(*map(float, fwd(u['lon'], u['lat'])))
@@ -60,10 +60,10 @@ def grid(era, snap):
         cells = {s['name']: shape(R, s).buffer(.3) for s in states}; own = [u for u in units['qin']]
     else:
         land = unary_union([shape(R, s) for s in states]).buffer(.3); x0, y0, x1, y1 = land.bounds
-        own = [u for e in BORROW.get(era, [era]) for u in units[e]]
+        own = [u for e in BORROW.get(era, [era]) for u in units[e] if era != 'tang' or (u.get('at') or {}).get(str(snap))]   # 唐的两座都城和京兆府、河南府是同一个地方，只算州府
         if era == 'xihan':   # 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
             own = own + [u for u in units['qin'] if u['name'] == '闽中郡']
-        rough = {**ROUGH.get(era, {}), **(XIJIN if 'xijin' in BORROW.get(era, [era]) else {})}; have = {u['name'] for u in own}; zhou = dict(data['names']['xijin'])
+        rough = {**ROUGH.get(era, {}), **(XIJIN if 'xijin' in BORROW.get(era, [era]) else {})}; have = {u['name'] for u in own}; zhou = {n: z for n, z, _ in data['names']['xijin']}
         own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': zhou.get(n) or ''} for n, p in rough.items() if n not in have]
         own = [u for u in own if x0 - 70 < at(u).x < x1 + 70 and y0 - 70 < at(u).y < y1 + 70]
         cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era == 'tang' else u['name']) for u in own], sys.argv[1]).items()}
@@ -87,7 +87,7 @@ def pick(era, snap, words):
         else:
             hit = [u[key] for u in own if u['name'] == w or u['id'] == w] or ([w] if w in cells else [])
         # 没有查到今地的郡分不出自己的一块，地方在邻郡那里：跳过
-        assert hit or any(w == n for e in BORROW.get(era, [era]) for n, _ in data['names'][e]) or w[0] == '@', f'{era} {snap}：没有“{w}”'
+        assert hit or any(w in (n, i) for e in BORROW.get(era, [era]) for n, _, i in data['names'][e]) or w[0] == '@', f'{era} {snap}：没有“{w}”'
         got += [h for h in hit if h not in got]
     return got
 
