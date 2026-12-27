@@ -5,6 +5,7 @@
 /* 资料栏收起来以后，网站的名字和搜索还在左上角 */
 #brand { display: none; position: fixed; z-index: 2; left: 16px; top: 16px; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); }
 .folded #brand { display: flex; }
+@media (max-width: 860px) { .folded .tools { top: 88px; } .folded #fold { top: 136px; } }   /* 窄屏：名字卡占了第一排，按钮排到它下面 */
 #brand b { display: block; font: 700 22px/1.25 var(--serif); letter-spacing: .08em; }
 #brand small { display: block; font-size: 12px; line-height: 1.4; color: var(--soft); }
 #brand button { height: 36px; padding: 0 14px; border: 1px solid #cfc6b5; border-radius: 8px; background: #fff; font-size: 14px; }

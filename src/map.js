@@ -278,7 +278,7 @@ const lens = () => { const z = 1 + .6 * Math.max(0, Math.log(view.k) / Math.log(
 // 都城的记号：“回”字方框（城墙套城墙），白底。不用五角星，免得和今天的政治标志相混。
 // 统一的朝代是红的；几国并立时，各国的都城用本国在图上的颜色（加深），一眼看得出是谁的；为首的（周王、霸王……）还是红的，大一号
 const CAP = 'M-7-7H7V7H-7Z M-4.2-4.2V4.2H4.2V-4.2Z M-2-2H2V2H-2Z', capMark = (x, y, s = 1, cls = '', tint = '', lesser = false) => `<g transform="translate(${x} ${y}) scale(${lesser ? s * .84 : s})"><path d="M-8.2-8.2H8.2V8.2H-8.2Z" fill="#fff"${tint ? ' stroke="#17120f" stroke-width="1"' : ''}/><path class="${cls} capm${lesser ? ' lesser' : ''}" d="${CAP}"${tint ? ` style="fill:${shade(tint)}"` : ''}/></g>`;
-const chief = u => !(era.caps || era.tint) || !!era.chief?.includes(stateOf(u));   // 这个时期为首的都城（红）
+const chief = u => !(era.caps || era.tint || era.capZhou && !era.chief) || !!era.chief?.includes(stateOf(u));   // 这个时期为首的都城（红）
 const tintOf = u => chief(u) || !realm ? '' : (realm.states.find(s => s.name === stateOf(u)) || (realm.rough || isIslet(u) ? null : homeOf(u)))?.color || '';   // 这个国在图上的颜色；没画范围的国没有颜色，方框是深色
 // 统一的朝代这一年叫什么（唐在 690—705 年叫周）
 const oneName = () => era.one.alt?.find(([a, b]) => a <= year && year <= b)?.[2] || era.one.name;
@@ -328,7 +328,7 @@ function drawMarks() {
   // 写得下名字的才画圆点：没有名字的圆点认不出是谁。要紧的先占位置，其余的放大了再出来；名单和搜索里都有
   const drawn = sorted.filter(u => u.pts.length && !absent(u) && (u.id === picked || named(u)) && (!evented || capNow(u)));   // 看大事时只留都城，别的圆点让开
   const mine0 = (units.find(u => u.id === picked)?.pts || []).map(s => at(s.p)), several = mine0.length > 1;   // 选中的有几种说法：别的圆点都变淡，免得把这一说认成旁边的地方
-  const top = u => u.id === picked || capNow(u), capNames = [], lbls = [], hidden = new Set();
+  const top = u => u.id === picked || capNow(u), capNames = [], lbls = [], ticks = [], hidden = new Set();
   for (const b of eraCaps) taken.push(b);
   for (const u of drawn) if (top(u)) for (const s of spots(u)) taken.push(dotBox(s, u));
   let rest = false;
@@ -356,7 +356,7 @@ function drawMarks() {
     const cls = [state(u), far ? 'far' : '', on ? 'on' : several ? 'dim' : '', !on && gone(stateOf(u), year) ? 'gone' : '', 'r' + rank, busy && !on && rank > 1 ? 'busy' : ''].join(' ');
     // 实心：平时画的那一点；空心：其他说法。最要紧的一等外面多一圈
     const r = on ? 8 : busy && rank > 1 ? 3.6 : [0, 7, far ? 4.5 : 6, far ? 3.5 : 4.5][rank];
-    const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/>${capNow(u) && seen[i] === u.main ? capMark(x, y, 1.1, 'dot', tintOf(u), !chief(u) && !!era.chief) : ''}${capNow(u) ? '' : rank === 1 && seen[i] === u.main ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 4.5}"/>` : ''}${capNow(u) && seen[i] === u.main ? '' : `<circle class="dot ${seen[i] === u.main ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${r}"/>`}`).join('');
+    const dots = pts.map(([x, y], i) => `<circle class="hit" cx="${x}" cy="${y}" r="${far ? 10 : 17}"/>${capNow(u) && seen[i] === u.main ? capMark(x, y, 1.1, 'dot', tintOf(u), !chief(u) && !!(era.chief || era.capZhou)) : ''}${capNow(u) ? '' : rank === 1 && seen[i] === u.main ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 4.5}"/>` : ''}${capNow(u) && seen[i] === u.main ? '' : `<circle class="dot ${seen[i] === u.main ? '' : 'maybe'}" cx="${x}" cy="${y}" r="${r}"/>`}`).join('');
     let places = '';
     if (on) places = pts.map(([x, y], i) => {
       // 每一说前面都写上是谁的说法
@@ -387,6 +387,7 @@ function drawMarks() {
       if (strict && !within(b.map(v => v * z), home)) continue;
       const last = !strict && name === names[names.length - 1] && i === sides.length - 1;
       if (!(on && last) && centres.some(([v, q]) => v !== u && !hidden.has(v) && (!top(u) || top(v)) && q[0] > b[0] - 9 && q[0] < b[2] + 9 && q[1] > b[1] - 5 && q[1] < b[3] + 5)) continue;   // 贴着别的圆点：会被认成那个圆点的名字
+      if (!(on && last) && ticks.some(q => q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3])) continue;   // 不压着别人的细线
       if (!claim(b)) { if (on && last) taken.push(b); else continue; }   // 选中的一定要写；别的（都城也是）写不下就先不写，方框照画
       if (top(u)) capNames.push(b);
       lbls.push(b);
@@ -394,13 +395,17 @@ function drawMarks() {
       break place;
     }
     // 都城旁边写不下名字：写远一点，用一条细线连到方框，免得图上留下认不出的方框
-    if (!label && !on && capNow(u) && named(u) && names.length) far: for (const name of names) { const fz = 13, w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * fz + 6, hh = fz + 7;
-      for (const r of [15, 34, 48, 64, 82]) for (const deg of r < 20 ? [0, 180, -90, 90, -45, 45, -135, 135] : [-45, 45, -135, 135, -60, 60, -120, 120, -30, 30, -150, 150, -90, 90]) { const a = deg * rad, c = Math.cos(a), s = Math.sin(a), d = r + Math.abs(c) * w / 2 + Math.abs(s) * hh / 2, cx = from[0] + c * d, cy = from[1] + s * d, b = [cx - w / 2 - 2, cy - hh / 2, cx + w / 2 + 2, cy + hh / 2];
+    if (!label && !on && capNow(u) && named(u) && names.length) far: for (const near of [16, 9]) for (const r of near < 16 ? [34, 48, 64, 82] : [15, 34, 48, 64, 82]) for (const name of names) { const fz = 13, w = [...name].reduce((a, c) => a + (c === ' ' ? .3 : 1), 0) * fz + 6, hh = fz + 7;   // 近处写得下短的，就不拉长线写长的
+      for (const deg of r < 20 ? [0, 180, -90, 90, -45, 45, -135, 135] : [-45, 45, -135, 135, -60, 60, -120, 120, -30, 30, -150, 150, -90, 90, -75, 75, -105, 105, -15, 15, -165, 165]) { const a = deg * rad, c = Math.cos(a), s = Math.sin(a), d = r + Math.abs(c) * w / 2 + Math.abs(s) * hh / 2, cx = from[0] + c * d, cy = from[1] + s * d, b = [cx - w / 2 - 2, cy - hh / 2, cx + w / 2 + 2, cy + hh / 2];
+        // 细线不从别的方框、名字和细线上过；名字也不紧挨着别人的方框，免得认错
+        const line = r < 20 ? [] : [...Array(Math.ceil((r - 9) / 3) + 1).keys()].map(i => 9 + Math.min(i * 3, r - 10)).map(t => [from[0] + c * t, from[1] + s * t]);
+        if (r > 20 && (centres.some(([v, q]) => v !== u && !hidden.has(v) && (top(v) && q[0] > b[0] - near && q[0] < b[2] + near && q[1] > b[1] - near && q[1] < b[3] + near || line.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.min(12, .9 * Math.hypot(from[0] - q[0], from[1] - q[1]))))) || line.some(p => lbls.some(q => p[0] > q[0] - 2 && p[0] < q[2] + 2 && p[1] > q[1] - 1 && p[1] < q[3] + 1) || ticks.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 5)))) continue;
+        if (ticks.some(q => q[0] > b[0] - 2 && q[0] < b[2] + 2 && q[1] > b[1] - 1 && q[1] < b[3] + 1)) continue;
         if (centres.some(([v, q]) => v !== u && !hidden.has(v) && q[0] > b[0] - 9 && q[0] < b[2] + 9 && q[1] > b[1] - 7 && q[1] < b[3] + 7) || lbls.some(q => b[1] < q[3] && q[1] < b[3] && b[0] - 9 < q[2] && q[0] < b[2] + 9) || !claim(b)) continue;
-        capNames.push(b); lbls.push(b);
+        capNames.push(b); lbls.push(b); ticks.push(...line);
         label = `${r < 20 ? '' : `<path class="tick" d="M${(from[0] + c * 9).toFixed(1)} ${(from[1] + s * 9).toFixed(1)}L${(from[0] + c * (r - 1)).toFixed(1)} ${(from[1] + s * (r - 1)).toFixed(1)}"/>`}<text class="pname halo" font-size="${fz}" text-anchor="middle" x="${cx.toFixed(1)}" y="${(cy + fz * .36).toFixed(1)}">${name}</text>`;
         break far; } }
-    if (!label && !on && !capNow(u)) { unbox(u); return ''; }   // 都城实在没有地方写名字，方框也照画
+    if (!label && !on && (!capNow(u) || isIslet(u))) { unbox(u); return ''; }   // 大国的都城实在没有地方写名字，方框也照画；没画范围的小国先不画，放大了再出来
     shown.push([...from, rank === 1 ? 14 : 8]);
     if (rank === 3 && !on) taken.push(dotBox(u.main));
     return `<a href="#${u.id}" class="${cls}" aria-label="${title(u).replace(/<rt>.*?<\/rt>|<[^>]+>/g, '')}，${seatWord(u)}${u.seat.name}，${u.now.say}">${dots}${label}${places}</a>`;
