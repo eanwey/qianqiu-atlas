@@ -34,6 +34,9 @@ if e=='nan':
 else:
     for n,o,r in(('银州','西夏',45),('石州','西夏',40),('南威州','西夏',40),('泰州','辽',150),('bz-shan2','唃厮啰',110),('bz-huang','唃厮啰',80),('bz-kuo','唃厮啰',90)):
         give(n,o,r)
+# 东北补画的几块和本国之间的凹口填平：先扩后缩 160 公里，只填空白的地方
+s=3;m=np.pad(G==s,90);b=nd.distance_transform_edt(~m)<=80;c=(nd.distance_transform_edt(b)>80)[90:-90,90:-90]
+G[c&(G==0)&~sea&(lat>43)&(lon>112)&(lon<128.5)]=s
 # 改过的边抹平一点：3 遍多数表决，只动改过的附近
 G0=np.load(O).astype(int);ch=nd.binary_dilation(G!=G0,iterations=6)&~sea
 for _ in range(3):

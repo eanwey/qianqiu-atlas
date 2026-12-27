@@ -20,6 +20,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .map > svg { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
 .map > svg:active { cursor: grabbing; }
 
+/* 嵌套圆角：外圆角 R，两条外缘相距 d（描边加内间距），子组件单用时 B。d ≤ .5R 时内圆角 r = R - d；到 1.25R 为止 r = .5R；到 2R 之间从 .5R 过渡到 B；再远用 B。两侧不等距的角和圆形按钮不套用 */
 .panel { position: fixed; z-index: 2; top: 16px; left: 16px; bottom: 16px; width: 384px; display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 34px rgba(40, 30, 15, .32); }
 .head { background: var(--paper); border-bottom: 1px solid var(--line); padding: var(--g5) var(--g5) var(--g4); }
 h1 { margin: 0; font: 700 30px/1.2 var(--serif); letter-spacing: .06em; }
@@ -95,7 +96,7 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; }
 #wen[hidden] { display: none; }
 #wen:hover { background: var(--wash); }
 .wen { margin: 0 0 var(--g3); }
-#zi span { width: 28px; line-height: 28px; border-radius: 7px; color: var(--soft); }
+#zi span { width: 28px; line-height: 28px; border-radius: 6px; color: var(--soft); }
 #zi[data-on="简"] span:first-child, #zi[data-on="繁"] span:last-child { background: var(--main); color: #fff; font-weight: 700; }
 #full { display: flex; align-items: center; gap: var(--g2); height: 36px; padding: 0 var(--g3); font-size: 14px; }
 #zi:hover, #full:hover { background: var(--wash); }
@@ -333,7 +334,7 @@ p:has(> .goin) + p:has(> .evall) { margin-top: var(--g2); }
 #evdots .many::before { left: 1.5px; width: 4px; }
 #evdots i:hover::before, #evdots .on::before { top: 0; height: 16px; background: #e0301e; box-shadow: 0 0 0 1px #fff; }
 #evtip { position: absolute; z-index: 5; max-height: 300px; overflow: auto; padding: var(--g2); background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(40, 30, 15, .28); white-space: nowrap; }
-#evtip a { display: block; padding: var(--g1) var(--g2); border-radius: 5px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+#evtip a { display: block; padding: var(--g1) var(--g2); border-radius: 4px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
 #evtip a:hover { background: var(--wash); }
 #evtip span { display: inline-block; min-width: 76px; margin-right: 8px; color: var(--soft); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* 大事：左栏的入口、大事页面里的前后一件 */
@@ -349,7 +350,7 @@ p:has(> .goin) + p:has(> .evall) { margin-top: var(--g2); }
 .time:has(#evtip:not([hidden])) { z-index: 4; }   /* 名单不被右下角的图例盖住 */
 /* 远古：考古、传说两个开关 */
 .tabs { display: flex; gap: var(--g1); margin: var(--lead) 0 0 !important; padding: var(--g1); background: var(--wash); border-radius: 9px; }
-.tabs button { flex: 1; height: 36px; padding: 0 var(--g1); border: 0; border-radius: 7px; background: none; color: var(--soft); font-size: 15px; cursor: pointer; }
+.tabs button { flex: 1; height: 36px; padding: 0 var(--g1); border: 0; border-radius: 5px; background: none; color: var(--soft); font-size: 15px; cursor: pointer; }
 .tabs [aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 4px rgba(40, 30, 15, .22); }
 
 /* 间距按看得见的边缘补齐：拼音、横线、方块自己没有字行上下的那截空白 */
