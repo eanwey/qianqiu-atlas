@@ -136,7 +136,7 @@ for (const e of EVENTS.rows) {
 }
 for (const [id, e] of Object.entries(ERAS)) for (const c of [e.capital || []].flat()) need(c.name && isFinite(c.lon) && isFinite(c.lat), `${id}：时期的都城要有名字和经纬度`);
 // 做完了的时期（solid）：要有都城、里面的分区、大事，缺一样就不算通过；别的时期缺什么，在最后列出来
-const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.caps || e.capZhou || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
+const lacks = Object.entries(ERAS).map(([id, e]) => [e, [!(e.capital || e.caps || e.capZhou || e.units.some(u => u.cap)) && '都城', !(e.groups.length > 1 && e.units.length > 20 || e.extent?.rows.length > 1 || e.nopart) && '分区', !EVENTS.rows.some(x => x.era === id) && '大事'].filter(Boolean)]).filter(([, l]) => l.length);
 for (const [e, l] of lacks) need(!e.solid, `${e.name} 标了做完，可是还缺：${l.join('、')}`);
 // 四周的族名：有一句今人词条的才是链接；名字要在某个时期的图上
 for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
@@ -191,7 +191,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 284], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 38], ['shangchao', 20], ['xia', 8]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
 for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [u.name, u.seat.name, u.king || u.name])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);
@@ -267,5 +267,5 @@ async function online() {
   if (isOnline && !errors.length) await online();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   console.log(`通过：${Object.values(ERAS).map(e => `${e.name} ${e.units.length}`).join('，')}；${new Set(quotes.map(q => q.src + q.quote)).size} 句引文${isOnline ? '都在所注的固定版本里，坐标一致' : '都有出处（没有联网核对）'}`);
-  console.log(`${EVENTS.rows.length} 件大事。还没做完的时期：${lacks.map(([e, l]) => `${e.name}（缺${l.join('、')}）`).join('，') || '没有'}`);
+  console.log(`${EVENTS.rows.length} 件大事。还没做完的时期：${lacks.map(([e, l]) => `${e.name}（缺${l.join('、')}）`).join('，') || '没有'}。没有分区可列的：${Object.values(ERAS).filter(e => e.nopart).map(e => `${e.name}（${e.nopart}）`).join('，')}`);
 })();

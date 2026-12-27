@@ -28,6 +28,7 @@ Object.assign(SOURCES, {
 
 addEra('shangchao', {
   name: '商', at: -1300, when: '整个商朝先后的都城', whole: true, intro: '商朝先后的八座都城，周和其他方国',
+  nopart: '商朝的史料没有分区的名单',
   top: '商朝', unit: '都城', seat: '都城', flat: true,
   atlas: atlasOf('《夏商周三代圖》', '第 5—6 页', '1∶9,000,000') + '图上只有渐淡的颜色，表示大概的势力范围，没有画边界。',
   shared: {

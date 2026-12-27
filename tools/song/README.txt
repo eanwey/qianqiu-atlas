@@ -6,3 +6,13 @@
 4. node gen.cjs a.json names.json <仓库根>   合成 data/periods/songjun.js。
 
 今地不在这里查：data/periods/nanbeichao.js 载入时，借本站西晋同名、第一个县也相同的郡；人看过以后不借的写在那里的 DROP 里。
+
+第二遍（南齐、东魏、西魏的郡，和刘宋的今地），生成 data/periods/qiweijun.js。先 set ATLAS=<仓库根>：
+5. 用 tools/sui/getw.mjs 取《南齊書》卷14、15 和《魏書》卷106上中下；node qi.cjs、node wei.cjs 拆成 qi.json、wei.json。
+6. python names_qw.py      繁体 → 简体、拼音编号（sqw.json）。
+7. 用 tools/sui/getb.mjs 取三本志里各郡、各治所县的维基百科词条。
+8. node loc1.cjs           第一遍今地：《魏书》写明“漢、晉屬”某郡的县，和本站那个郡同名的治所当作同一座城。
+9. node loc2.cjs song|qi|wei   第二遍：郡、县的词条里写“治某县（今……）”的一句，列出来给人看。
+10. node accept.cjs        人看过以后的取舍（DROP、KEEP、ALT、NOW），并核对引文真在词条里；今地名写进 nplace.txt，用 tools/wudai/wd.mjs 取坐标存成 wdnb.json；node at.cjs 合起来。t2s2.json 是今地名里繁体字对简体字的表。
+11. node gennb.cjs <仓库根>   合成 data/periods/qiweijun.js。
+圆点落在图上别国范围里的，是在无头浏览器里逐个查的，写在 nanbeichao.js 的 OUTSIDE 里。

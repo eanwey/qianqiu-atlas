@@ -576,6 +576,9 @@ function pick() {
   // 要看的州在另一张图上：换到那张图的年份
   const other = era.snaps?.find(s => s !== snapNow && ((s.groups || era.groups).some(g => g.id === hash) && !groups.some(g => g.id === hash) || era.units.some(u => u.id === hash && u.at && !u.at[snapNow.at] && u.at[s.at])));
   if (other) mark(other.at);
+  // 要看的国（或它的州、郡）这一年不在：到它在的那张图去
+  const goal = era.snaps && era.units.find(u => u.id === hash), alive = (s, y) => goal.hold ? goal.hold[s.at] : !gone(stateOf(goal), y);
+  if (goal && !goal.at && !alive(snapNow, year)) { const s = era.snaps.find(s => alive(s, s.at)); if (s) mark(s.at); }
   keepView();
   const wasEv = evented; evented = evt?.id || '';
   if (evt && (year < evt.y[0] || year > evt.y[1])) mark(evt.y[0]);   // 看一件大事：先到它开始的那一年
