@@ -206,7 +206,7 @@ for (const era of Object.values(ERAS)) {
     }
     if (u.n.every(v => v === null)) continue;   // 秦和楚汉没有留下数字
     const numbered = u.nText ?? u.text, read = re => { const m = numbered.match(re); return m ? toNumber(m[1]) : null; };   // nText：原文里有两套数字时，写明页面用的是哪一句
-    const inText = [read(new RegExp(`雒陽(?:東北|東南|西北|西南|東|南|西|北)(${NUM})里`)), read(new RegExp(`(${NUM})城`)) ?? read(new RegExp(`縣(${NUM})(?:：|$)`)) ?? read(new RegExp(`統縣(${NUM})`)) ?? read(new RegExp(`統(${NUM})縣`)) ?? read(new RegExp(`領縣(${NUM})`)), read(new RegExp(`[户戶戸](${NUM})`)), read(new RegExp(`口(${NUM})`))];
+    const inText = [read(new RegExp(`雒陽(?:東北|東南|西北|西南|東|南|西|北)(${NUM})里`)), read(new RegExp(`(${NUM})城`)) ?? read(new RegExp(`縣(${NUM})(?:：|……|$)`)) ?? read(new RegExp(`統縣(${NUM})`)) ?? read(new RegExp(`統(${NUM})縣`)) ?? read(new RegExp(`領縣(${NUM})`)), read(new RegExp(`[户戶戸](${NUM})`)), read(new RegExp(`口(${NUM})`))];
     if (inText[1] === null && u.textNote) inText[1] = u.n[1];   // 居延属国原文写“一郡”，页面上已注明
     if (u.nText) { need(u.text.includes(u.nText), `${name}：nText 不在原文里`); inText.splice(0, 4, null, read(new RegExp(`縣(${NUM})`)), read(new RegExp(`戶(${NUM})`)), read(new RegExp(`口(${NUM})`))); }
     need(String(inText) === String(u.n), `${name}：数字和原文不符 ${inText} / ${u.n}`);
