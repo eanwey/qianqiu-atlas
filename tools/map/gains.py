@@ -11,14 +11,14 @@ import sys
 import numpy as np
 from shapely import make_valid
 from shapely.geometry import Point, Polygon
-from shapely.ops import unary_union
+from shapely.ops import linemerge, unary_union
 from proj import fwd
 from split import HERE, pts, split
 
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
 const {ERAS,HOLDS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS,HOLDS}')();
 const units={};for(const id in ERAS)units[id]=ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return {id:u.id,name:u.name,lon:s.lon,lat:s.lat,zhou:u.zhou,at:u.at,of:u.of,sub:u.sub}});
-console.log(JSON.stringify({units,holds:HOLDS,ends:Object.fromEntries(Object.keys(ERAS).map(id=>[id,(ERAS[id].groups||[]).map(g=>g.name)]))}))"""
+console.log(JSON.stringify({units,holds:HOLDS,names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>u.name)]))}))"""
 data = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
 units, HOLDS = data['units'], data['holds']
 at = lambda u: Point(*map(float, fwd(u['lon'], u['lat'])))
@@ -42,7 +42,9 @@ state = lambda name, st, snap=None: (lambda R: shape(R, next(s for s in R['state
 # 有的图上没有郡的名单，借别的时期的郡来分：东晋和南北朝的北方借西晋的
 BORROW = {'dongjin': ['xijin'], 'nanbeichao': ['xijin'], 'sanguo': ['xijin']}
 # 没有查到今地的几个郡，分范围时要有个大概的位置：只用来分，网页上不标。鄯善、且末照今若羌、且末县，西海、河源照青海湖西和它的南面
-ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海郡': (99.4, 37.0), '河源郡': (99.9, 35.6)}}
+ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海郡': (99.4, 37.0), '河源郡': (99.9, 35.6)},
+         # 统万城、盛乐、仇池，西晋没有设郡或治所没有查到
+         'dongjin': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35), '武都郡': (105.6, 33.75)}}
 grids = {}
 
 
@@ -77,30 +79,33 @@ def pick(era, snap, words):
         elif w[0] == '>':
             a, b, *c = w[1:].split('/'); g = state(a, b, *c); hit = [u[key] for u in own if g.buffer(5).contains(at(u))]
         elif w[0] == '-':
-            got.remove(w[1:]); continue
+            got = [g for g in got if g != w[1:]]; continue
         else:
             hit = [u[key] for u in own if u['name'] == w or u['id'] == w] or ([w] if w in cells else [])
-        assert hit, f'{era} {snap}：没有“{w}”'
+        # 没有查到今地的郡分不出自己的一块，地方在邻郡那里：跳过
+        assert hit or any(w in data['names'][e] for e in BORROW.get(era, [era])) or w[0] == '@', f'{era} {snap}：没有“{w}”'
         got += [h for h in hit if h not in got]
     return got
 
 
 ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
 path = os.path.join(HERE, 'map/realm/gains.js')
-out = {}
+out = {}; clash = []
 if sys.argv[2:]:
     out = json.loads(re.search(r'const GAINS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1])
 for era, rows in HOLDS.items():
     if sys.argv[2:] and era not in sys.argv[2:]:
         continue
     out[era] = []; taken = {}
-    for h in rows:
+    for h in [{**h, 'snap': int(k), 'areas': v} for h in rows for k, v in h['maps'].items()] if any('maps' in h for h in rows) else rows:
         snap = h.get('snap'); cells, _ = grid(era, snap)
+        home = next((shape(realm(era, snap), s) for s in realm(era, snap)['states'] if s['name'] == h['who']), None)   # 它自己在这张图上也有一片
         spans = [(a if a is not None else -9999, b, pick(era, snap, js), (rest or [None])[0]) for a, b, js, *rest in h['areas']]
         for a, b, js, inn in spans:   # 一个郡同一年只能归一家
             for j in js:
                 for c, d, who, other in taken.get((snap, j), []):
-                    assert b <= c or d <= a or other != inn, f'{era} {j}：{max(a, c)} 年既归 {h["who"]} 又归 {who}'
+                    if not (b <= c or d <= a or (other and inn and other != inn)):
+                        clash.append(f'{era} {snap or ""} {j}：{max(a, c)} 年既归 {h["who"]} 又归 {who}')
                 taken.setdefault((snap, j), []).append((a, b, h['who'], inn))
         cuts = sorted({v for a, b, *_ in spans for v in (a, b)})
         last = None
@@ -112,14 +117,20 @@ for era, rows in HOLDS.items():
             if last and last['key'] == (sorted(jun), [i for _, i in now]):   # 和前一段一样：接上
                 last['item']['y'] = b; continue
             g = unary_union([unary_union([cells[j] for j in js if j in cells]).intersection(state(era, inn, snap).buffer(.3)) if inn else unary_union([cells[j] for j in js if j in cells]) for js, inn in now]).buffer(0)
+            if home is not None and not g.is_empty:   # 和它自己那一片接上：压过中间的界线一点
+                g = unary_union([g, g.buffer(6).intersection(home)]).buffer(0)
             solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 60]
             if not solid:
                 print(era, h['who'], a, b, '不在图上那片里'); last = None; continue
             big = max(solid, key=lambda p: p.area); c = big.centroid if big.buffer(-15).contains(big.centroid) else big.representative_point()
             item = {'y': b, **({'from': a} if a > -9999 else {}), **({'snap': snap} if snap else {}), 'who': h['who'], **({'color': h['color']} if h.get('color') else {}),
                     **({'early': jun} if h.get('early') else {}), 'at': [round(c.x), round(c.y)], 'r': round((big.area / 3.14) ** .5), 'rings': [ring(r) for p in solid for r in [p.exterior, *p.interiors]]}
+            if home is not None:   # 只有和别家之间才画界线
+                rim = unary_union([p.boundary for p in solid]).difference(home.buffer(7)); rim = linemerge(rim) if rim.geom_type == 'MultiLineString' else rim
+                item['edge'] = [(lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(l.simplify(.4).coords) * 10).astype(int)) for l in getattr(rim, 'geoms', [rim]) if l.length > 3]
             out[era].append(item); last = {'key': (sorted(jun), [i for _, i in now]), 'item': item}
     print(era, len(out[era]), '块')
+assert not clash, '\n'.join(clash)   # 一个郡同一年只能归一家
 text = ('// 这一年还不归它管的地方，示意。由 tools/map/gains.py 照 data/holds/ 生成：from 到 y 以前归 who，y 那一年换人，snap 是用在哪一张图上，early 是那时还没有的郡。\n'
         '// 外沿用的是 map/realm/各时期的疆域，那是照现代图集描的，图集的版权属于原作者（见 NOTICE.txt）。删掉这个文件，页面会自动一直画图上那一年的样子。\n'
         'const GAINS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')

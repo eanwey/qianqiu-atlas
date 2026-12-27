@@ -88,15 +88,15 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
   const { GAINS, PARTS } = new Function(['gains', 'parts'].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();
   for (const [id, list] of Object.entries(HOLDS)) {
     const p = PERIODS.find(p => p.era === id);
-    for (const h of list) {
+    for (const h0 of list) for (const h of h0.maps ? Object.entries(h0.maps).map(([snap, areas]) => ({ ...h0, snap: +snap, areas })) : [h0]) {
       const name = `占地 ${id} ${h.who || h.areas[0][2]}`;
       need(!h.who || h.say && GRADES.includes(h.grade), `${name}：没有说明或等级`);
       need(h.ev?.length, `${name}：没有引文`); addEvidence(name, h.ev);
       for (const [a, b, units] of h.areas) need((a === null || a >= p.from) && b > (a ?? p.from) && (b <= p.to + 1 || b === 9999) && units.length, `${name} ${a}—${b}：年份不对`);
       need(!h.snap || ERAS[id].snaps?.some(s => s.at === h.snap), `${name}：没有 ${h.snap} 年的图`);
-      need(new Set(list.map(x => x.who + '|' + x.snap)).size >= 1 && (!h.who || list.filter(x => x.who === h.who && x.snap === h.snap).length === 1 || h.early), `${name}：同一张图上写了两遍`);
+      need(!h.who || list.filter(x => x.who === h.who).length === 1, `${name}：同一家写了两遍`);
     }
-    need(GAINS[id]?.every(g => list.some(h => h.who === g.who && h.areas.some(([a, b]) => a === g.y || b === g.y))), `占地 ${id}：map/realm/gains.js 和资料对不上，请重跑 tools/map/gains.py`);
+    need(GAINS[id]?.every(g => list.some(h => h.who === g.who && (h.areas || h.maps[g.snap]).some(([a, b]) => a === g.y || b === g.y))), `占地 ${id}：map/realm/gains.js 和资料对不上，请重跑 tools/map/gains.py`);
   }
   for (const [key, { parts }] of Object.entries(PARTS)) { const e = ERAS[key.replace(/\d+$/, '')], known = new Set(e.units.flatMap(u => [u.name, u.sub])); for (const p of parts) need(known.has(p.name) && p.rings.length, `分州 ${key} ${p.name}：名单里没有这个州`); }
 }

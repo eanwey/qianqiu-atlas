@@ -118,7 +118,7 @@ function prepare(id) {
     snaps: ERAS[id].snaps?.map(s => { const R = REALMS()[id]?.[s.at], one = ERAS[id].one; return { ...s, realm: buildRealm(REALMS()[id]?.[s.inner] || R, zhouParts(id + s.at)), whole: R && one ? buildRealm(asOne(R, one.name, one.color)) : null }; }),   // inner：进去以后另画一张（唐的藩镇）
     mass: ERAS[id].one && !ERAS[id].snaps && REALMS()[id] ? buildRealm(asOne(REALMS()[id], ERAS[id].one.name, ERAS[id].one.color)) : null,   // 只有一张图的统一朝代：合成一片的那一份
     // 后来才得到的地方（map/realm/gains.js）：没到那一年就不涂色，那里的郡也不画
-    gains: (typeof GAINS === 'undefined' ? null : GAINS[id])?.map(g => { const path = new Path2D(); for (const d of g.rings) { let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; i ? path.lineTo(x / 10, y / 10) : path.moveTo(x / 10, y / 10); } path.closePath(); } return { ...g, path }; }),
+    gains: (typeof GAINS === 'undefined' ? null : GAINS[id])?.map(g => { const path = new Path2D(); for (const d of g.rings) { let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; i ? path.lineTo(x / 10, y / 10) : path.moveTo(x / 10, y / 10); } path.closePath(); } const edge = g.edge && new Path2D(); for (const d of g.edge || []) { let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; i ? edge.lineTo(x / 10, y / 10) : edge.moveTo(x / 10, y / 10); } } return { ...g, path, edge }; }),
     posts: ERAS[id].posts?.map(p => ({ ...p, p: project(p) })),
     capital: ERAS[id].capital && [ERAS[id].capital].flat().map(c => ({ ...c, p: project(c) })),   // 都城可以不止一座，各有年份
     around: (ERAS[id].around || []).map(([name, lon, lat]) => [name, project({ lon, lat })]),
@@ -219,8 +219,8 @@ function drawRealm(k, realm = seen()) {
   // 落在别国颜色里的小国：不画范围，只在 drawMarks 里标都城、写国名
   ctx.globalAlpha = 1;
   // 没得到的地方和已有的地方之间：补一条当时的边界。趁“没得到的地方不画”还管用时画，只露出靠已有这一侧的半条
-  const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; if (!realm.rough) for (const g of later) ctx.stroke(g.path); } ctx.restore();
-    for (const g of later) if (g.color) { ctx.save(); ctx.globalCompositeOperation = pale() ? 'multiply' : 'source-over'; ctx.globalAlpha = pale() ? .5 + .32 * strong : .4; ctx.fillStyle = g.color; ctx.fill(g.path, 'evenodd'); ctx.restore(); ctx.strokeStyle = pale() ? 'rgba(255,255,255,.75)' : '#7b1f3a'; ctx.lineWidth = 1.5 / k; ctx.stroke(g.path); } };
+  const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; if (!realm.rough) for (const g of later) if (!g.edge) ctx.stroke(g.path); } ctx.restore();
+    for (const g of later) if (g.color) { ctx.save(); ctx.globalCompositeOperation = pale() ? 'multiply' : 'source-over'; ctx.globalAlpha = pale() ? .5 + .32 * strong : .4; ctx.fillStyle = g.color; ctx.fill(g.path, 'evenodd'); ctx.restore(); ctx.strokeStyle = pale() ? 'rgba(255,255,255,.75)' : '#7b1f3a'; ctx.lineWidth = 1.5 / k; ctx.stroke(g.edge || g.path); } };
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
   if (pale()) {
     line('州', 'rgba(255,255,255,.75)', 1.6); line('界', 'rgba(90,50,50,.55)', 1.5); line('推', 'rgba(90,50,50,.7)', 1.5, [6, 5]); line('分', 'rgba(255,255,255,.85)', 1.2, [5, 4]);
