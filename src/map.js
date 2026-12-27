@@ -750,6 +750,9 @@ svg.addEventListener('click', e => {
   const a = e.target.closest('a');
   if (a?.dataset.enter) { e.preventDefault(); return enter(); }
   // 点在空白处：放开选中的东西，画面不动。拖动不算点
+  // 点在某一家占着的颜色上（小块往往写不下名字）：打开那一家的介绍；已经开着的，再点就放开
+  if (!a && show.realm) { const r = $('map').getBoundingClientRect(), x = (e.clientX - r.left - W / 2) / view.k + view.x, y = (e.clientY - r.top - H / 2) / view.k + view.y, g = notYet().find(g => g.who && g.color && probe.isPointInPath(g.path, x, y, 'evenodd')), to = g && '#' + (units.find(u => u.name === g.who)?.id || noteId(g.who));
+    if (to && to !== decodeURI(location.hash) && to !== location.hash) { location.hash = to; return fold(false); } }
   if (!a) letGo();
   if (a) setTimeout(() => { fold(false); if (roamed && a.getAttribute('href') === location.hash) pick(); });
 }, true);

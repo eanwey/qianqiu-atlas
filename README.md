@@ -35,6 +35,14 @@
     <td><img src="docs/images/chuhan.jpg" width="400" alt="项羽和他分封的十八个王，以及各自的都城"></td>
   </tr>
   <tr>
+    <th>公元 400 年：北方十国</th>
+    <th>公元 903 年：唐末各家割据</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/y400.jpg" width="400" alt="公元 400 年：东晋、北魏、后秦、后燕、南燕和凉州几国各占着哪里"></td>
+    <td><img src="docs/images/y903.jpg" width="400" alt="公元 903 年：朱全忠、李克用、王建、杨行密等各占着哪里"></td>
+  </tr>
+  <tr>
     <th>点开一个州</th>
     <th>点开一个郡国</th>
   </tr>
