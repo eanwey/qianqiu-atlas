@@ -91,6 +91,8 @@ This project grants no licence for this part.
 
 秦各郡、楚汉各王、三国和南朝宋齐的州、隋九州、唐藩镇，以及秦和西汉后来才得到的几块地方，里面的分界是本站照治所的位置和山川推的（tools/map/split.py），
 外沿用的是上面那些疆域。楚汉有几个郡归哪个王，参考了维基共享资源的《項羽十八諸侯領土》（麻花喵，CC0），没有照描它的线。
+汉初的王国和郡（map/realm/hanchu.js、parts.js 里的 hanchu，和 gains.js 里由它们拼出来的部分）照描维基共享资源的
+《汉高帝十二年郡国》，作者 Esiymbro，CC BY-SA 4.0，固定版本 1196860071；改动：对到本站的底图上，海岸换成本站的。这一部分同样按 CC BY-SA 4.0 授权。
 The inner divisions of Qin, Chu-Han, the Three Kingdoms, Song and Qi, Sui and the Tang
 military provinces were computed by this project from the seats and the terrain.
 

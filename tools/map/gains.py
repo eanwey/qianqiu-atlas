@@ -61,6 +61,12 @@ def grid(era, snap):
     if (era, snap) in grids:
         return grids[era, snap]
     R = realm(era, snap); states = [s for s in R['states'] if era == 'qin' and s.get('near') or era != 'qin' and s['name'] != '西域']
+    if era == 'hanchu':   # 郡界是描出来的（parts.js），后来得到的地方也在那里（extra）
+        P = json.loads(re.search(r'const PARTS = (\{.*\});', open(os.path.join(HERE, 'map/realm/parts.js'), encoding='utf8').read(), re.S)[1])['hanchu']
+        ringed = lambda rs: make_valid(Polygon(np.cumsum(np.array(rs[0]).reshape(-1, 2), 0) / 10)) if len(rs) == 1 else unary_union([make_valid(Polygon(np.cumsum(np.array(r).reshape(-1, 2), 0) / 10)) for r in rs])
+        cells = {p['name']: ringed(p['rings']) for p in P['parts'] + P['extra']}; cells.update({s['name']: shape(R, s).buffer(.3) for s in states if s['name'] in ('南越', '闽越', '朝鲜')}); own = list(units['hanchu'])
+        grids[era, snap] = cells, own
+        return grids[era, snap]
     if era == 'qin':
         cells = {s['name']: shape(R, s).buffer(.3) for s in states}; own = [u for u in units['qin']]
     else:
@@ -135,8 +141,9 @@ for era, rows in HOLDS.items():
                 taken.setdefault(far, []).append((a, b, h['who'], inn))
         cuts = sorted({v for a, b, *_ in spans for v in (a, b)})
         last = None
-        for a, b in zip(cuts, cuts[1:]):
-            now = [(js, inn) for c, d, js, inn in spans if c <= a and b <= d]
+        # 汉初的朝廷：几乎每年都有郡收回来，每段各存一片，不并成一整片（不然一年存一份，文件太大）
+        steps = [(a, b, [(js, inn)]) for a, b, js, inn in spans] if era == 'hanchu' and h['who'] == '汉' else [(a, b, [(js, inn) for c, d, js, inn in spans if c <= a and b <= d]) for a, b in zip(cuts, cuts[1:])]
+        for a, b, now in steps:
             if not now:
                 last = None; continue
             jun = [j for js, _ in now for j in js]
@@ -144,7 +151,7 @@ for era, rows in HOLDS.items():
                 last['item']['y'] = b; continue
             g = unary_union([part(era, snap, js, inn) for js, inn in now]).buffer(0)
             if home is not None and not g.is_empty:   # 和它自己那一片接上：压过中间的界线一点
-                g = unary_union([g, g.buffer(6).intersection(home)]).buffer(0)
+                g = unary_union([g, g.buffer(6, quad_segs=1).intersection(home).buffer(.3, quad_segs=1)] if era == 'hanchu' else [g, g.buffer(6).intersection(home)]).buffer(0)
             solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 60]
             if not solid:
                 print(era, h['who'], a, b, '不在图上那片里'); last = None; continue

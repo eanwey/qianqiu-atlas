@@ -30,7 +30,7 @@ const span = x => x[1] === x[2] ? `${brief(x[1])} 年` : `${brief(x[1])}—${bri
 const under = r => [...new Set(r.eras.map(e => e.x[5]).filter(Boolean))].join('、');
 const yearNote = y => typeof MORE === 'undefined' ? null : MORE.years.find(n => n.y === y);
 // 政权名字的底色：用它在图上的颜色，一眼对得上
-const ON_MAP = { 曹魏: '魏', 蜀汉: '蜀', 孙吴: '吴', 新朝: '新', 武周: '唐', 前赵: '汉赵', 刘宋: '宋', 南齐: '齐' };
+const ON_MAP = { 西汉: '汉', 曹魏: '魏', 蜀汉: '蜀', 孙吴: '吴', 新朝: '新', 武周: '唐', 前赵: '汉赵', 刘宋: '宋', 南齐: '齐' };
 const tagTint = name => { const n = [name, name.replace(/朝$/, ''), ON_MAP[name]], c = powersNow().find(p => n.includes(p[0]))?.[1] || (era?.one && (n.includes(era.one.name) || n.includes(oneName())) ? era.one.color : ''); return c ? ` style="background:${shade(c)}"` : ''; };
 function reignLine(y) {
   const all = reigning(y);

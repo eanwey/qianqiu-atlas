@@ -157,7 +157,8 @@ const PERIODS = [
   { name: '战国', from: -475, to: -221, era: 'zhanguo', src: 'wZhanguo', ev: '戰國時期，前475年……前221年' },
   { name: '秦', from: -221, to: -207, era: 'qin', ev: '秦朝……公元前221年，公元前207年' },
   { name: '楚汉', from: -206, to: -202, era: 'chuhan', src: 'wXichu', ev: '西楚（前206年，前202年）為秦朝滅亡至漢朝建立之前的政權' },
-  { name: '西汉', from: -202, to: 9, era: 'xihan', ev: '西漢與東漢統稱為漢朝……公元前202年……公元9年，初始元年' },
+  { name: '汉初', from: -202, to: -107, era: 'hanchu', src: 'wXhqh', ev: '高帝五年 || 前202年', open: true },   // 前 106 年设十三州部，以后换成“西汉”那张图
+  { name: '西汉', from: -106, to: 9, era: 'xihan', src: 'w95600158', ev: '自元封五年（公元前106年）始在郡之上又設了13行部', open: true },
   { name: '新', from: 9, to: 23, era: 'xin', ev: '新朝，王，漢，公元9年，始建國元年，公元23年' },
   { name: '东汉', from: 25, to: 220, era: 'donghan', ev: '東漢，漢，劉，漢，公元25年，建武元年，公元220年' },
   { name: '三国', from: 220, to: 280, era: 'sanguo', ev: '三國，公元220年，公元280年' },
