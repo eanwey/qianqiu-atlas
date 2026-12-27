@@ -15,6 +15,7 @@ window.visualViewport?.addEventListener('resize', () => { clearTimeout(zoomedPag
 const fetching = {};
 function fetchEra(id, then) {
   if (ERAS[id]) return then();
+  if (HEAVY_NEEDS[id] && !ERAS[HEAVY_NEEDS[id]]) return fetchEra(HEAVY_NEEDS[id], () => fetchEra(id, then));
   wait = () => fetchEra(id, then);
   if (!loaded || !HEAVY[id] || fetching[id]) return;
   fetching[id] = true;

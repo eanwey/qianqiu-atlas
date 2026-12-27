@@ -71,6 +71,7 @@ const REALMS = () => ({
   tang: typeof REALM_TANG === 'undefined' ? null : { ...REALM_TANG, 640: oneHue(REALM_TANG[640], '#d8a23c', ['羁縻州']) },   // 藩镇各管各的，仍然各用各的颜色
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   beisong: typeof REALM_BEISONG === 'undefined' ? null : REALM_BEISONG,
+  nansong: typeof REALM_NANSONG === 'undefined' ? null : REALM_NANSONG,
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
   yuangu: typeof GAINS === 'undefined' ? null : { edges: [['', [project({ lon: 97, lat: 38 }), project({ lon: 118.5, lat: 24.5 }), project({ lon: 124, lat: 45.5 })].flat().map((v, i, a) => Math.round((v - (a[i - 2] ?? 0)) * 10))]], states: [], rough: true, fade: 60 },   // 远古没有底：各考古文化都在 gains.js 里，按年份画
 });
@@ -406,7 +407,7 @@ function drawMarks() {
   // 选中的都城上下要写名字和今地，国名先让开
   const mine = units.find(u => u.id === picked)?.main, room = mine && (([x, y]) => [x - 75, y - 40, x + 75, y + 34])(at(mine.p));
   const nameHolders = () => {
-  if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year) || heirOf(s.name, year) === g.who)) {
+  if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year)) && !written.has(g.who)) {
     const full = g.color ? Math.min(30, Math.max(14, g.r * k * (era.relics ? .42 : .55))) : Math.min(24, Math.max(15, 60 * k)), [x0, y0] = at(g.at), to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
     // 正中被别的字占了，就在它自己的范围里挪一点；还放不下就把字缩小
     fit: for (const px of [full, full * .75, full * .55, 12].filter((v, i, a) => !i || v >= 12 && v < a[i - 1])) { const w = px * g.who.length * 1.4, h = px * 1.1;

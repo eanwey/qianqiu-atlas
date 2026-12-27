@@ -10,3 +10,6 @@
 7. gen.cjs     合成 data/periods/songzhou.js。沿用唐朝今地的，把今地直接抄进来：唐的资料是点开才载入的。
 核对过：查到今地的 432 处里，只有 8 处落在图上本国界线 12 公里以外，多是 1083 年以后才得到的地方。
 疆域（map/realm/beisong.js）照对照图集《北宋疆域圖》描；各路的范围 tools/map/parts.py，逐年的变化 data/holds/beisong.js 和 tools/map/gains.py。
+
+金的府州（data/periods/jinzhou.js）：jin.cjs 拆《金史·地理志》卷24—26，按人写的表（H）对上本站宋、辽的旧州；genjin.mjs 补上对不上的十几处的今地，合成文件。先要有 songzhou.js。
+南宋的府州就用 songzhou.js 里的行，1127 年以后的名字也在里面；归哪一路写在 data/periods/nansong.js。疆域照《南宋金夏疆域圖》描。
