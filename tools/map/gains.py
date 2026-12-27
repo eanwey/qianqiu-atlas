@@ -44,6 +44,7 @@ BORROW = {'dongjin': ['xijin'], 'nanbeichao': ['xijin'], 'sanguo': ['xijin']}
 # 没有查到今地的几个郡，分范围时要有个大概的位置：只用来分，网页上不标。鄯善、且末照今若羌、且末县，西海、河源照青海湖西和它的南面
 ROUGH = {'sui': {'鄯善郡': (88.2, 39.0), '且末郡': (85.5, 38.1), '西海郡': (99.4, 37.0), '河源郡': (99.9, 35.6)},
          'dongjin': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35)},
+         'tang': {'姚州': (101.24, 25.5), '南宁州': (103.79, 25.5)},   # 羁縻州，今姚安、曲靖一带
          'nanbeichao': {'朔方': (108.87, 38.0), '云中': (111.8, 40.35), '鄯善': (88.2, 39.0)}}   # 朔方、云中：统万城、盛乐，西晋没有设郡
 # 西晋这些郡的治所今地没有逐一核对，只取今沁阳、泾阳、耀州、许昌、襄阳、张掖、敦煌、天水、射洪、茂县、东平、陇西、成县一带
 XIJIN = {'河内郡': (112.94, 35.09), '扶风郡': (108.84, 34.53), '北地郡': (108.98, 34.91), '颍川郡': (113.85, 34.03), '襄阳郡': (112.15, 31.9), '张掖郡': (100.45, 38.93), '敦煌郡': (94.66, 40.14),
@@ -83,13 +84,22 @@ def pick(era, snap, words):
         elif w[0] == '>':
             a, b, *c = w[1:].split('/'); g = state(a, b, *c); hit = [u[key] for u in own if g.buffer(5).contains(at(u))]
         elif w[0] == '-':
-            got = [g for g in got if g != w[1:]]; continue
+            got = [g for g in got if g not in (w[1:], 'tang-' + w[1:])]; continue
         else:
             hit = [u[key] for u in own if u['name'] == w or u['id'] == w] or ([w] if w in cells else [])
         # 没有查到今地的郡分不出自己的一块，地方在邻郡那里：跳过
         assert hit or any(w in (n, i) for e in BORROW.get(era, [era]) for n, _, i in data['names'][e]) or w[0] == '@', f'{era} {snap}：没有“{w}”'
         got += [h for h in hit if h not in got]
     return got
+
+
+def part(era, snap, js, inn):
+    """这几个郡的范围；inn 是只取落在那一国里的，'+年份' 是取那一年的图上、这张图疆域以外的地方"""
+    out = inn and inn[0] == '+'; cells, _ = grid(era, int(inn[1:]) if out else snap); g = unary_union([cells[j] for j in js if j in cells])
+    if not inn:
+        return g
+    R = realm(era, snap)
+    return g.difference(unary_union([shape(R, s) for s in R['states']]).buffer(1)) if out else g.intersection(state(era, inn, snap).buffer(.3))
 
 
 ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
@@ -101,16 +111,17 @@ for era, rows in HOLDS.items():
     if sys.argv[2:] and era not in sys.argv[2:]:
         continue
     out[era] = []; taken = {}
-    for h in [{**h, 'snap': int(k), 'areas': v} for h in rows for k, v in h['maps'].items()] if any('maps' in h for h in rows) else rows:
+    for h in [{**h, 'snap': k and int(k), 'areas': v} for h in rows for k, v in (h['maps'].items() if 'maps' in h else [(h.get('snap'), h['areas'])])]:
         snap = h.get('snap'); cells, _ = grid(era, snap)
         home = next((shape(realm(era, snap), s) for s in realm(era, snap)['states'] if s['name'] == h['who']), None)   # 它自己在这张图上也有一片
-        spans = [(a if a is not None else -9999, b, pick(era, snap, js), (rest or [None])[0]) for a, b, js, *rest in h['areas']]
+        spans = [(a if a is not None else -9999, b, pick(era, int(rest[0][1:]) if rest and rest[0][0] == '+' else snap, js), (rest or [None])[0]) for a, b, js, *rest in h['areas']]
         for a, b, js, inn in spans:   # 一个郡同一年只能归一家
             for j in js:
-                for c, d, who, other in taken.get((snap, j), []):
+                far = (snap, j, bool(inn) and inn[0] == '+')   # 疆域以外的那一半另算
+                for c, d, who, other in taken.get(far, []):
                     if not (b <= c or d <= a or (other and inn and other != inn)):
                         clash.append(f'{era} {snap or ""} {j}：{max(a, c)} 年既归 {h["who"]} 又归 {who}')
-                taken.setdefault((snap, j), []).append((a, b, h['who'], inn))
+                taken.setdefault(far, []).append((a, b, h['who'], inn))
         cuts = sorted({v for a, b, *_ in spans for v in (a, b)})
         last = None
         for a, b in zip(cuts, cuts[1:]):
@@ -120,7 +131,7 @@ for era, rows in HOLDS.items():
             jun = [j for js, _ in now for j in js]
             if last and last['key'] == (sorted(jun), [i for _, i in now]):   # 和前一段一样：接上
                 last['item']['y'] = b; continue
-            g = unary_union([unary_union([cells[j] for j in js if j in cells]).intersection(state(era, inn, snap).buffer(.3)) if inn else unary_union([cells[j] for j in js if j in cells]) for js, inn in now]).buffer(0)
+            g = unary_union([part(era, snap, js, inn) for js, inn in now]).buffer(0)
             if home is not None and not g.is_empty:   # 和它自己那一片接上：压过中间的界线一点
                 g = unary_union([g, g.buffer(6).intersection(home)]).buffer(0)
             solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 60]
