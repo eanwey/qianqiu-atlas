@@ -194,6 +194,7 @@ for (const era of Object.values(ERAS)) {
     need((now.grade === '异说') === now.spots.length > 1 || now.grade === '不详', `${name}：等级和候选位置的数目不符`);
     quotes.push({ where: `${name} 原文`, src: u.src, quote: u.text });
     if (now.ev) addEvidence(`${name} 今地`, now.ev);
+    if (u.facts) addEvidence(`${name} 的介绍`, u.facts);
     addEvidence(`${name} 治所`, u.seat.ev);
     if (u.founded) addEvidence(`${name} 设置经过`, u.founded.ev);
     if (u.subSeat) quotes.push({ where: `${name} 所属的州治`, src: u.src, quote: u.subSeat });
