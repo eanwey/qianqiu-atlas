@@ -336,6 +336,8 @@ function drawMarks() {
   const shown = [];   // 已经画了的圆点
   const rings = [];
   if (era && !evented) for (const e of eventsOf(era.id)) { const w = e.y[0] <= year && year <= e.y[1] && placeOf2(e.at); if (w?.p) { const [x, y] = at(w.p); taken.push([x - 13, y - 13, x + 13, y + 13]); rings.push([x, y]); } }   // 这一年的大事的红圈先占住，地名不写在圈上
+  // 正看的这件大事标在今县市的：红圈和旁边的字（“城濮 前 632”）先占住，都城的名字让开
+  const held = []; if (evented) { const e = eventNow(), w = typeof e.at === 'object' && placeOf2(e.at); if (w?.p) { const [x, y] = at(w.p); held.push([x - 13, y - 13, x + 13, y + 13], [x + 13, y - 11, x + 78 + 15 * (w.old || w.name).length, y + 11]); taken.push(...held); } }
   const centres = drawn.map(u => [u, at(u.main.p)]);
   // 窗口里的圆点多过三十个：普通的圆点和名字都画小一号，让州名和都城先被看见（老地图集也是这样分大小的）
   const busy = !zhou && drawn.filter(u => { const [x, y] = at(u.main.p); return x > left && x < W && y > 0 && y < H; }).length > 30;
@@ -427,6 +429,7 @@ function drawMarks() {
   }
 
   // 大事：点开的一件画出经过（到这一年为止的实，以后的淡）；没点开时，这一年正在发生的各标一个红圈和名字
+  for (const b of held) taken.splice(taken.indexOf(b), 1);   // 该写这件大事自己的字了
   const ev = era && eventNow(), tag = (p, text, cls, href, short) => {
     const [x, y] = at(p), w = [...text].length * 14 + 6;
     const b = [[x + 14, y - 10, x + 14 + w, y + 10], [x - 14 - w, y - 10, x - 14, y + 10], [x - w / 2, y + 12, x + w / 2, y + 32], [x - w / 2, y - 32, x - w / 2 + w, y - 12], [x + 10, y + 10, x + 10 + w, y + 30], [x - 10 - w, y + 10, x - 10, y + 30], [x + 10, y - 30, x + 10 + w, y - 10], [x - 10 - w, y - 30, x - 10, y - 10]].find(free);
