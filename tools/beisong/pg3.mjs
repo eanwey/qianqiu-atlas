@@ -1,0 +1,5 @@
+import fs from 'fs';const F='pg.json',J=JSON.parse(fs.readFileSync(F,'utf8')),out=J.out;const b=process.argv.slice(2).filter(t=>!(t in out)||out[t]===null);
+for(let i=0;i<b.length;i+=50){const c=b.slice(i,i+50);const j=await(await fetch('https://zh.wikipedia.org/w/api.php',{method:'POST',headers:{'User-Agent':'atlas-check/0.1','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({format:'json',formatversion:'2',action:'query',prop:'revisions|pageprops',rvprop:'ids|content',rvslots:'main',titles:c.join('|'),redirects:'1',converttitles:'1'})})).json();
+const to={};for(const r of [...(j.query.converted||[]),...(j.query.normalized||[]),...(j.query.redirects||[])])to[r.from]=r.to;for(const t of c){let k=t;for(let n=0;n<5&&to[k];n++)k=to[k];const p=j.query.pages.find(p=>p.title===k),x=p?.revisions?.[0]?.slots?.main?.content;out[t]=x?{title:p.title,rev:p.revisions[0].revid,wd:p.pageprops?.wikibase_item,dis:'disambiguation' in (p.pageprops||{}),text:x}:null;console.log(t,x?'→'+p.title+(out[t].dis?'(消)':'')+' '+x.length:'无');}
+await new Promise(d=>setTimeout(d,7000));}
+fs.writeFileSync(F,JSON.stringify(J));

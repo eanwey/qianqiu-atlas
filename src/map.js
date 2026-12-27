@@ -634,7 +634,7 @@ function zoomed(f, px = cover() / 2 + W / 2, py = base() / 2) {
 }
 // 现在该看哪里：郡国、州，或全国
 // 图上的大名字（四边的族名、国名）在哪里：族名看它周围一大片，国名看这一国
-const noteSpot = () => { const a = era?.around?.find(a => a[0] === noted), s = realm && (notYet().find(g => g.who === noted) || seen().states?.find(s => s.name === noted)); return a ? fit([a[1]], 1300) : s ? fit([s.at], s.r * 2.4) : null; };
+const noteSpot = () => { const a = era?.around?.find(a => a[0] === noted), s = realm && seen().states?.find(s => s.name === noted), mine = realm ? notYet().filter(g => g.who === noted) : []; return a ? fit([a[1]], 1300) : mine.length ? fit(mine.flatMap(g => [-1, 1].map(d => [g.at[0] + d * g.r, g.at[1] + d * g.r])), 600) : s ? fit([s.at], s.r * 2.4) : null; };   // 一家占着几块的，都要看得见
 function target() {
   const u = units.find(u => u.id === picked), p = groups.find(p => p.id === zhou), e = eventNow();
   if (citied) { const nat = citied[0] === '~' && natural(citied.slice(1)), c = CITIES.find(c => c[0] === citied); if (nat || c) return fit(nat ? nat.pts : [[c[1], c[2]]], 420); }   // 今城市、山、河、湖：到它那里去

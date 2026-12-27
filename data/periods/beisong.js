@@ -50,7 +50,7 @@ for (const r of [...SONG_ZHOU.rows.map(r => r[14]), ...SONG_ZHOU.liao.map(r => r
     ['广南西路', '廣南西路', '廣南西路', 'guangnanxi', '桂州', 997, '转运使司在桂州。', T15, [D, '桂州、（轉運使司）']],
   ];
   const END = 1127, inTime = r => r[2][0][0] <= END && (!r[4] || r[4].some(o => o[0] <= END));
-  const yearsOf = open => open.map(([a, b]) => `${a <= 960 ? '宋初' : a + ' 年'}${b >= 1279 ? '以后' : `到 ${b} 年`}`).join('、');
+  const yearsOf = open => open.map(([a, b]) => `${a <= 960 ? '宋初' : `${a} 年`}${b >= 1279 ? '以后' : `到 ${b} 年`}`).join('、').replace(/^(?=\d)/, ' ');
   const ZHOU = SONG_ZHOU.rows.filter(inTime).map(([id, lu, names, v, open, seat, seatT, xian, hu, kou, when, text, past, sq, a]) => {
     const L = LU.find(l => l[2] === lu), src = 'ss' + v, mine = names.filter(n => n[0] <= END), now = mine.filter(n => n[0] <= 1083).at(-1) || mine[0], later = names.filter(n => n[0] > END), opens = open && open.filter(o => o[0] <= END).map(([a, b]) => [a, b]);
     const story = mine.length > 1 ? `先后叫${mine.map(([y, n], i) => i ? `${n}（${y} 年起）` : n).join('、')}。` : '', kind = /府$/.test(now[1]) ? '府' : /军$/.test(now[1]) ? '军' : /监$/.test(now[1]) ? '监' : '州';
@@ -99,7 +99,7 @@ for (const r of [...SONG_ZHOU.rows.map(r => r[14]), ...SONG_ZHOU.liao.map(r => r
     du('xiping', '西平府', '西平府', [[1003, 1020]], 'ss485', '五年三月，繼遷大集蕃部，攻陷靈州，以為西平府。六年春，遂都于靈州', '就是灵州。党项首领李继迁 1002 年夺来，第二年定都在这里。', alias(XIA.find(u => u.name === '灵州'), '就是灵州那一条。'), '灵州 宁夏吴忠市'),
     du('xingqing', '兴庆府', '興慶府', [[1020, 1127]], 'wXixia', '時期1-京城1 = 興慶府（後改中興府，今寧夏銀川興慶區）', '西夏的都城，原来是怀远镇，李德明把都城迁到这里，叫兴州；李元昊称帝以后升为兴庆府。', alias(XIA.find(u => u.name === '兴州'), '就是兴州那一条。'), '兴州 宁夏银川市 中兴府', [['wXixia', '時期1-京城1 = 興慶府（後改中興府，今寧夏銀川興慶區）'], ['ss485', '德明城懷遠鎮為興州以居'], ...SONG_ZHOU.xingEv.map(q => ['w' + SONG_ZHOU.xia['興慶府'][0], q])]),
     du('dali', '羊苴咩城', '羊苴咩城', [[960, 1127]], DL, '大理建都於羊苴咩城', '大理国的都城，在今天的大理古城一带。', alias(DALI[0], '就是大理府那一条。'), '云南大理市 阳苴咩城'),
-    du('huining', '会宁府', '會寧府', [[1115, 1127]], 'wJinchao', '收國元年（1115年）於会宁府（今黑龍江省哈爾濱市阿城區）定鼎立國', '金朝的都城。1115 年完颜阿骨打在这里称帝，后来叫上京。', { grade: '推定', say: '今黑龙江哈尔滨市阿城区', why: '今地照维基百科“金朝”词条。圆点画在遗址的坐标上（照维基数据）。', atlas: LEAVE, spots: [{ place: SONG_ZHOU.huining[3], lon: SONG_ZHOU.huining[4], lat: SONG_ZHOU.huining[5], wd: SONG_ZHOU.huining[6], ev: [['wJinchao', '收國元年（1115年）於会宁府（今黑龍江省哈爾濱市阿城區）定鼎立國'], ['w' + SONG_ZHOU.huining[0], SONG_ZHOU.huining[2]]] }] }, '哈尔滨 阿城 女真 金朝 上京'),
+    du('huining', '会宁府', '會寧府', [[1115, 1127]], 'wJinchao', '收國元年（1115年）於会宁府（今黑龙江省哈爾濱市阿城區）定鼎立國', '金朝的都城。1115 年完颜阿骨打在这里称帝，后来叫上京。', { grade: '推定', say: '今黑龙江哈尔滨市阿城区', why: '今地照维基百科“金朝”词条。圆点画在遗址的坐标上（照维基数据）。', atlas: LEAVE, spots: [{ place: SONG_ZHOU.huining[3], lon: SONG_ZHOU.huining[4], lat: SONG_ZHOU.huining[5], wd: SONG_ZHOU.huining[6], ev: [['wJinchao', '收國元年（1115年）於会宁府（今黑龙江省哈爾濱市阿城區）定鼎立國'], ['w' + SONG_ZHOU.huining[0], SONG_ZHOU.huining[2]]] }] }, '哈尔滨 阿城 女真 金朝 上京'),
     old('chengdu', 'wd-houshu', [960, 965], '965 年正月孟昶降宋。'), old('jiangling', 'wd-nanping', [960, 963], '963 年二月高继冲归宋。'), old('jinling', 'wd-nantang', [960, 975], '975 年十一月宋军攻破金陵，李煜被俘。'),
     old('fanyu', 'wd-nanhan', [960, 971], '971 年二月宋军攻下广州，刘𬬮被俘。'), old('hangzhou', 'wd-wuyue', [960, 978], '978 年五月钱俶献出国土。'), old('jinyang', 'wd-beihan', [960, 979], '979 年五月刘继元投降，晋阳城被毁。'),
   ];

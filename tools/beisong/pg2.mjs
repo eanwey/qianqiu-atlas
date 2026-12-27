@@ -1,0 +1,11 @@
+import fs from 'fs';const t=JSON.parse(fs.readFileSync('wiki/辽朝行政区划.json','utf8')).text,L=[...t.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m=>m[1]).filter(x=>/[州府]/.test(x));
+const W=fs.readFileSync('wantl.txt','utf8').split('\n').filter(Boolean).map(l=>l.split(':'));const P=[...new Set(W.flatMap(w=>w[1].split('|')))],N=W.flatMap(([n])=>{const k=n.replace('@夏','').replace(/^[上東中南西]京(?=..府)/,'');return [k,k+' (遼朝)',k+' (辽朝)',k+' (西夏)'];});
+const all=[...new Set([...L,...N,...P,'上京遺址','辽上京遗址','辽中京遗址','兴庆府','上京临潢府','中京大定府','东京辽阳府','南京析津府','西京大同府','羊苴咩城','太和城遗址','黄龙府','兴中府','善闡府','威楚府','會川府','建昌府 (大理)','永昌府','騰越府','成紀鎮','昆明市','楚雄市','姚安县','会理市','西昌市','腾冲市','鹤庆县','隆阳区','会泽县','沾益区','澄江市','通海县','大理市','大理古城','金朝','大金','女真','高丽','吐蕃','青唐','唃厮啰','甘州回鹘','归义军','高昌回鹘','交趾','李朝 (越南)','北汉','定难军节度使','辽朝疆域','播州','思州','西夏王陵','统万城','渤海国','完颜阿骨打','会宁府','上京会宁府','宋太祖','阻卜','鞑靼'])];
+const out=fs.existsSync('pg2.json')?JSON.parse(fs.readFileSync('pg2.json','utf8')).out:{};
+while(!fs.existsSync('pg.done'))await new Promise(d=>setTimeout(d,3000));
+const todo=all.filter(t=>!(t in out));console.log(todo.length);
+for(let i=0;i<todo.length;i+=50){const b=todo.slice(i,i+50);let j;for(let k=0;k<6&&!j;k++){try{j=await(await fetch('https://zh.wikipedia.org/w/api.php',{method:'POST',headers:{'User-Agent':'atlas-check/0.1','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({format:'json',formatversion:'2',action:'query',prop:'revisions|pageprops',rvprop:'ids|content',rvslots:'main',titles:b.join('|'),redirects:'1',converttitles:'1'})})).json();}catch(e){await new Promise(d=>setTimeout(d,45000));}}
+ const to={};for(const r of [...(j.query.converted||[]),...(j.query.normalized||[]),...(j.query.redirects||[])])to[r.from]=r.to;
+ for(const t of b){let k=t;for(let n=0;n<5&&to[k];n++)k=to[k];const p=j.query.pages.find(p=>p.title===k),c=p?.revisions?.[0]?.slots?.main?.content;out[t]=!p||p.missing?null:c===undefined?null:{title:p.title,rev:p.revisions[0].revid,wd:p.pageprops?.wikibase_item,dis:'disambiguation' in (p.pageprops||{}),text:c};if(p&&!p.missing&&c===undefined)console.log('漏',t);}
+ fs.writeFileSync('pg2.json',JSON.stringify({out}));await new Promise(d=>setTimeout(d,7000));}
+console.log('ok',Object.values(out).filter(Boolean).length);
