@@ -73,6 +73,7 @@ const REALMS = () => ({
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   beisong: typeof REALM_BEISONG === 'undefined' ? null : REALM_BEISONG,
   nansong: typeof REALM_NANSONG === 'undefined' ? null : REALM_NANSONG,
+  ming: typeof REALM_MING === 'undefined' ? null : oneHue(REALM_MING, '#cd5c4b'),
   yuan: typeof REALM_YUAN === 'undefined' ? null : oneHue(REALM_YUAN, '#4aa598'),
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
   yuangu: typeof GAINS === 'undefined' ? null : { edges: [['', [project({ lon: 97, lat: 38 }), project({ lon: 118.5, lat: 24.5 }), project({ lon: 124, lat: 45.5 })].flat().map((v, i, a) => Math.round((v - (a[i - 2] ?? 0)) * 10))]], states: [], rough: true, fade: 60 },   // 远古没有底：各考古文化都在 gains.js 里，按年份画

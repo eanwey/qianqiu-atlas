@@ -53,7 +53,7 @@ XIJIN = {'河内郡': (112.94, 35.09), '扶风郡': (108.84, 34.53), '北地郡'
          '天水郡': (105.72, 34.58), '广汉郡': (105.4, 30.9), '汶山郡': (103.85, 31.68), '东平国': (116.3, 35.95), '南安郡': (104.8, 34.9), '武都郡': (105.65, 33.75)}
 grids = {}
 ALONE = ('beisong', 'nansong')
-BYID = ('tang', 'wudai', 'beisong', 'nansong', 'yuan')   # 有同名的州，用编号区分
+BYID = ('tang', 'wudai', 'beisong', 'nansong', 'yuan', 'ming')   # 有同名的州，用编号区分
 
 
 def grid(era, snap):
@@ -71,13 +71,13 @@ def grid(era, snap):
         cells = {s['name']: shape(R, s).buffer(.3) for s in states}; own = [u for u in units['qin']]
     else:
         land = unary_union([shape(R, s) for s in states]).buffer(.3); x0, y0, x1, y1 = land.bounds
-        own = [u for e in BORROW.get(era, [era]) for u in units[e] if not (era == 'yuan' and u['zhou'] == '都城') and (u['id'][:3] == 'wz-' if era == 'wudai' else bool(u.get('of')) if era in ALONE else era != 'tang' or (u.get('at') or {}).get(str(snap)))]   # 唐、五代的都城和所在的州府是同一个地方，只算州府
+        own = [u for e in BORROW.get(era, [era]) for u in units[e] if not (era in ('yuan', 'ming') and u['zhou'] == '都城') and (u['id'][:3] == 'wz-' if era == 'wudai' else bool(u.get('of')) if era in ALONE else era != 'tang' or (u.get('at') or {}).get(str(snap)))]   # 唐、五代的都城和所在的州府是同一个地方，只算州府
         if era == 'xihan':   # 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
             own = own + [u for u in units['qin'] if u['name'] == '闽中郡']
         rough = {**ROUGH.get(era, {}), **(XIJIN if 'xijin' in BORROW.get(era, [era]) else {})}; have = {u['name'] for u in own}; zhou = {n: z for n, z, _ in data['names']['xijin']}
         own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': zhou.get(n) or ''} for n, p in rough.items() if n not in have]
         own = [u for u in own if x0 - 70 < at(u).x < x1 + 70 and y0 - 70 < at(u).y < y1 + 70]
-        if era in ALONE or era == 'yuan':   # 每一国（元：每一省）只用自己的府州来分，国界两边不会互相伸过去
+        if era in ALONE or era in ('yuan', 'ming'):   # 每一国（元：每一省）只用自己的府州来分，国界两边不会互相伸过去
             cells = {}
             for s in states:
                 g = shape(R, s).buffer(.3); mine = [(at(u), u['id']) for u in own if (u['zhou'] == s['name'] if any(v['zhou'] == s['name'] for v in own) else g.contains(at(u))) and g.distance(at(u)) < 40]   # 名单里没有府州的国（唃厮啰）：用落在它里面的那几州
@@ -104,7 +104,7 @@ def pick(era, snap, words):
         elif w[0] == '>':
             a, b, *c = w[1:].split('/'); g = state(a, b, *c); hit = [u[key] for u in own if g.buffer(5).contains(at(u))]
         elif w[0] == '-':
-            got = [g for g in got if g not in (w[1:], 'tang-' + w[1:])]; continue
+            off = [w[1:], 'tang-' + w[1:], *(u['id'] for u in own if u['name'] == w[1:])]; got = [g for g in got if g not in off]; continue
         else:
             hit = [u[key] for u in own if u['name'] == w or u['id'] == w] or ([w] if w in cells else [])
         # 没有查到今地的郡分不出自己的一块，地方在邻郡那里：跳过

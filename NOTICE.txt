@@ -84,7 +84,7 @@ Information System (EOSDIS).
 
 5. 疆域、州界、东汉黄河 / Territory, provincial borders, Han Yellow River (map/realm/*.js)
 
-照一本现代图集的《夏商周三代圖》《周初封建圖》《春秋列國圖》《戰國七雄圖》《秦代統一圖》《西漢疆域圖》《東漢疆域圖》《三國鼎立圖》《西晉統一圖》《東晉後趙成漢圖》《東晉燕秦圖》《東晉後燕後秦圖》《東晉與北方諸國圖》《南北朝圖》四张、《隋代統一圖》《唐代十道圖》《唐代藩鎮圖》《五代圖》（四张）《北宋疆域圖》《南宋金夏疆域圖》《元代中國本部圖》描绘，图集的版权属于原作者。
+照一本现代图集的《夏商周三代圖》《周初封建圖》《春秋列國圖》《戰國七雄圖》《秦代統一圖》《西漢疆域圖》《東漢疆域圖》《三國鼎立圖》《西晉統一圖》《東晉後趙成漢圖》《東晉燕秦圖》《東晉後燕後秦圖》《東晉與北方諸國圖》《南北朝圖》四张、《隋代統一圖》《唐代十道圖》《唐代藩鎮圖》《五代圖》（四张）《北宋疆域圖》《南宋金夏疆域圖》《元代中國本部圖》《明代疆域圖》描绘，图集的版权属于原作者。
 本项目不对这一部分授予任何许可。
 Drawn after a map in a modern atlas, whose copyright remains with its authors.
 This project grants no licence for this part.
@@ -99,6 +99,7 @@ This project grants no licence for this part.
 元朝疆域（map/realm/yuan.js）图框以内照上面那本图集；图框以外的岭北和辽阳北边、宣政院辖地西边、云南西南角，还有畏兀儿地（tools/map/yuanwai.json，和 gains.js 里由它拼出来的部分），
 照描维基共享资源的《Yuan dynasty under Kublai Khan (zh)》，作者 Fazoffic，CC BY-SA 4.0，固定版本 1153747221；改动：对到本站的底图上，海岸换成本站的，界线磨圆。这些部分同样按 CC BY-SA 4.0 授权。
 The outer borders of the Yuan realm and the Uyghur lands were traced from "File:Yuan dynasty under Kublai Khan (zh).png" by Fazoffic (Wikimedia Commons, CC BY-SA 4.0); these parts are under CC BY-SA 4.0 too.
+明朝疆域（map/realm/ming.js）的外圈是本站照长城关口和《明代疆域圖》用经纬度描的，省界由本站照治所和山川推出来；乌斯藏、朵甘一块用的是元朝宣政院辖地那一片，出处和授权同上（Fazoffic，CC BY-SA 4.0）。
 两汉西域往西补的界线用的是《唐朝疆域（简）》里天山、葱岭、昆仑山那几条线（tools/map/frame.py）。
 The northern lands of Liao and Jin were traced in the same way from his "File:北宋疆域图（简）.png" and "File:南宋疆域图（简）.png" (CC BY 3.0).
 The lands outside the Tang realm map were traced from "File:唐朝疆域（简）.png" by 玖巧仔 (Wikimedia Commons, CC BY 3.0), redrawn and re-dated by this project.
