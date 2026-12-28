@@ -1,11 +1,12 @@
 language();
 
 ({ clientWidth: W, clientHeight: H } = $('map'));
+if (small.matches) document.body.classList.add('folded');   // 手机先看图，资料点开才出来
 home = whole();
 mark(year);
 pick();
 resize();
-new ResizeObserver(() => { knob.style.left = placeOf(year) + 'px'; }).observe($('time'));   // 时间轴变宽变窄（收起资料栏、改窗口、换字号）：滑块跟着挪
+new ResizeObserver(() => { knob.style.left = placeOf(year) + 'px'; centre(); }).observe($('time'));   // 时间轴变宽变窄（收起资料栏、改窗口、换字号）：滑块跟着挪
 new ResizeObserver(() => { if ($('map').clientWidth !== W || $('map').clientHeight !== H) resize(); mark(year); }).observe($('map'));
 // 手机先按 1280 宽排好再缩小，缩放比例定下来以后照新的像素数重画
 let zoomedPage;

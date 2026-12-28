@@ -59,11 +59,13 @@ function showTip(d) {
   tip.style.left = Math.min(time.width - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - time.left - tip.offsetWidth / 2)) + 'px';
   tip.style.bottom = time.bottom - r.top + 4 + 'px';
 }
+const centre = () => { if (small.matches && !grip) $('ages').scrollLeft = placeOf(year) - $('ages').clientWidth / 2; };   // 手机上时间轴比屏幕宽：滑块留在中间
 function mark(y) {
   year = y;
   const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1], drawn = snapOf(ERAS[p.era], y) || ERAS[p.era];
   cells.forEach((c, i) => PERIODS[i] === p ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'));
   knob.style.left = placeOf(y) + 'px';
+  centre();
   document.documentElement.style.setProperty('--era', AGE[p.name]);
   for (const [k, v] of [['valuemin', FIRST], ['valuemax', LAST], ['valuenow', y], ['valuetext', `${said(y)}，${p.name}`]]) knob.setAttribute('aria-' + k, say(String(v)));
   $('year').value = say(said(y));
@@ -140,6 +142,7 @@ function caption() {
   { const all = powersNow(), top = everyPower || all.length < 10 ? all : all.slice(0, 8); $('keyWho').hidden = !all.length;
     write('keyWho', all.length ? `<b>这一年各家</b>${top.map(([n, c, id]) => id ? `<a href="#${id}"><i style="background:${c}"></i>${n}</a>` : `<span><i style="background:${c}"></i>${n}</span>`).join('')}${all.length > 9 ? `<button type="button" id="powers" aria-expanded="${everyPower}">${everyPower ? '收起' : `等 ${all.length} 家`}</button>` : ''}` : ''); }
   for (const a of ['aria-label', 'title']) $('fold').setAttribute(a, say(document.body.classList.contains('folded') ? '展开资料栏' : '收起资料栏'));
+  $('foldText').textContent = say(document.body.classList.contains('folded') ? '名单和介绍' : '收起');
   $('who').textContent = say($('yearbox').hidden ? '查看详情' : '收起详情');
   $('unbare').innerHTML = say(`<b>${said(year)} · ${periodOf(year).name}</b><span>显示面板</span>`);
   $('fullText').textContent = say(wide ? '退出全屏' : '全屏');

@@ -1,0 +1,123 @@
+/* 手机的版面。竖着拿：地图铺满，上面是名字和菜单，下面是时间轴，资料从时间轴上面升起来；横着拿：资料在左边，时间轴压矮。
+   条件和 src/map.js 里的 small、sheet 要一样。能点的都不小于 40 像素高 */
+.ph { display: none; }
+
+@media (max-width: 700px), (max-height: 500px) {
+  .ph { display: revert; }
+  .map, .panel { --safe: env(safe-area-inset-bottom, 0px); }
+
+  /* 上面：名字、搜索，右边是菜单、全国、图例 */
+  #brand { display: flex; left: calc(8px + env(safe-area-inset-left, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); gap: var(--g2); padding: var(--g1) var(--g1) var(--g1) var(--g3); }
+  #brand small { display: none; }
+  #brand b { font-size: 18px; white-space: nowrap; }
+  #brand .seal { width: 20px; height: 20px; margin-left: 6px; }
+  #brand button { height: 40px; border: 0; border-radius: var(--r2); background: var(--wash); }
+  .tools, .folded .tools { right: calc(8px + env(safe-area-inset-right, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)); }
+  #more { display: grid; place-items: center; order: -1; width: 48px; height: 48px; padding: 0; }
+  #more[aria-expanded="true"], #keyOpen[aria-expanded="true"] { background: #ece6da; }
+  .tools .row { display: none; }
+  .menu .tools .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g2); width: min(300px, calc(100vw - 16px)); padding: var(--g3); background: #fff; border-radius: var(--r4); box-shadow: 0 4px 16px rgba(40, 30, 15, .28); pointer-events: auto; }
+  .tools .row .grp { justify-content: center; height: 44px; box-shadow: none; border: 1px solid var(--line); border-radius: var(--r2); font-size: 15px; }
+  .tools .row .music { grid-column: 1 / -1; }
+  .tools .row .music button { height: 42px; padding: 0 var(--g4); }
+  .tools .row .music .ph { margin-left: var(--g2); font-size: 15px; }
+  #zi { align-items: center; }
+  #zi span { width: 40px; line-height: 34px; }
+  #full { display: none; }   /* 手机上地图本来就铺满，“只看地图”已经够用 */
+  #mAbout { left: 0; right: auto; width: 100%; z-index: 1; }
+  .zoom :is(#in, #out) { display: none; }   /* 两指缩放 */
+  .zoom button { width: 48px; height: 44px; font-size: 13px; font-weight: 700; }
+  .menu .zoom { display: none; }
+  #keyOpen { display: block; }
+
+  :is(.keyed, body:has(#yearbox:not([hidden]))) #fold { display: none; }   /* 图例、年份卡开着时不压在上面 */
+
+  /* 图例：点“图例”才出来 */
+  .key { display: none; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--time, 170px) + 8px); max-height: calc(100dvh - var(--time, 170px) - 80px); }
+  .keyed .key { display: block; z-index: 2; }
+  .ticks button { min-height: 32px; }
+  #keyWho :is(a, span) { line-height: 28px; }
+
+  /* 时间轴：贴着底边 */
+  .time, .folded .time { left: 0; right: 0; bottom: 0; padding: var(--g2) var(--g3) calc(var(--g1) + env(safe-area-inset-bottom, 0px)); border-radius: var(--r5) var(--r5) 0 0; }
+  .when { flex-wrap: wrap; }
+  .when button { width: 40px; height: 40px; border-radius: var(--r3); font-size: 22px; }
+  .when input { flex: 1; min-width: 0; height: 40px; border-radius: var(--r3); font-size: 17px; }
+  .when #tell { order: 1; flex: 1 1 calc(100% - 130px); width: 0; margin: 0; font-size: 13px; line-height: 20px; }
+  #pace { order: 2; height: 32px; font-size: 16px; }   /* 小于 16 像素，苹果手机一点就会放大整页 */
+  .who { flex-wrap: wrap; gap: 0 var(--g2); margin-top: var(--g1); }
+  .who #reign { flex: 1 1 0; }
+  #who { height: 36px; }
+  #happen { order: 1; flex: 1 0 100%; padding: 0; border: 0; }
+  #happen a { line-height: 28px; }
+  .ages { margin: 0 calc(-1 * var(--g3)); padding-left: var(--g3); padding-right: var(--g3); scrollbar-width: none; touch-action: pan-x; }
+  .ages::-webkit-scrollbar { display: none; }
+  .ages::before { left: var(--g3); width: 1175px; right: auto; }
+  .ages button { flex: 0 0 auto; width: 48px; }
+  #knob { width: 48px; height: 40px; margin-left: -24px; top: 0; touch-action: none; background: none; }
+  #knob::before { left: 13px; top: 7px; width: 22px; height: 22px; }
+  #evdots i { width: 14px; margin-left: -7px; }
+  #evdots i::before { left: 6px; }
+  #evdots .many::before { left: 5px; }
+  #evtip { max-width: calc(100vw - 16px); max-height: 40dvh; white-space: normal; }
+  #evtip a { padding: var(--g2); }
+
+  /* 年份卡：盖在时间轴上面 */
+  #yearbox, #yearbox:has(.regs:not(.two)) { left: var(--g2); right: var(--g2); width: auto; max-height: calc(100dvh - 72px - var(--time, 170px)); }
+  #yearbox header { padding-left: var(--g4); }
+  #yearbox .scroll { padding: var(--g3) var(--g4); }
+  .regs.two { grid-template-columns: 1fr; }
+  .x { width: 40px; height: 40px; }
+
+  /* 对话框 */
+  #about, #fb, #evs { width: calc(100vw - 16px); max-width: none; }
+  #about, #fb { max-height: calc(100dvh - 16px); }
+  #evs { height: calc(100dvh - 16px); }
+  #about .in, #fb .in { padding: var(--g4); }
+  #about h2 { font-size: 30px; }
+  #about .do button, #fb .do > * { height: 44px; }
+  #evs header { flex-wrap: wrap; gap: var(--g2); padding: var(--g3) var(--g4); }
+  #evs h2 { font-size: 24px; }
+  #evsFind { order: 3; width: 100%; height: 44px; font-size: 16px; }
+  #evsNav { flex-wrap: nowrap; overflow-x: auto; padding: 0 var(--g4) var(--g3); scrollbar-width: none; }
+  #evsNav button { flex: none; height: 40px; }
+  #evsList { padding-left: var(--g4); padding-right: var(--g4); }
+  #evsList a { grid-template-columns: 72px 1fr; gap: 0 var(--g5); }
+  #evsList time { font-size: 12px; }
+  #fbText { font-size: 16px; }
+
+  /* 资料栏里的字和按钮 */
+  .head { padding: var(--g2) var(--g4) var(--g3); }
+  .head h1, .head #intro { display: none; }
+  .body { padding: var(--g3) var(--g4) calc(var(--g4) + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+  .back { min-height: 40px; }
+  :is(.goin, .evall) { height: 44px; }
+  .steps button { min-height: 36px; }
+  .panel, .folded .panel { box-shadow: 0 -4px 20px rgba(40, 30, 15, .28); }
+}
+
+/* 竖着拿：资料从下面升起来，盖住时间轴；上面留出一半看图 */
+@media (max-width: 700px) {
+  .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58dvh; border-radius: var(--r5) var(--r5) 0 0; z-index: 3; }
+  #fold { z-index: 4; left: auto; right: var(--g3); top: auto; bottom: calc(58dvh + 8px); display: flex; align-items: center; gap: var(--g2); width: auto; height: 40px; padding: 0 var(--g3); border-radius: var(--r4); font-size: 14px; font-weight: 700; }
+  #fold svg { transform: rotate(-90deg); }
+  .folded #fold { left: auto; right: var(--g2); top: auto; bottom: calc(var(--time, 170px) + 8px); }
+  .folded #fold svg { transform: rotate(90deg); }
+}
+
+/* 横着拿：高度只有四百上下，资料在左，时间轴压到两行 */
+@media (min-width: 701px) and (max-height: 500px) {
+  .panel { top: 0; left: 0; bottom: 0; width: min(340px, 44vw); border-radius: 0 var(--r5) var(--r5) 0; padding-left: env(safe-area-inset-left, 0px); }
+  #fold { top: 50%; left: min(340px, 44vw); height: 56px; width: 28px; }
+  #fold span { display: none; }
+  .folded #fold { top: 50%; }
+  body:not(.folded) #brand { display: none; }
+  .time { left: min(340px, 44vw); }
+  .when { flex-wrap: nowrap; }
+  .when input { flex: 0 0 130px; }
+  .when #tell { flex: 1 1 0; }
+  #pace { height: 40px; }
+  .who { display: none; }
+  .ages { padding-bottom: 2px; }
+  .ages em, .ages :is(.dz1, .dz2)::after { display: none; }
+}

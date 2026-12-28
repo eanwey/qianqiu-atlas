@@ -131,11 +131,13 @@ cells.forEach((c, i) => { c.onclick = e => { if (!e.detail) jump(i); }; });   //
 let grip = null;
 $('ages').addEventListener('pointerdown', e => {
   if (e.button) return;
-  grip = { x: e.clientX, moved: e.target === knob, cell: cells.indexOf(e.target.closest('button')) };
+  grip = { x: e.clientX, moved: e.target === knob, cell: cells.indexOf(e.target.closest('button')), tap: small.matches && e.pointerType === 'touch' && e.target !== knob };
+  if (grip.tap) return;   // 手机上手指划过去是滚动时间轴，点一下才换年份，拖滑块才逐年走
   $('ages').setPointerCapture(e.pointerId);
   e.preventDefault(); knob.focus({ preventScroll: true });
 });
 $('ages').addEventListener('pointermove', e => {
+  if (grip?.tap) { if (Math.abs(e.clientX - grip.x) > 8) grip = null; return; }
   if (!grip || (!grip.moved && Math.abs(e.clientX - grip.x) < 4)) return;
   grip.moved = true; grip.to = e.clientX;
   grip.frame ||= requestAnimationFrame(() => { if (grip?.frame) dragTo(); });   // 每帧最多换一次年份
@@ -144,8 +146,11 @@ function dragTo() {
   grip.frame = 0;
   const y = yearAt(grip.to - $('ages').getBoundingClientRect().left + $('ages').scrollLeft);
   if (y !== year) setYear(y);
+  // 手机上时间轴比屏幕宽：滑块拖到边上，时间轴跟着滚
+  const box = $('ages'), r = box.getBoundingClientRect(), push = grip.to > r.right - 32 ? 6 : grip.to < r.left + 32 ? -6 : 0, was = box.scrollLeft;
+  if (push && small.matches) { box.scrollLeft += push; if (box.scrollLeft !== was) grip.frame = requestAnimationFrame(() => { if (grip?.frame) dragTo(); }); }
 }
-$('ages').addEventListener('pointerup', () => { if (grip?.frame) dragTo(); if (grip && !grip.moved) { if (grip.cell >= 0) jump(grip.cell); else { grip.to = grip.x; dragTo(); } } grip = null; });   // 点名字看这个朝代，点彩带到那一年
+$('ages').addEventListener('pointerup', () => { if (grip?.frame) dragTo(); if (grip && !grip.moved) { if (grip.cell >= 0) jump(grip.cell); else { grip.to = grip.x; dragTo(); } } const tapped = grip?.tap; grip = null; if (tapped) centre(); });   // 点名字看这个朝代，点彩带到那一年
 $('ages').addEventListener('pointercancel', () => { grip = null; });
 knob.addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];

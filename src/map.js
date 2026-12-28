@@ -141,8 +141,10 @@ const at = ([x, y]) => [(x - view.x) * view.k + W / 2, (y - view.y) * view.k + H
 // 资料栏盖住的左边、时间轴盖住的底边，都不算可用画面
 let captionIn;
 let bare = false;   // 只看地图
-const cover = () => $('panel').getBoundingClientRect().right;
-const base = () => bare ? H : $('time').getBoundingClientRect().top;
+// 手机版面（src/phone.css，两处的条件要一样）：竖着拿时资料栏从下面升上来，盖住的是底边；横着拿时在左边
+const small = matchMedia('(max-width: 700px), (max-height: 500px)'), sheet = matchMedia('(max-width: 700px)');
+const cover = () => sheet.matches ? 0 : $('panel').getBoundingClientRect().right;
+const base = () => bare ? H : Math.min($('time').getBoundingClientRect().top, sheet.matches && $('panel').offsetHeight ? $('panel').getBoundingClientRect().top : H);
 
 // 不让画面跑到地形图外面
 // 竖着的窗口（例如手机）比图还高，就让图居中，上下留空
@@ -298,9 +300,9 @@ const whole = (all = true) => {
   let b = era?.frame ? boxOf(realm.states.filter(s => !era.frame.includes(s.name))) : (snapNow?.whole || era?.mass || realm)?.bbox;   // 不用 seen()：它要问 inside()，inside() 又要问这里
   const left = cover(), low = base(), k0 = least0();
   if (all && b && era.loose) for (const g of notYet()) if (g.who === era.one.name || g.who === era.loose) b = [Math.min(b[0], g.at[0] - g.r * 1.2), Math.max(b[1], g.at[0] + g.r * 1.2), Math.min(b[2], g.at[1] - g.r), Math.max(b[3], g.at[1] + g.r)];
-  if (!b || W < 700) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
-  const top = 12, right = 64, pad = 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
-  const k = Math.max(Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h), era?.loose ? W / OUT[2] : 0);   // 再小就露出图边了
+  if (!b) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
+  const top = sheet.matches ? 60 : 12, right = sheet.matches ? 0 : 64, pad = sheet.matches ? 6 : 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
+  const k = Math.max(Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h), W / OUT[2]);   // 再小就露出图边了
   const spare = bare ? 0 : Math.min(150, Math.max(0, (W - left - right - 2 * pad - (b[1] - b[0]) * k) / 2 - 8));   // 左右有空，就往左让一让，别叫图例挡住东边
   return { k, x: (b[0] + b[1]) / 2 - (left - right) / 2 / k + spare / k, y: (b[2] + b[3]) / 2 - (top + low - H) / 2 / k };
 };
@@ -393,7 +395,7 @@ function drawMarks() {
   const { k } = view, { z, W, H, at } = lens(), out = [], taken = [], left = cover() / z, low = base() / z, box = $('map').getBoundingClientRect();
   const free = b => b[0] > left + 2 && b[2] < W - 2 && b[1] > 2 && b[3] < low - 2 && !taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
   const claim = b => free(b) && taken.push(b);
-  for (const el of document.querySelectorAll('.tools .grp, .key, #fold, #unbare')) {
+  for (const el of document.querySelectorAll('.tools .grp, .key, #fold, #unbare, #brand')) {
     const r = el.getBoundingClientRect();
     // 手机上图例在地图外面
     if (r.top < box.bottom) taken.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top].map(v => v / z));
@@ -681,7 +683,7 @@ function target() {
   if (e) { const pts = [e.at, ...(e.steps || []).map(s => s[1]), ...(e.routes || []).flatMap(r => r[1])].map(placeOf2).filter(w => w?.p).map(w => w.p);
     if (pts.length) {   // 有地点被右下角的图例盖住：往左让出图例的宽
       const v = fit(pts, 500), box = document.querySelector('.key').getBoundingClientRect(), hid = pts.some(p => (p[0] - v.x) * v.k + W / 2 > box.left - 24 && (p[1] - v.y) * v.k + H / 2 > box.top - 24);
-      return hid && box.width < W / 3 ? fit([...pts, [Math.max(...pts.map(p => p[0])) + (box.width + 30) / v.k, pts[0][1]]], 500) : v;
+      return hid && box.width && box.width < W / 3 ? fit([...pts, [Math.max(...pts.map(p => p[0])) + (box.width + 30) / v.k, pts[0][1]]], 500) : v;
     } }
   // 没有疆域图的时期，圆点挤在中原：先看圆点所在的一片，名字才写得下
   const pts = era && !realm ? units.flatMap(u => u.main ? [u.main.p] : []) : [];
@@ -760,10 +762,13 @@ function clearPick() { clearTimeout(later); history.replaceState(null, '', era ?
 
 // 进到一个朝代里面：放大到看得见各道，都城留在原处
 $('view').addEventListener('click', e => { if (e.target.closest('#goin')) enter(); });
-function enter() { const c = units.find(capNow)?.main, [px, py] = c ? at(c.p) : [cover() / 2 + W / 2, base() / 2]; fold(false); roamed = true; crossed = 0; go(zoomed(least() * 1.65 / view.k, px, py)); }
+function enter() { const c = units.find(capNow)?.main, [px, py] = c ? at(c.p) : [cover() / 2 + W / 2, base() / 2]; if (!small.matches) fold(false); roamed = true; crossed = 0; go(zoomed(least() * 1.65 / view.k, px, py)); }
 $('in').onclick = () => { roamed = true; go(zoomed(1.6)); };
 $('out').onclick = () => { roamed = true; go(zoomed(1 / 1.6)); };
 $('china').onclick = () => { clearPick(); go(home); };
+// 手机：菜单、图例点开才出来，点图上别处就收起
+for (const [id, name] of [['more', 'menu'], ['keyOpen', 'keyed']]) $(id).onclick = () => { const on = document.body.classList.toggle(name); document.body.classList.remove(name === 'menu' ? 'keyed' : 'menu'); for (const [i, n] of [['more', 'menu'], ['keyOpen', 'keyed']]) $(i).setAttribute('aria-expanded', document.body.classList.contains(n)); if (on) fold(true); drawMarks(); };
+$('map').addEventListener('pointerdown', () => { if (document.body.classList.contains('menu')) $('more').click(); else if (document.body.classList.contains('keyed') && small.matches) $('keyOpen').click(); }, true);
 $('fold').onclick = () => fold(!document.body.classList.contains('folded'));
 // 全屏：先收起资料栏，让地图铺满窗口；浏览器允许的话再真正全屏。退出后恢复原来的样子
 // 只看地图：面板全收起来。没有拖动过的，图也放大到占满；点了图上的名字就把面板放回来，好看介绍
