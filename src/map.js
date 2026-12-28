@@ -58,7 +58,7 @@ function asOne(R, name, color) {
 const REALMS = () => ({
   donghan: typeof REALM === 'undefined' ? null : oneHue(REALM, '#c8553d', ['西域']),
   xihan: typeof REALM_XIHAN === 'undefined' ? null : oneHue(REALM_XIHAN, '#c8553d', ['西域']),
-  xin: typeof REALM_XIHAN === 'undefined' ? null : asOne(REALM_XIHAN, '新', '#8fb86a'),
+  xin: typeof REALM_XIHAN === 'undefined' ? null : (R => ({ ...R, states: R.states.map(s => s.name === '西域' ? { ...s, color: mix('#8fb86a', '#fff', 52) } : s) }))(asOne(REALM_XIHAN, '新', '#8fb86a')),
   qin: typeof REALM_QIN === 'undefined' ? null : oneHue({ ...REALM_QIN, base: REALM_QIN.states[0], states: REALM_QIN.states.slice(1) }, REALM_QIN.states[0].color),   // 第一片是整个秦，后面是各郡（tools/map/qinjun.py）
   sanguo: typeof REALM_SANGUO === 'undefined' ? null : REALM_SANGUO,
   xijin: typeof REALM_XIJIN === 'undefined' ? null : oneHue(REALM_XIJIN, '#7568b8'),
@@ -208,8 +208,8 @@ const called = n => era.one && (n === era.one.name || n === era.loose) ? n.repla
 function powersNow() {
   if (!era || !realm || era.relics) return [];
   const got = new Map(), add = (n, c) => c && !got.has(n) && got.set(n, c), f = notYet().filter(g => g.who && g.color), split = scattered();
-  if (era.one) { if (!f.length) return []; if (!split || scat[2].length) add(oneName(), era.one.color); }
-  else for (const s of realm.states) { const h = gone(s.name, year) ? heirOf(s.name, year) : s.name; if (h) add(h, colorIn(h)); }
+  if (era.one) { if (!f.length) return []; if (!split || scat[2].length) add(oneName(), oneColor()); }
+  else for (const s of realm.states) { const h = gone(s.name, year) ? heirOf(s.name, year) : s.name; if (h && (!holdOf(h) || h === s.name || f.some(g => g.who === h))) add(h, colorIn(h)); }   // 接手的那一家这一年已经改了国号（蒙古、元）：不写旧名
   for (const g of [...f].sort((a, b) => b.r - a.r)) add(called(g.who), g.color);
   return [...got].map(([n, c]) => [n, c, units.find(u => u.name === n && !u.of)?.id || groups.find(g => g.name === n)?.id || (noteOf(n) ? noteId(n) : n === (era.one && oneName()) && noteOf(era.one.name) ? noteId(era.one.name) : era.loose && n === called(era.loose) ? noteId(era.loose) : '')]);
 }   // 隋：九州只是《隋书》的排法，不是官府，走近了也不分片，仍写朝代的名字
@@ -241,7 +241,7 @@ function drawRealm(k, realm = seen()) {
   ctx.save();
   if (later.length) { const keep = new Path2D(); keep.rect(-1e5, -1e5, 2e5, 2e5); for (const g of later) keep.addPath(g.path); ctx.clip(keep, 'evenodd'); }
   for (const s of realm.states) {
-    const heir = heirOf(s.name, year), color = heir === s.name ? s.color : heir && colorIn(heir);   // 这一年还没有或已经亡了的国：涂接手的那一国的颜色；出处没有写归了谁的，画灰斜线
+    const heir = heirOf(s.name, year), color = heir === s.name ? era.one && s.name === era.one.name ? oneColor() : s.color : heir && colorIn(heir);   // 这一年还没有或已经亡了的国：涂接手的那一国的颜色；出处没有写归了谁的，画灰斜线
     ctx.fillStyle = color || hatch(k);
     if (realm.rough) {   // 只知道大概范围：不画界线，边缘分六层向外淡出（一般 90 公里，楚汉 30 公里）
       const a = (pale() ? .6 : show.base === 'sat' ? .34 : .4);
@@ -386,7 +386,7 @@ const CAP = 'M-7-7H7V7H-7Z M-4.2-4.2V4.2H4.2V-4.2Z M-2-2H2V2H-2Z', capMark = (x,
 const chief = u => !(era.caps || era.tint || era.capZhou && !era.chief) || !!era.chief?.includes(stateOf(u));   // 这个时期为首的都城（红）
 const tintOf = u => chief(u) || !realm ? '' : notYet().find(g => g.who === stateOf(u))?.color || (realm.states.find(s => s.name === stateOf(u)) || (realm.rough || isIslet(u) ? null : homeOf(u)))?.color || '';   // 这个国在图上的颜色；没画范围的国没有颜色，方框是深色
 // 统一的朝代这一年叫什么（唐在 690—705 年叫周）
-const oneName = () => era.one.alt?.find(([a, b]) => a <= year && year <= b)?.[2] || era.one.name;
+const altNow = () => era.one.alt?.find(([a, b]) => a <= year && year <= b), oneName = () => altNow()?.[2] || era.one.name, oneColor = () => altNow()?.[3] || era.one.color;   // 换了朝廷的另有颜色（更始不是新朝）；武周还是唐的朝廷，颜色不换
 // 记在时期上的都城（京城洛阳……）点开看什么：治所就在那里的郡；没有这样的郡就看朝代简介
 const capHref = c => { const near = units.filter(u => u.main).map(u => [Math.hypot(u.main.p[0] - c.p[0], u.main.p[1] - c.p[1]), u]).sort((a, b) => a[0] - b[0])[0]; return near && near[0] < 25 ? near[1].id : era.one && noteOf(era.one.name) ? noteId(era.one.name) : ''; };
 function drawMarks() {

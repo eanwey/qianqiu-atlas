@@ -87,12 +87,12 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
 {
   const { GAINS, PARTS } = new Function(['gains', 'parts'].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();
   for (const [id, list] of Object.entries(HOLDS)) {
-    const p = PERIODS.find(p => p.era === id);
+    const p = PERIODS.find(p => p.era === id), last = Math.max(p.to, ...(ERAS[id].one?.alt || []).map(x => x[1]));   // 新到 23 年，24 年是更始，也用这张图
     for (const h0 of list) for (const h of h0.maps ? Object.entries(h0.maps).map(([snap, areas]) => ({ ...h0, snap: +snap, areas })) : [h0]) {
       const name = `占地 ${id} ${h.who || h.areas[0][2]}`;
       need(!h.who || h.say && GRADES.includes(h.grade), `${name}：没有说明或等级`);
       need(h.ev?.length, `${name}：没有引文`); addEvidence(name, h.ev);
-      for (const [a, b, units] of h.areas) need((a === null || a >= p.from) && b > (a ?? p.from) && (b <= p.to + 1 || b === 9999) && units.length, `${name} ${a}—${b}：年份不对`);
+      for (const [a, b, units] of h.areas) need((a === null || a >= p.from) && b > (a ?? p.from) && (b <= last + 1 || b === 9999) && units.length, `${name} ${a}—${b}：年份不对`);
       need(!h.snap || ERAS[id].snaps?.some(s => s.at === h.snap), `${name}：没有 ${h.snap} 年的图`);
       if (id === 'yuangu') need(h.where && h.y?.[0] < h.y?.[1] && (h.areas[0][0] ?? h.y[0]) === h.y[0] && (h.areas[0][1] === h.y[1] || h.areas[0][1] === 9999 && h.y[1] > p.to), `${name}：起止年或地区不对`);
       need(!h.who || list.filter(x => x.who === h.who).length === 1, `${name}：同一家写了两遍`);
