@@ -19,7 +19,7 @@ from split import split
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 时期、所照的那张图、写进去的键、每个单位归哪一片
 ERA, AT, KEY, PART = ('sui', '609', '609z', 'u.zhou') if sys.argv[2:] == ['sui'] else ('tang', '813', '813z', 'u.at&&u.at[813]')
-DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
+DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"?]+)[^"]*"/g)].map(m=>m[1]);
 const X=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
 console.log(JSON.stringify(X.ERAS.%s.units.filter(u=>!u.cap&&(%s)&&u.now.spots[0]&&u.now.spots[0].lon!==undefined).map(u=>[u.id,%s,u.now.spots[0].lon,u.now.spots[0].lat])))""" % (ERA, PART, PART)
 units = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)

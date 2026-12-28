@@ -17,7 +17,7 @@ from split import split
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAME = {'洞庭郡': '黔中郡'}   # 治所同在临沅，分不开
 ALSO = {'京兆尹': '内史', '左冯翊': '内史', '右扶风': '内史', '日南郡': '象郡'}   # 《汉书·地理志》：“故秦內史”“故秦象郡”
-DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
+DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"?]+)[^"]*"/g)].map(m=>m[1]);
 const {ERAS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
 console.log(JSON.stringify(['qin','xihan'].map(id=>ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return [u.name,s.lon,s.lat]}))))"""
 qin, han = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)

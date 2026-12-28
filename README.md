@@ -235,6 +235,7 @@ git clone https://github.com/eanwey/qianqiu-atlas.git
 | `timeline.js` | 时间轴 |
 | `reign.js` | 这一年谁在位、用什么年号；改年份 |
 | `search.js` | 搜索、简繁按钮 |
+| `phone.js`、`phone.css` | 手机和竖着拿的平板：版面，资料栏的拖动 |
 | `start.js` | 开始运行：第一次画图，手机上的排版，载入其余的文件 |
 | `site.js`、`site.css` | 网站介绍、仓库入口、全站搜索、时间播放 |
 | `style.css` | 地图和资料栏的样式 |

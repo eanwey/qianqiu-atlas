@@ -40,7 +40,7 @@ function language() {
 const wenFiles = {};
 function wenLoad() {
   for (const f of ['rules', ...(era && WENYAN_ERAS.includes(era.id) ? [era.id] : [])]) if (!wenFiles[f]) {
-    wenFiles[f] = true; const s = document.createElement('script'); s.src = `data/text/wenyan/${f}.js`; s.async = false; s.onload = () => wen && showPanel(); document.head.append(s);
+    wenFiles[f] = true; const s = document.createElement('script'); s.src = `data/text/wenyan/${f}.js` + VER; s.async = false; s.onload = () => wen && showPanel(); document.head.append(s);
   }
 }
 const wenNote = () => `<p class="note plain wen">${era && WENYAN_ERAS.includes(era.id) ? '文言是 AI 写的，还没有请懂文言的人看过。只换了本站自己写的话，古书引文没有动；还没有译的句子仍是白话。' : '这个时期还没有文言，先显示白话。'}</p>`;

@@ -1,7 +1,7 @@
 // 第二遍补今地：隋朝的治所县，和《旧唐书·地理志》里某个州排在第一的县同名的，沿用本站唐朝那一条查到的今地。
 // 在仓库根目录运行：node tools/sui/more.cjs      只填还空着的行，写回 data/periods/suijun.js
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..'), file = path.join(root, 'data', 'periods', 'suijun.js');
-const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
+const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/"data\/([^"?]+)[^"]*"/g)].map(m => m[1]);
 const { ERAS, SOURCES, SUI_JUN, TANG_ZHOU } = new Function(files.map(f => fs.readFileSync(path.join(root, 'data', f), 'utf8')).join('\n') + '\nreturn { ERAS, SOURCES, SUI_JUN, TANG_ZHOU };')();
 // 人逐条看过以后不要的：唐朝那一条的原话自己说隋朝的治所在别处
 const DROP = { '庐陵郡': '词条说隋朝的庐陵县在今吉水县东北，唐朝永淳元年才移到今吉安' };

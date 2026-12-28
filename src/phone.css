@@ -98,9 +98,15 @@
 
 /* 竖着拿：资料从下面升起来，盖住时间轴；上面留出一半看图 */
 @media (orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px) {
-  .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58dvh; border-radius: var(--r5) var(--r5) 0 0; z-index: 3; }
-  #fold { z-index: 4; left: auto; right: var(--g3); top: auto; bottom: calc(58dvh + 8px); display: flex; align-items: center; gap: var(--g2); width: auto; height: 40px; padding: 0 var(--g3); border-radius: var(--r4); font-size: 14px; font-weight: 700; }
+  .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet, 58dvh); max-height: calc(100dvh - 64px); border-radius: var(--r5) var(--r5) 0 0; z-index: 3; }
+  #fold { z-index: 4; left: auto; right: var(--g4); top: auto; bottom: calc(var(--sheet, 58dvh) - 68px); display: flex; align-items: center; gap: var(--g2); width: auto; height: 40px; padding: 0 var(--g3); border-radius: var(--r4); font-size: 14px; font-weight: 700; }
   #fold svg { transform: rotate(-90deg); }
+  body:not(.folded) #fold { height: 44px; border: 1px solid var(--edge); border-radius: var(--r3); box-shadow: none; }   /* 打开时“收起”就在搜索框右边，跟着面板走 */
+  .head { position: relative; padding-top: 24px; padding-right: 116px; border-top-width: 3px; touch-action: none; }
+  .head::before { content: ""; position: absolute; left: calc(50% - 22px); top: 8px; width: 44px; height: 5px; border-radius: 3px; background: #b9ae9b; }   /* 把手：告诉人这里能拖 */
+  .panel.snap { transition: height .22s ease-out; }
+  #fold.snap { transition: bottom .22s ease-out; }
+  html, body, body.pale, body.sat { background: var(--page); }   /* 屏幕最底下手势条后面的颜色，和面板接上 */
   .folded #fold { left: auto; right: var(--g2); top: auto; bottom: calc(var(--time, 170px) + 8px); }
   .folded #fold svg { transform: rotate(90deg); }
 }
@@ -124,8 +130,8 @@
 
 /* 竖着拿的平板：宽，资料矮一点，名单排两列 */
 @media (orientation: portrait) and (min-width: 701px) and (max-width: 1024px) {
-  .panel { height: 46dvh; }
-  #fold { bottom: calc(46dvh + 8px); }
+  .panel { height: var(--sheet, 46dvh); }
+  body:not(.folded) #fold { bottom: calc(var(--sheet, 46dvh) - 68px); }
   .body { padding-left: var(--g5); padding-right: var(--g5); }
   #view > .rows > li:first-child a:has(ruby) { padding-top: calc(var(--g3) + 3px) !important; }   /* 两列的第一排对齐 */
   #view > .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--g5); }

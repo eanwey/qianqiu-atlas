@@ -21,7 +21,7 @@ function fetchEra(id, then) {
   if (!loaded || !HEAVY[id] || fetching[id]) return;
   fetching[id] = true;
   let left = HEAVY[id].length;
-  for (const src of HEAVY[id]) { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = s.onerror = () => { if (!--left && ERAS[id]) { const t = wait; wait = null; t?.(); } }; document.head.append(s); }
+  for (const src of HEAVY[id]) { const s = document.createElement('script'); s.src = src + VER; s.async = false; s.onload = s.onerror = () => { if (!--left && ERAS[id]) { const t = wait; wait = null; t?.(); } }; document.head.append(s); }
 }
 // 第一幅图的底图到了，再载入其余的资料（index.html 里的 LATER）：一起下载，按次序执行，都到了就补上
 function arrived() {
@@ -53,5 +53,5 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--time', $(
 base0().img.decode().catch(() => {}).then(() => {
   let left = LATER.length;
   if (!left) arrived();
-  for (const src of LATER) { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = s.onerror = () => { if (!--left) arrived(); }; document.head.append(s); }
+  for (const src of LATER) { const s = document.createElement('script'); s.src = src + VER; s.async = false; s.onload = s.onerror = () => { if (!--left) arrived(); }; document.head.append(s); }
 });

@@ -7,7 +7,7 @@ const PICK = `原州|废平凉郡复置原州|固原市 会州|治所在会宁�
 const SAME = { 徐州: ['pengcheng', '东汉', '彭城国'], 荆州: ['nan', '东汉', '南郡'], 苏州: ['xj-wu', '西晋', '吴郡'] };
 const { S } = require(path.join(dir, 'grep.cjs')), N = JSON.parse(fs.readFileSync(path.join(dir, 'now.json'), 'utf8')), T = G.load(path.join(root, 'map/realm/tang.js'), '640');
 const file = path.join(root, 'data/periods/tangzhou.js'), nl = fs.readFileSync(file, 'utf8').includes('\r\n') ? '\r\n' : '\n', lines = fs.readFileSync(file, 'utf8').split(nl), far = [], bad = [];
-const f = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]).filter(x => x !== 'text/fanti.js' && !x.startsWith('text/pinyin'));
+const f = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/"data\/([^"?]+)[^"]*"/g)].map(m => m[1]).filter(x => x !== 'text/fanti.js' && !x.startsWith('text/pinyin'));
 const X = new Function(f.map(x => fs.readFileSync(path.join(root, 'data', x), 'utf8')).join('\n') + '\nreturn {ERAS}')();
 let n = 0;
 const put = (name0, make) => { const [name, seat] = name0.split(':');   // 同名的州用“州名:第一个县”分开

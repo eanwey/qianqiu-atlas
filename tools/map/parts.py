@@ -19,7 +19,7 @@ from split import HERE, pts, split
 # 新朝没有分州的名单，直接分到郡；疆域用西汉的
 JOBS = [('xin', None, ['新'], 'jun'), ('sanguo', None, ['魏', '蜀', '吴'], 'zhou'), ('nanbeichao', '471', ['宋'], 'of'), ('nanbeichao', '488', ['齐'], 'of'), ('beisong', None, ['北宋', '辽'], 'of'), ('nansong', None, ['南宋', '金'], 'of')]
 ONLY = sys.argv[2:]   # 只重做哪几个时期
-DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
+DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"?]+)[^"]*"/g)].map(m=>m[1]);
 const {ERAS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
 console.log(JSON.stringify(Object.fromEntries(['xin','sanguo','nanbeichao','beisong','nansong'].map(id=>{const name=Object.fromEntries(ERAS[id].units.map(u=>[u.id,u.name]));
 return [id,ERAS[id].units.filter(u=>u.of||id==='xin').map(u=>{const s=(u.now.spots||[]).find(s=>s.atlas)||(u.now.spots||[])[0];return id==='xin'?['新',u.name,s&&s.lon,s&&s.lat]:[id==='sanguo'||id==='beisong'||id==='nansong'?u.zhou:name[u.of],u.sub||name[u.of],s&&s.lon,s&&s.lat]})]}))))"""

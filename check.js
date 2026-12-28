@@ -3,7 +3,8 @@
 const fs = require('fs'), path = require('path');
 
 // 照网页里的次序读：后面的时期会用到前面的
-const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"]+)"/g)].map(m => m[1]);
+if (!require('./tools/stamp.cjs').ok()) console.log('提醒：改过文件，推送以前要跑 node tools/stamp.cjs，不然访客会新旧混用');
+const files = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/"data\/([^"?]+)[^"]*"/g)].map(m => m[1]);
 const { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES, HOLDS } = new Function(
   files.map(f => fs.readFileSync(path.join(__dirname, 'data', f), 'utf8')).join('\n') + '\nreturn { SIMPLE, SOURCES, PERIODS, ERAS, PINYIN, PINYIN_EV, PINYIN_UNSURE, REGIMES, XIA_KINGS, FIRST_ERA, PORTRAITS, EMBLEMS, MORE, BENJI, AROUND, EVENTS, MOVES, HOLDS };')();
 

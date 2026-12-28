@@ -144,7 +144,7 @@ let bare = false;   // 只看地图
 // 手机和竖着拿的平板另有版面（src/phone.css，两处的条件要一样）：竖着拿时资料栏从下面升上来，盖住的是底边；手机横着拿时在左边
 const sheet = matchMedia('(orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px)'), small = matchMedia('(orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px), (orientation: landscape) and (max-height: 500px)');
 const cover = () => sheet.matches ? 0 : $('panel').getBoundingClientRect().right;
-const base = () => bare ? H : Math.min($('time').getBoundingClientRect().top, sheet.matches && $('panel').offsetHeight ? $('panel').getBoundingClientRect().top : H);
+const base = () => bare ? H : Math.min($('time').getBoundingClientRect().top, sheet.matches && $('panel').offsetHeight ? Math.max(H * .42, $('panel').getBoundingClientRect().top) : H);   // 资料展开到满屏时，图仍按半屏排，别缩成一点
 
 // 不让画面跑到地形图外面
 // 竖着的窗口（例如手机）比图还高，就让图居中，上下留空

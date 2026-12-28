@@ -14,7 +14,7 @@ from shapely.ops import unary_union
 from proj import fwd
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"]+)"/g)].map(m=>m[1]);
+DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"?]+)[^"]*"/g)].map(m=>m[1]);
 const X=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS}')();
 const at=u=>[u.now.spots[0].lon,u.now.spots[0].lat];
 console.log(JSON.stringify({qin:Object.fromEntries(X.ERAS.qin.units.filter(u=>u.now.spots[0]).map(u=>[u.name,at(u)])),rows:X.ERAS.chuhan.extent.rows}))"""
