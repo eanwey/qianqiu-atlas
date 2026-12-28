@@ -45,7 +45,7 @@ Object.assign(SOURCES, {
   const WHY = { 兀剌海路: '兀剌海城在哪里，今人的说法不一：维基百科“兀剌海路”词条说在河套北边的新忽热古城，那里落在图集所画的中书省，离甘肃行省一百多公里。没有定论，所以没有画圆点。', 宁昌路: '维基百科“宁昌路”词条说它在法库、彰武之间，那里落在图集所画的辽阳行省，和《元史》写的中书省不合，所以没有画圆点。' };
   const kindOf = n => /路(总管府|军民.*)?$/.test(n) ? '路' : /府$/.test(n) ? '府' : /州$/.test(n) ? '州' : /军$/.test(n) ? '军' : '安抚司、长官司一类';
   const YL = YUAN_ZHOU.rows.map(([id, s, name, trad, v, hu, kou, xian, seat, seatT, text, past, sq, at]) => {
-    const src = 'ys' + v, Z = sheng[s], names = NAMES[name], more = MORE_EV[name], full = [...new Set(text)].join('……'), nums = text.slice(1).filter(t => /^戶|^領/.test(t)).join('……'), [spot, why] = WHY[name] ? [0, WHY[name]] : [at, ''];
+    const src = 'ys' + v, Z = sheng[s], names = NAMES[name], more = MORE_EV[name], full = text.filter((t, i) => !i || !text[0].includes(t)).join('……'), nums = text.slice(1).filter(t => /^戶|^領/.test(t)).join('……'), [spot, why] = WHY[name] ? [0, WHY[name]] : [at, ''];
     return {
       id, zhou: Z[0], name, trad, names: names || undefined, src, text: full, nText: nums || undefined, n: [null, /^領|……領/.test(nums) ? xian : null, hu, kou],
       origin: `${Z[0]}的${kindOf(name)}。${names ? `先后叫${names.map(([y, n], i) => i ? `${n}（${y} 年起）` : n).join('、')}。` : ''}${more ? more[0] : ''}${hu ? '户口是《元史》记的。' : ''}`,
