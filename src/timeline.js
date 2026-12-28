@@ -59,7 +59,7 @@ function showTip(d) {
   tip.style.left = Math.min(time.width - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - time.left - tip.offsetWidth / 2)) + 'px';
   tip.style.bottom = time.bottom - r.top + 4 + 'px';
 }
-const centre = () => { if (small.matches && !grip) $('ages').scrollLeft = placeOf(year) - $('ages').clientWidth / 2; };   // 手机上时间轴比屏幕宽：滑块留在中间
+const centre = () => { if (!grip) $('ages').scrollLeft = placeOf(year) - $('ages').clientWidth / 2; };   // 手机、平板上时间轴比屏幕宽：滑块留在中间
 function mark(y) {
   year = y;
   const p = periodOf(y), next = PERIODS[PERIODS.indexOf(p) + 1], drawn = snapOf(ERAS[p.era], y) || ERAS[p.era];

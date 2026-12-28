@@ -141,8 +141,8 @@ const at = ([x, y]) => [(x - view.x) * view.k + W / 2, (y - view.y) * view.k + H
 // 资料栏盖住的左边、时间轴盖住的底边，都不算可用画面
 let captionIn;
 let bare = false;   // 只看地图
-// 手机版面（src/phone.css，两处的条件要一样）：竖着拿时资料栏从下面升上来，盖住的是底边；横着拿时在左边
-const small = matchMedia('(max-width: 700px), (max-height: 500px)'), sheet = matchMedia('(max-width: 700px)');
+// 手机和竖着拿的平板另有版面（src/phone.css，两处的条件要一样）：竖着拿时资料栏从下面升上来，盖住的是底边；手机横着拿时在左边
+const sheet = matchMedia('(orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px)'), small = matchMedia('(orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px), (orientation: landscape) and (max-height: 500px)');
 const cover = () => sheet.matches ? 0 : $('panel').getBoundingClientRect().right;
 const base = () => bare ? H : Math.min($('time').getBoundingClientRect().top, sheet.matches && $('panel').offsetHeight ? $('panel').getBoundingClientRect().top : H);
 
@@ -767,8 +767,10 @@ $('in').onclick = () => { roamed = true; go(zoomed(1.6)); };
 $('out').onclick = () => { roamed = true; go(zoomed(1 / 1.6)); };
 $('china').onclick = () => { clearPick(); go(home); };
 // 手机：菜单、图例点开才出来，点图上别处就收起
-for (const [id, name] of [['more', 'menu'], ['keyOpen', 'keyed']]) $(id).onclick = () => { const on = document.body.classList.toggle(name); document.body.classList.remove(name === 'menu' ? 'keyed' : 'menu'); for (const [i, n] of [['more', 'menu'], ['keyOpen', 'keyed']]) $(i).setAttribute('aria-expanded', document.body.classList.contains(n)); if (on) fold(true); drawMarks(); };
-$('map').addEventListener('pointerdown', () => { if (document.body.classList.contains('menu')) $('more').click(); else if (document.body.classList.contains('keyed') && small.matches) $('keyOpen').click(); }, true);
+for (const [id, name] of [['more', 'menu'], ['keyOpen', 'keyed']]) $(id).onclick = () => { const on = document.body.classList.toggle(name); document.body.classList.remove(name === 'menu' ? 'keyed' : 'menu'); for (const [i, n] of [['more', 'menu'], ['keyOpen', 'keyed']]) $(i).setAttribute('aria-expanded', document.body.classList.contains(n)); if (on && small.matches) fold(true); drawMarks(); };
+let shutting = false;   // 这一下只是收起菜单、图例，不算点了图上的东西
+$('map').addEventListener('pointerdown', () => { const b = document.body.classList.contains('menu') ? $('more') : document.body.classList.contains('keyed') ? $('keyOpen') : null; if (shutting = !!b?.offsetHeight) b.click(); }, true);
+$('map').addEventListener('click', e => { if (shutting) { shutting = false; e.preventDefault(); e.stopPropagation(); } }, true);
 $('fold').onclick = () => fold(!document.body.classList.contains('folded'));
 // 全屏：先收起资料栏，让地图铺满窗口；浏览器允许的话再真正全屏。退出后恢复原来的样子
 // 只看地图：面板全收起来。没有拖动过的，图也放大到占满；点了图上的名字就把面板放回来，好看介绍

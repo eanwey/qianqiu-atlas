@@ -1,8 +1,8 @@
-/* 手机的版面。竖着拿：地图铺满，上面是名字和菜单，下面是时间轴，资料从时间轴上面升起来；横着拿：资料在左边，时间轴压矮。
+/* 手机和竖着拿的平板。竖着拿：地图铺满，上面是名字和菜单，下面是时间轴，资料从时间轴上面升起来；手机横着拿：资料在左边，时间轴压矮。平板横着拿用电脑的版面，只把能按的加大（最后一段）。
    条件和 src/map.js 里的 small、sheet 要一样。能点的都不小于 40 像素高 */
 .ph { display: none; }
 
-@media (max-width: 700px), (max-height: 500px) {
+@media (orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px), (orientation: landscape) and (max-height: 500px) {
   .ph { display: revert; }
   .map, .panel { --safe: env(safe-area-inset-bottom, 0px); }
 
@@ -97,7 +97,7 @@
 }
 
 /* 竖着拿：资料从下面升起来，盖住时间轴；上面留出一半看图 */
-@media (max-width: 700px) {
+@media (orientation: portrait) and (max-width: 1024px), (max-width: 700px) and (min-height: 501px) {
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58dvh; border-radius: var(--r5) var(--r5) 0 0; z-index: 3; }
   #fold { z-index: 4; left: auto; right: var(--g3); top: auto; bottom: calc(58dvh + 8px); display: flex; align-items: center; gap: var(--g2); width: auto; height: 40px; padding: 0 var(--g3); border-radius: var(--r4); font-size: 14px; font-weight: 700; }
   #fold svg { transform: rotate(-90deg); }
@@ -106,7 +106,7 @@
 }
 
 /* 横着拿：高度只有四百上下，资料在左，时间轴压到两行 */
-@media (min-width: 701px) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) {
   .panel { top: 0; left: 0; bottom: 0; width: min(340px, 44vw); border-radius: 0 var(--r5) var(--r5) 0; padding-left: env(safe-area-inset-left, 0px); }
   #fold { top: 50%; left: min(340px, 44vw); height: 56px; width: 28px; }
   #fold span { display: none; }
@@ -120,4 +120,43 @@
   .who { display: none; }
   .ages { padding-bottom: 2px; }
   .ages em, .ages :is(.dz1, .dz2)::after { display: none; }
+}
+
+/* 竖着拿的平板：宽，资料矮一点，名单排两列 */
+@media (orientation: portrait) and (min-width: 701px) and (max-width: 1024px) {
+  .panel { height: 46dvh; }
+  #fold { bottom: calc(46dvh + 8px); }
+  .body { padding-left: var(--g5); padding-right: var(--g5); }
+  #view > .rows > li:first-child a:has(ruby) { padding-top: calc(var(--g3) + 3px) !important; }   /* 两列的第一排对齐 */
+  #view > .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--g5); }
+  .regs.two { grid-template-columns: 1fr 1fr; }
+  #about, #fb { width: min(640px, calc(100vw - 32px)); }
+}
+
+/* 横着拿的平板：电脑的版面，按钮加大 */
+@media (pointer: coarse) and (min-height: 501px) {
+  .ages { touch-action: pan-x; }
+  #knob { touch-action: none; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-height: 501px) {
+  .panel { width: 340px; }
+  #fold { left: 356px; width: 32px; height: 56px; }
+  .time { left: 372px; }
+  .when button { width: 40px; height: 40px; }
+  .when input, #pace { height: 40px; font-size: 16px; }
+  .when input { width: 128px; }
+  #who { height: 40px; }
+  .tools .row > .grp, .tools #zi, .tools #mapOnly, .tools #full, .music button { height: 44px; }
+  #zi { align-items: center; }
+  #zi span { width: 34px; line-height: 36px; }
+  .zoom button { width: 48px; height: 48px; }
+  #full { display: none; }
+  /* 图例点开才出来，不挡沿海 */
+  #keyOpen { display: block; font-size: 13px; font-weight: 700; }
+  .key { display: none; }
+  .keyed .key { display: block; z-index: 2; }
+  .keyed #keyOpen { background: #ece6da; }
+  .x { width: 44px; height: 44px; }
+  .ages button { min-width: 44px; }
+  .ages::before { right: auto; width: max(100%, 1079px); }   /* 24 格，每格 44，中间隔 1 */
 }
