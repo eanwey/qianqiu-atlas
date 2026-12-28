@@ -73,6 +73,7 @@ const REALMS = () => ({
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   beisong: typeof REALM_BEISONG === 'undefined' ? null : REALM_BEISONG,
   nansong: typeof REALM_NANSONG === 'undefined' ? null : REALM_NANSONG,
+  yuan: typeof REALM_YUAN === 'undefined' ? null : oneHue(REALM_YUAN, '#4aa598'),
   ...(typeof REALM_EARLY === 'undefined' ? {} : REALM_EARLY),
   yuangu: typeof GAINS === 'undefined' ? null : { edges: [['', [project({ lon: 97, lat: 38 }), project({ lon: 118.5, lat: 24.5 }), project({ lon: 124, lat: 45.5 })].flat().map((v, i, a) => Math.round((v - (a[i - 2] ?? 0)) * 10))]], states: [], rough: true, fade: 60 },   // 远古没有底：各考古文化都在 gains.js 里，按年份画
 });
@@ -157,9 +158,9 @@ const density = () => Math.min(2, (devicePixelRatio || 1) * Math.min(1, window.v
 const most = () => show.base === 'sat' ? 6 / Math.max(1, density()) : 9;
 function clamp(v) {
   // 特别宽的窗口：往里收一点，不露出外围底图的边
-  const inOut = (v, a, size, view) => size * k < view ? v : Math.min(a + size - view / 2 / k, Math.max(a + view / 2 / k, v));
+  const inOut = (v, a, size, view, seen = view) => size * k < seen ? v : Math.min(a + size - (seen - view / 2) / k, Math.max(a + view / 2 / k, v));   // seen：底下被时间轴盖住的不算（手机）
   const [x, y, w, h] = BOX, k = Math.min(most(), Math.max(least(), v.k)), hold = (v, a, size, view, before, after) => { const lo = a + (view / 2 - before) / k, hi = a + size - (view / 2 - after) / k; return Math.min(Math.max(lo, hi), Math.max(Math.min(lo, hi), v)); };   // 图比窗口大：不露出图外（左栏和时间轴底下可以露，那里本来就看不见）；图比窗口小：整张图留在窗口里
-  return { k, x: inOut(hold(v.x, x, w, W, cover(), 0), OUT[0], OUT[2], W), y: inOut(hold(v.y, y, h, H, 0, H - base()), OUT[1], OUT[3], H) };
+  return { k, x: inOut(hold(v.x, x, w, W, cover(), 0), OUT[0], OUT[2], W), y: inOut(hold(v.y, y, h, H, 0, H - base()), OUT[1], OUT[3], H, sheet.matches ? base() : H) };
 }
 function fit(pts, minSpan) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), left = cover(), low = base();
@@ -430,7 +431,7 @@ function drawMarks() {
     if (!open.length && s.r * k / z > 180) for (const b of [.5, .4, .6, .3, .7, .2, .8]) for (const a of [.5, .4, .6, .3, .7, .2, .8]) { const x = left + (W - left) * a, y = low * b, c = [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]; if (free(c[2]) && [[x, y], [c[2][0], y], [c[2][2], y]].every(([u, v]) => probe.isPointInPath(s0.path, (u * z - W * z / 2) / k + view.x, (v * z - H * z / 2) / k + view.y, 'evenodd'))) open.push(c); }
     if (future.length && s0.name === era.one?.name && scattered() && !scat[2].length) continue;   // 四分五裂，地方都有主了：不写朝代的名字
     if (s0.name === era.one?.name && scattered()) for (const u of scat[2]) { const [x, y] = at(u.main.p); for (const d of [0, -26, 26]) { const c = [x, y + d, [x - w / 2, y + d - h / 2, x + w / 2, y + d + h / 2]]; if (free(c[2])) open.push(c); } }   // 剩下的地方零散：在那几个郡旁边找
-    if (future.length) { const mine = ([x, y]) => { const q = [(x * z - W * z / 2) / k + view.x, (y * z - H * z / 2) / k + view.y]; return probe.isPointInPath(s0.path, ...q, 'evenodd') && !future.some(g => probe.isPointInPath(g.path, ...q, 'evenodd')); }; for (let i = open.length; i--;) if (!mine(open[i])) open.splice(i, 1); }   // 别家占着的地方不写它的名字，挪到自己还有的地方
+    if (future.length) { const mine = ([x, y]) => { const q = [(x * z - W * z / 2) / k + view.x, (y * z - H * z / 2) / k + view.y]; return probe.isPointInPath(s0.path, ...q, 'evenodd') && !future.some(g => probe.isPointInPath(g.path, ...q, 'evenodd')); }; for (let i = open.length; i--;) if (!mine(open[i])) open.splice(i, 1); const clear = open.filter(({ 2: b }) => [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(mine)); if (clear.length) open.splice(0, open.length, ...clear); }   // 别家占着的地方不写它的名字，挪到自己还有的地方；整个名字都在自己地方里的优先
     const press = b => dots.filter(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]).length, off = c => Math.hypot(c[0] - x0, c[1] - y0) / Math.max(1, s.r * k / z) + press(c[2]) * .3;
     const spot = open.filter(c => !hits(c[2], caps)).sort((a, b) => off(a) - off(b))[0];   // 离正中越近越好，压着一个圆点等于挪开三成   // 先找不压圆点的地方；压着都城就不写，国名写在都城旁边
     if (!spot) continue;

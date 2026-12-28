@@ -203,7 +203,7 @@ for (const era of Object.values(ERAS)) {
     if (u.tag?.startsWith('原')) need(u.text.includes('莽曰' + u.trad), `${name}：原文里没有这个新名`);
     for (const s of now.spots) {
       addEvidence(`${name} ${s.place}`, s.ev);
-      need(s.lon === undefined || (s.wd && s.lon > 73 && s.lon < 130 && s.lat > 15 && s.lat < 47), `${name} ${s.place}：坐标不对`);
+      need(s.lon === undefined || (s.wd && s.lon > 73 && s.lon < 130 && s.lat > 15 && s.lat < 48), `${name} ${s.place}：坐标不对`);
     }
     if (u.n.every(v => v === null)) continue;   // 秦和楚汉没有留下数字
     const numbered = u.nText ?? u.text, read = re => { const m = numbered.match(re); return m ? toNumber(m[1]) : null; };   // nText：原文里有两套数字时，写明页面用的是哪一句
@@ -221,7 +221,7 @@ for (const era of Object.values(ERAS)) {
     need(!p.cheng || cheng === p.cheng, `${era.name} ${p.name}：城数加起来是 ${cheng}，原书说是 ${p.cheng}`);
   }
 }
-for (const [id, n] of [['hanchu', 53], ['nansong', 458], ['beisong', 542], ['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 40], ['shangchao', 20], ['xia', 8], ['yuangu', 50]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
+for (const [id, n] of [['yuan', 321], ['hanchu', 53], ['nansong', 458], ['beisong', 542], ['wudai', 301], ['tang', 324], ['sui', 192], ['nanbeichao', 1175], ['dongjin', 17], ['xijin', 172], ['sanguo', 157], ['donghan', 105], ['xin', 103], ['xihan', 103], ['qin', 53], ['chuhan', 19], ['zhanguo', 16], ['chunqiu', 21], ['xizhou', 40], ['shangchao', 20], ['xia', 8], ['yuangu', 50]]) need(ERAS[id].units.length === n, `${id}：应该有 ${n} 条`);
 // 拼音：时期、郡国、治所、诸侯王的名字，要么有拼音（一个字一个音节），要么列在没有查实的名单里；有古注的读法要有引文
 for (const s of new Set([...PERIODS.map(p => p.name), ...every.flatMap(u => [...(u.names || []).map(n => n[1]), u.name, u.seat.name, u.king || u.name]), ...Object.values(MOVES).flat().flatMap(m => m.seat ? [m.seat.name] : [])])) {
   need(PINYIN[s] ? PINYIN[s].split(' ').length === [...s].length : PINYIN_UNSURE.includes(s), `${s}：没有拼音，也不在待查的名单里`);
