@@ -41,7 +41,7 @@ Object.assign(SOURCES, {
   const LD = '辽东的卫';
   const kindOf = n => /府$/.test(n) ? '府' : /州$/.test(n) ? '州' : /卫|都指挥使司$/.test(n) ? '卫' : '土司';
   const YL = MING_ZHOU.rows.map(([id, s, name, trad, v, hu, kou, xian, seat, seatT, ling, hq, hy, past, sq, at]) => {
-    const src = 'ms' + v, out = WAI.includes(name), zhou = out ? '边外' : code[s], names = NAMES[name], open = OPEN[name], nums = [hq, /縣[一二三四五六七八九十]/.test(ling) ? ling : ''].filter(Boolean), kind = kindOf(name);
+    const src = 'ms' + v, out = WAI.includes(name), zhou = out ? '边外' : code[s], names = NAMES[name], open = OPEN[name], nums = [/縣[一二三四五六七八九十]/.test(ling) ? ling : '', hq].filter(Boolean), kind = kindOf(name);
     const full = [...new Set([...nums, ...(nums.length ? [] : [past[0] || trad])])].join('……');
     return {
       id, zhou, name, trad, names: names || undefined, open, src, text: full, nText: nums.join('……') || undefined, n: [null, nums.length && ling && nums.includes(ling) ? xian : null, hu, kou],
