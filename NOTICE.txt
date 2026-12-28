@@ -95,6 +95,9 @@ This project grants no licence for this part.
 《汉高帝十二年郡国》，作者 Esiymbro，CC BY-SA 4.0，固定版本 1196860071；改动：对到本站的底图上，海岸换成本站的。这一部分同样按 CC BY-SA 4.0 授权。
 唐朝疆域图以外的各块（tools/map/tangwai.json，和 gains.js 里 tang 由它们拼出来的部分）照描维基共享资源的《唐朝疆域（简）》，
 作者玖巧仔，CC BY 3.0（https://creativecommons.org/licenses/by/3.0/），固定版本 1177830245；改动：只描大块的界线，对到本站的底图上，海岸换成本站的，各块逐年归谁由本站另查。
+辽、金疆域图以外的各块（tools/map/beisongwai.json、nansongwai.json）同样照描他的《北宋疆域图（简）》（固定版本 691633358）和《南宋疆域图（简）》（固定版本 1064027962），都是 CC BY 3.0，改动同上；
+两汉西域往西补的界线用的是《唐朝疆域（简）》里天山、葱岭、昆仑山那几条线（tools/map/frame.py）。
+The northern lands of Liao and Jin were traced in the same way from his "File:北宋疆域图（简）.png" and "File:南宋疆域图（简）.png" (CC BY 3.0).
 The lands outside the Tang realm map were traced from "File:唐朝疆域（简）.png" by 玖巧仔 (Wikimedia Commons, CC BY 3.0), redrawn and re-dated by this project.
 The inner divisions of Qin, Chu-Han, the Three Kingdoms, Song and Qi, Sui and the Tang
 military provinces were computed by this project from the seats and the terrain.

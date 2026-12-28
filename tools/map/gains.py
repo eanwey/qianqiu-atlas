@@ -85,9 +85,9 @@ def grid(era, snap):
                     cells[n] = c.intersection(g)
         else:
             cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era in BYID else u['name']) for u in own], sys.argv[1]).items()}
-        if era == 'tang':   # 疆域图以外的各块（tangwai.json），扣掉这张图已有的疆域；各块之间有磨圆留下的细缝，放宽 3 公里盖住
-            for n, rs in json.load(open(os.path.join(HERE, 'tools/map/tangwai.json'), encoding='utf8')).items():
-                cells[n] = unary_union([make_valid(Polygon(np.cumsum(np.array(r).reshape(-1, 2), 0) / 10)) for r in rs]).buffer(3).difference(land.buffer(-1))
+        if os.path.exists(os.path.join(HERE, f'tools/map/{era}wai.json')):   # 唐、北宋、南宋：疆域图以外的各块（tangwai.json 等），扣掉这张图已有的疆域；各块之间有磨圆留下的细缝，放宽 3 公里盖住；“内”字开头的在疆域图里面，不扣
+            for n, rs in json.load(open(os.path.join(HERE, f'tools/map/{era}wai.json'), encoding='utf8')).items():
+                cells[n] = unary_union([make_valid(Polygon(np.cumsum(np.array(r).reshape(-1, 2), 0) / 10)) for r in rs]).buffer(3).difference(land.buffer(-1) if n[0] == '外' else Point(0, 9e4))
         for s in R['states']:
             if s['name'] == '西域':
                 cells['西域'] = shape(R, s)
@@ -153,6 +153,8 @@ for era, rows in HOLDS.items():
             if last and last['key'] == (sorted(jun), [i for _, i in now]):   # 和前一段一样：接上
                 last['item']['y'] = b; continue
             g = unary_union([part(era, snap, js, inn) for js, inn in now]).buffer(0)
+            if any(j[0] == '外' for j in jun):   # 图外的几块和图里的接上，中间几公里的细缝合掉
+                g = g.buffer(7).buffer(-7).union(g)
             if home is not None and not g.is_empty:   # 和它自己那一片接上：压过中间的界线一点
                 g = unary_union([g, g.buffer(6, quad_segs=1).intersection(home).buffer(.3, quad_segs=1)] if era == 'hanchu' else [g, g.buffer(6).intersection(home)]).buffer(0)
             solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 60]
