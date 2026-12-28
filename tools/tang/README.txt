@@ -1,3 +1,5 @@
+fit.py、warp.py、wai_zones.py 是另一件事：把维基共享的《唐朝疆域（简）》对到底图上，描出疆域图以外的各块（tools/map/tangwai.json）。
+
 唐朝州府（data/periods/tangzhou.js）是怎么生成的。这些脚本在仓库外的临时文件夹里跑过，放在这里是为了说明做法；
 要重跑，先把它们和下载的词条放在同一个文件夹里，在那里运行。请求之间都隔 7 秒，User-Agent 是 atlas-check/0.1。
 

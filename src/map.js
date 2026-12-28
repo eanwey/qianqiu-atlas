@@ -186,7 +186,7 @@ function hatch(k) {
 // 统一的朝代远看是一片、一个名字；放大、选了州或搜索时进到里面，看它的道和州
 // 拖时间轴换到一个统一的朝代：当时放大到多少，就先在这么大的图上写朝代的名字；再放大一点才进去（crossed：换过来时的比例）
 let crossed = 0;
-const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !evented && view.k >= least() * 1.6 && view.k > crossed * 1.02;
+const inside = () => !era?.one || !!(zhou || picked || matches || citied) || !evented && view.k >= (whole(false).k || least0()) * 1.6 && view.k > crossed * 1.02;
 // 远古：看考古，还是看五帝的传说。两样不同时画
 let tale = false;
 const cultureOn = name => !!(typeof HOLDS === 'undefined' ? null : HOLDS.yuangu)?.some(h => h.who === name && h.y[0] <= year && year < h.y[1]);   // 这一年有没有这个考古文化
@@ -202,14 +202,16 @@ function scattered() {
   }
   return scat[1];
 }
+// 占着地方的一家这一年叫什么：武则天时唐朝叫周，它的羁縻州也跟着叫
+const called = n => era.one && (n === era.one.name || n === era.loose) ? n.replace(era.one.name, oneName()) : n;
 // 这一年图上的各家：[名字，颜色，点了去哪里]
 function powersNow() {
   if (!era || !realm || era.relics) return [];
   const got = new Map(), add = (n, c) => c && !got.has(n) && got.set(n, c), f = notYet().filter(g => g.who && g.color), split = scattered();
   if (era.one) { if (!f.length) return []; if (!split || scat[2].length) add(oneName(), era.one.color); }
   else for (const s of realm.states) { const h = gone(s.name, year) ? heirOf(s.name, year) : s.name; if (h) add(h, colorIn(h)); }
-  for (const g of [...f].sort((a, b) => b.r - a.r)) add(g.who, g.color);
-  return [...got].map(([n, c]) => [n, c, units.find(u => u.name === n && !u.of)?.id || groups.find(g => g.name === n)?.id || (noteOf(n) ? noteId(n) : n === (era.one && oneName()) && noteOf(era.one.name) ? noteId(era.one.name) : '')]);
+  for (const g of [...f].sort((a, b) => b.r - a.r)) add(called(g.who), g.color);
+  return [...got].map(([n, c]) => [n, c, units.find(u => u.name === n && !u.of)?.id || groups.find(g => g.name === n)?.id || (noteOf(n) ? noteId(n) : n === (era.one && oneName()) && noteOf(era.one.name) ? noteId(era.one.name) : era.loose && n === called(era.loose) ? noteId(era.loose) : '')]);
 }   // 隋：九州只是《隋书》的排法，不是官府，走近了也不分片，仍写朝代的名字
 const seen = () => ((!inside() || plain()) && (snapNow?.whole || era?.mass)) || realm;
 const isIslet = u => !!(era?.islets && realm && u.main && !realm.states.some(s => s.name === u.name) && !gone(u.name, year));   // 没有自己那片颜色的小国
@@ -291,12 +293,14 @@ const focusZhou = p => {
 };
 // 打开一个时期先看哪里：整片疆域都落在资料栏右边、时间轴上面、右边那列按钮左边。没有疆域图的时期看全图
 const boxOf = list => list.reduce((a, s) => [Math.min(a[0], s.box[0]), Math.max(a[1], s.box[1]), Math.min(a[2], s.box[2]), Math.max(a[3], s.box[3])], [1e9, -1e9, 1e9, -1e9]);
-const whole = () => {
-  const b = era?.frame ? boxOf(realm.states.filter(s => !era.frame.includes(s.name))) : (snapNow?.whole || era?.mass || realm)?.bbox,   // 不用 seen()：它要问 inside()，inside() 又要问这里
-   left = cover(), low = base(), k0 = least0();
+// all：连这一年在疆域图以外的地方（唐朝的安西、漠北）也框进来
+const whole = (all = true) => {
+  let b = era?.frame ? boxOf(realm.states.filter(s => !era.frame.includes(s.name))) : (snapNow?.whole || era?.mass || realm)?.bbox;   // 不用 seen()：它要问 inside()，inside() 又要问这里
+  const left = cover(), low = base(), k0 = least0();
+  if (all && b && era.loose) for (const g of notYet()) if (g.who === era.one.name || g.who === era.loose) b = [Math.min(b[0], g.at[0] - g.r * 1.2), Math.max(b[1], g.at[0] + g.r * 1.2), Math.min(b[2], g.at[1] - g.r), Math.max(b[3], g.at[1] + g.r)];
   if (!b || W < 700) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
   const top = 12, right = 64, pad = 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
-  const k = Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h);
+  const k = Math.max(Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h), era?.loose ? W / OUT[2] : 0);   // 再小就露出图边了
   const spare = bare ? 0 : Math.min(150, Math.max(0, (W - left - right - 2 * pad - (b[1] - b[0]) * k) / 2 - 8));   // 左右有空，就往左让一让，别叫图例挡住东边
   return { k, x: (b[0] + b[1]) / 2 - (left - right) / 2 / k + spare / k, y: (b[2] + b[3]) / 2 - (top + low - H) / 2 / k };
 };
@@ -315,7 +319,7 @@ function drawLand() {
   ctx.fillStyle = '#e6dfd0'; ctx.fillRect(OUT[0] - 4 / k, OUT[1] - 4 / k, OUT[2] + 8 / k, OUT[3] + 8 / k);
   // 窗口比图宽或比图高：四周用粗一些的外围底图补上，看得到时才载入
   if (view.x - W / 2 / k < BOX[0] || view.x + W / 2 / k > BOX[0] + BOX[2] || view.y - H / 2 / k < BOX[1] || view.y + H / 2 / k > BOX[1] + BOX[3]) { const o = outers[folder()] ??= picture(folder() + 'outer.webp', OUT); if (o.img.naturalWidth) ctx.drawImage(o.img, ...OUT); }
-  ctx.save(); ctx.beginPath(); ctx.rect(...BOX); ctx.clip();   // 图以外不画
+  ctx.save(); ctx.beginPath(); ctx.rect(...OUT); ctx.clip();   // 图以外不画
   if (base0().img.naturalWidth) ctx.drawImage(base0().img, ...BOX);
   const near = Math.min(1, Math.max(0, (k - .3) / .15));
   if (near) {
@@ -341,7 +345,7 @@ function drawLand() {
   ctx.lineCap = ctx.lineJoin = 'round';
   const line = realm && show.realm && drawRealm(k);
   // 正看一件大事：整张图罩一层纸色，疆域退到后面，突出地点和路线
-  if (evented) { ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = show.base === 'sat' ? 'rgba(20, 24, 28, .45)' : 'rgba(252, 249, 242, .52)'; ctx.fillRect(...BOX); ctx.restore(); }
+  if (evented) { ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = show.base === 'sat' ? 'rgba(20, 24, 28, .45)' : 'rgba(252, 249, 242, .52)'; ctx.fillRect(...OUT); ctx.restore(); }
   // 疆域的海岸是照图集描的，很粗；底图的海岸放大了发虚，卫星图的海面还有拼缝。所以照今天的海岸线（map/coast.js）把海再涂一遍，盖住画到海上的疆域
   const seaPath = k < 1.2 ? seaFar : seaNear;
   if (seaPath && pale()) { ctx.fillStyle = '#a9cfee'; ctx.fill(seaPath, 'evenodd'); }
@@ -442,10 +446,10 @@ function drawMarks() {
   if (show.realm && k < 1.3) for (const g of future) if (g.who && !seen().states.some(s => s.name === g.who && !gone(s.name, year)) && !written.has(g.who)) {
     const full = g.color ? Math.min(30, Math.max(14, g.r * k * (era.relics ? .42 : .55))) : Math.min(24, Math.max(15, 60 * k)), [x0, y0] = at(g.at), to = units.find(u => u.name === g.who)?.id || noteId(g.who);   // 点了看这个国，或这一家的介绍（data/holds）
     // 正中被别的字占了，就在它自己的范围里挪一点；还放不下就把字缩小
-    fit: for (const px of [full, full * .75, full * .55, 12].filter((v, i, a) => !i || v >= 12 && v < a[i - 1])) { const w = px * g.who.length * 1.4, h = px * 1.1;
+    fit: for (const px of [full, full * .75, full * .55, 12].filter((v, i, a) => !i || v >= 12 && v < a[i - 1])) { const w = px * called(g.who).length * 1.4, h = px * 1.1;
       for (const [i, j] of NUDGE) { const x = x0 + i * w, y = y0 + j * h;
         if ((i || j) && !within([x - w / 3, y - h / 3, x + w / 3, y + h / 3], g) || !claim([x - w / 2, y - h / 2, x + w / 2, y + h / 2])) continue;
-        out.push(`<a href="#${to}" aria-label="${g.who}，看它的介绍"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${g.who}</text></a>`); break fit; } } }
+        out.push(`<a href="#${to}" aria-label="${called(g.who)}，看它的介绍"><rect class="hit" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6"/><text class="halo t邻" text-anchor="middle" x="${x}" y="${y + h * .3}" font-size="${px.toFixed(1)}">${called(g.who)}</text></a>`); break fit; } } }
   };
   if (era?.relics) nameHolders();   // 远古：文化的名字比遗址要紧，先占位置
   if (era?.flat) { if (room) taken.push(room); nameStates(); if (room) taken.splice(taken.indexOf(room), 1); }

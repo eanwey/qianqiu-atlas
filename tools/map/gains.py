@@ -85,6 +85,9 @@ def grid(era, snap):
                     cells[n] = c.intersection(g)
         else:
             cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era in BYID else u['name']) for u in own], sys.argv[1]).items()}
+        if era == 'tang':   # 疆域图以外的各块（tangwai.json），扣掉这张图已有的疆域；各块之间有磨圆留下的细缝，放宽 3 公里盖住
+            for n, rs in json.load(open(os.path.join(HERE, 'tools/map/tangwai.json'), encoding='utf8')).items():
+                cells[n] = unary_union([make_valid(Polygon(np.cumsum(np.array(r).reshape(-1, 2), 0) / 10)) for r in rs]).buffer(3).difference(land.buffer(-1))
         for s in R['states']:
             if s['name'] == '西域':
                 cells['西域'] = shape(R, s)
