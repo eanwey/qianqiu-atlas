@@ -91,7 +91,7 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
 // 哪一年谁占着哪里（data/holds）：每一家都有话、有等级、有引文，年份在那个时期里；图上的范围（map/realm/gains.js）和它对得上，改了资料要重新生成
 // 各国里面分的州（map/realm/parts.js）：州名都在名单里
 {
-  const { GAINS, PARTS } = new Function(['gains', 'parts'].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();
+  const { GAINS, PARTS } = new Function(['gains', 'parts', ...fs.readdirSync(path.join(__dirname, 'map', 'realm', 'gains')).map(f => 'gains/' + f.slice(0, -3))].map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f + '.js'), 'utf8')).join('\n') + '\nreturn { GAINS, PARTS }')();   // 点开才载入的时期各有一份（map/realm/gains/）
   for (const [id, list] of Object.entries(HOLDS)) {
     const p = PERIODS.find(p => p.era === id), last = Math.max(p.to, ...(ERAS[id].one?.alt || []).map(x => x[1]));   // 新到 23 年，24 年是更始，也用这张图
     for (const h0 of list) for (const h of h0.maps ? Object.entries(h0.maps).map(([snap, areas]) => ({ ...h0, snap: +snap, areas })) : [h0]) {
@@ -174,7 +174,7 @@ for (const [id, e] of Object.entries(ERAS)) for (const p of e.posts || []) { nee
 for (const [name, [src, quote]] of Object.entries(AROUND)) { need(Object.values(ERAS).some(e => e.around?.some(a => a[0] === name)), `四周的族名 ${name}：哪个时期的图上都没有`); addEvidence(`四周的族名 ${name}`, [[src, quote]]); }
 // 疆域图上每一块的名字都要点得开：是国、是州，或者有介绍
 {
-  const text = fs.readdirSync(path.join(__dirname, 'map', 'realm')).map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f), 'utf8')).join('\n');
+  const text = fs.readdirSync(path.join(__dirname, 'map', 'realm')).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(__dirname, 'map', 'realm', f), 'utf8')).join('\n');
   const R = new Function(`${text}\nreturn { ${[...text.matchAll(/^const (REALM\w*) =/gm)].map(m => m[1]).join(', ')} };`)();
   const maps = { donghan: R.REALM, ...R.REALM_EARLY, xin: { states: [{ name: '新' }, { name: '西域' }] } };
   for (const [k, v] of Object.entries(R)) if (k !== 'REALM' && k !== 'REALM_EARLY') maps[k.slice(6).toLowerCase()] = v;

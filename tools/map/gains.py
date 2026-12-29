@@ -126,7 +126,12 @@ def part(era, snap, js, inn):
 
 ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
 path = os.path.join(HERE, 'map/realm/gains.js')
+SPLIT = ('tang', 'beisong', 'nansong', 'yuan', 'ming', 'qing')   # 点开才载入的时期（index.html 里的 HEAVY）各存一份，别叫每个访客都下载
+part_path = lambda era: os.path.join(HERE, 'map/realm/gains', era + '.js')
 clash = []; out = json.loads(re.search(r'const GAINS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1])
+for era in SPLIT:
+    if os.path.exists(part_path(era)):
+        out[era] = json.loads(re.search(r'GAINS\.\w+ = (\[.*\]);', open(part_path(era), encoding='utf8').read(), re.S)[1])
 if not sys.argv[2:]:
     out = {'yuangu': out['yuangu']}
 for era, rows in HOLDS.items():
@@ -173,6 +178,10 @@ for era, rows in HOLDS.items():
 assert not clash, '\n'.join(clash)   # 一个郡同一年只能归一家
 text = ('// 这一年还不归它管的地方，示意。由 tools/map/gains.py 照 data/holds/ 生成：from 到 y 以前归 who，y 那一年换人，snap 是用在哪一张图上，early 是那时还没有的郡。\n'
         '// 外沿用的是 map/realm/各时期的疆域，那是照现代图集描的，图集的版权属于原作者（见 NOTICE.txt）。删掉这个文件，页面会自动一直画图上那一年的样子。\n'
-        'const GAINS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        'const GAINS = ' + json.dumps({k: v for k, v in out.items() if k not in SPLIT}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 open(path, 'w', encoding='utf8', newline='\n').write(text)
 print(os.path.getsize(path), '字节')
+os.makedirs(os.path.dirname(part_path('')), exist_ok=True)
+for era in SPLIT:
+    if era in out:
+        open(part_path(era), 'w', encoding='utf8', newline='\n').write(f'// map/realm/gains.js 里这一时期的那一份，写法和说明见那里。由 tools/map/gains.py 生成。\nGAINS.{era} = ' + json.dumps(out[era], ensure_ascii=False, separators=(',', ':')) + ';\n')

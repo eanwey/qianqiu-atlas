@@ -93,7 +93,7 @@ This project grants no licence for this part.
 外沿用的是上面那些疆域。楚汉有几个郡归哪个王，参考了维基共享资源的《項羽十八諸侯領土》（麻花喵，CC0），没有照描它的线。
 汉初的王国和郡（map/realm/hanchu.js、parts.js 里的 hanchu，和 gains.js 里由它们拼出来的部分）照描维基共享资源的
 《汉高帝十二年郡国》，作者 Esiymbro，CC BY-SA 4.0，固定版本 1196860071；改动：对到本站的底图上，海岸换成本站的。这一部分同样按 CC BY-SA 4.0 授权。
-唐朝疆域图以外的各块（tools/map/tangwai.json，和 gains.js 里 tang 由它们拼出来的部分）照描维基共享资源的《唐朝疆域（简）》，
+唐朝疆域图以外的各块（tools/map/tangwai.json，和 map/realm/gains/tang.js 里由它们拼出来的部分）照描维基共享资源的《唐朝疆域（简）》，
 作者玖巧仔，CC BY 3.0（https://creativecommons.org/licenses/by/3.0/），固定版本 1177830245；改动：只描大块的界线，对到本站的底图上，海岸换成本站的，各块逐年归谁由本站另查。
 辽、金疆域图以外的各块（tools/map/beisongwai.json、nansongwai.json）同样照描他的《北宋疆域图（简）》（固定版本 691633358）和《南宋疆域图（简）》（固定版本 1064027962），都是 CC BY 3.0，改动同上；
 元朝疆域（map/realm/yuan.js）图框以内照上面那本图集；图框以外的岭北和辽阳北边、宣政院辖地西边、云南西南角，还有畏兀儿地（tools/map/yuanwai.json，和 gains.js 里由它拼出来的部分），

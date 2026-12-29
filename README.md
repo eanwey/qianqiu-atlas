@@ -301,4 +301,4 @@ node check.js --online   # 再联网核对：引文是否真在所注的版本�
 | 整理的资料和说明：`data/`、README；本站自己画的印和匾额：`media/brand/` | [CC BY-SA 4.0](LICENSE-DATA)，请署名“千秋舆图”并附本仓库链接 |
 | 第三方数据：`map/`、`media/`（`brand/` 除外）、`docs/images/` | 不在上面两种许可之内，见 [NOTICE.txt](NOTICE.txt) |
 
-疆域、州界和东汉黄河（`map/realm/*.js`）照现代图集描绘，本项目不对它授予任何许可。
+疆域、州界和东汉黄河（`map/realm/` 里的文件）照现代图集描绘，本项目不对它授予任何许可。
