@@ -101,14 +101,14 @@ This project grants no licence for this part.
 The outer borders of the Yuan realm and the Uyghur lands were traced from "File:Yuan dynasty under Kublai Khan (zh).png" by Fazoffic (Wikimedia Commons, CC BY-SA 4.0); these parts are under CC BY-SA 4.0 too.
 明朝疆域（map/realm/ming.js）的外圈是本站照长城关口和《明代疆域圖》用经纬度描的，省界由本站照治所和山川推出来；乌斯藏、朵甘一块用的是元朝宣政院辖地那一片，出处和授权同上（Fazoffic，CC BY-SA 4.0）。
 清朝疆域（map/realm/qing.js，和 tools/map/qingwai.json 里逐年换主人的各块）的外界、藩部的界是本站对照《清代疆域圖》和条约写的山川用经纬度描的，十八省和东三省的省界由本站照治所和边境的县推出来，没有照描哪一张图。
-两汉西域往西补的界线用的是《唐朝疆域（简）》里天山、葱岭、昆仑山那几条线（tools/map/frame.py）。
-The northern lands of Liao and Jin were traced in the same way from his "File:北宋疆域图（简）.png" and "File:南宋疆域图（简）.png" (CC BY 3.0).
-The lands outside the Tang realm map were traced from "File:唐朝疆域（简）.png" by 玖巧仔 (Wikimedia Commons, CC BY 3.0), redrawn and re-dated by this project.
-The inner divisions of Qin, Chu-Han, the Three Kingdoms, Song and Qi, Sui and the Tang
 民国疆域（map/realm/minguo.js，和 tools/map/minguowai.json 里逐年换主人的各块）从上面清朝的图改出来（tools/minguo/grid.py），省界是推的。
 日军占领区和中共几块根据地的范围，参考维基共享资源上美国陆军军官学校历史系《China, 1900–1949》的两张形势图：
 File:Japanese Occupation - Map.jpg（1940 年的日军占领区）和 File:Chinese civil war map 03.jpg（1934—1935 年的苏区和长征），美国联邦政府的作品，公有领域；
 没有照描它们的线，只照图上的城名用经纬度估了范围。
+两汉西域往西补的界线用的是《唐朝疆域（简）》里天山、葱岭、昆仑山那几条线（tools/map/frame.py）。
+The northern lands of Liao and Jin were traced in the same way from his "File:北宋疆域图（简）.png" and "File:南宋疆域图（简）.png" (CC BY 3.0).
+The lands outside the Tang realm map were traced from "File:唐朝疆域（简）.png" by 玖巧仔 (Wikimedia Commons, CC BY 3.0), redrawn and re-dated by this project.
+The inner divisions of Qin, Chu-Han, the Three Kingdoms, Song and Qi, Sui and the Tang
 military provinces were computed by this project from the seats and the terrain.
 
 
