@@ -27,6 +27,11 @@ function toNumber(han) {
   }
   return total + section + last;
 }
+// 点开才载入的时期（HEAVY）：写着 addEra 的那一份要排最后。它先到的话，拖着时间轴载入时会存下一份没有疆域的，一直没有颜色
+for (const [, id, list] of fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').match(/const HEAVY = (\{.*?\});/)[1].matchAll(/(\w+): \[([^\]]*)\]/g)) {
+  const files = JSON.parse(`[${list}]`), adds = files.filter(f => fs.readFileSync(path.join(__dirname, f), 'utf8').includes(`addEra('${id}'`));
+  need(adds.length === 1 && adds[0] === files.at(-1), `${id}：index.html 的 HEAVY 里，写着 addEra 的那一份要排最后`);
+}
 // 文言文对照（data/text/wenyan/，打开文言才载入）：每个列出的时期有一份；一句对一句，数字、句末的标点、等级的字样两边要一样
 const WENYAN = require('./data/text/wenyan/rules.js');
 const wenEras = JSON.parse(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').match(/WENYAN_ERAS = (\[[^\]]*\])/)[1]);
