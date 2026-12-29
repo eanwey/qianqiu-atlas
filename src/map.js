@@ -306,7 +306,7 @@ const whole = (all = true) => {
   if (all && b && era.loose) for (const g of notYet()) if (g.who === era.one.name || g.who === era.loose) b = [Math.min(b[0], g.at[0] - g.r * 1.2), Math.max(b[1], g.at[0] + g.r * 1.2), Math.min(b[2], g.at[1] - g.r), Math.max(b[3], g.at[1] + g.r)];
   if (!b) return { x: -left / 2 / k0, y: -300 + (H - low) / 2 / k0, k: 0 };
   const top = sheet.matches ? 60 : 12, right = sheet.matches ? 0 : 64, pad = sheet.matches ? 6 : 14, w = Math.max(b[1] - b[0], 1800), h = Math.max(b[3] - b[2], 1400);
-  const k = Math.max(Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h), Math.max(W - left, W * .8) / OUT[2]);   // 再小就露出图边了；左栏盖住的那一段不算（元、清比底图的可见部分还大），但最多让两成
+  const k = Math.max(Math.min((W - left - right - 2 * pad) / w, (low - top - 2 * pad) / h), Math.max(W - left, W * .8) / OUT[2], sheet.matches ? low / OUT[3] : 0);   // 再小就露出图边了；手机竖着放，清、民国整片看得见时底图不够高，先铺满，要看全再缩小；左栏盖住的那一段不算（元、清比底图的可见部分还大），但最多让两成
   const spare = bare ? 0 : Math.min(150, Math.max(0, (W - left - right - 2 * pad - (b[1] - b[0]) * k) / 2 - 8));   // 左右有空，就往左让一让，别叫图例挡住东边
   return { k, x: (b[0] + b[1]) / 2 - (left - right) / 2 / k + spare / k, y: (b[2] + b[3]) / 2 - (top + low - H) / 2 / k };
 };
