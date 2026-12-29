@@ -198,7 +198,7 @@ button:active { filter: brightness(.9); }
 .emblem img { width: auto; max-width: 120px; max-height: 96px; padding: 4px; background: #fff; }
 .emblem .ev { margin-top: 0; }
 .ages { position: relative; display: flex; gap: 1px; margin-top: var(--g1); padding-top: 28px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
-.ages button { flex: 1 0 auto; min-width: 34px; padding: var(--g1) 2px; border: 0; border-radius: var(--r1); background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.ages button { flex: 1 0 auto; min-width: 34px; padding: var(--g1) 1px; border: 0; border-radius: var(--r1); background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }
 .ages .has { background: #e2dccf; color: var(--main); font-weight: 700; }
 .ages button:hover { filter: brightness(.96); }
 .ages button:focus-visible { outline-offset: -3px; }
