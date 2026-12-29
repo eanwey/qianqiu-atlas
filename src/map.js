@@ -73,6 +73,7 @@ const REALMS = () => ({
   wudai: typeof REALM_WUDAI === 'undefined' ? null : REALM_WUDAI,
   beisong: typeof REALM_BEISONG === 'undefined' ? null : REALM_BEISONG,
   nansong: typeof REALM_NANSONG === 'undefined' ? null : REALM_NANSONG,
+  minguo: typeof REALM_MINGUO === 'undefined' ? null : oneHue(REALM_MINGUO, '#e08a4a'),
   qing: typeof REALM_QING === 'undefined' ? null : oneHue(REALM_QING, '#6f7fc0'),
   ming: typeof REALM_MING === 'undefined' ? null : oneHue(REALM_MING, '#cd5c4b'),
   yuan: typeof REALM_YUAN === 'undefined' ? null : oneHue(REALM_YUAN, '#4aa598'),

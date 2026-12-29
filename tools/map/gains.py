@@ -53,7 +53,7 @@ XIJIN = {'河内郡': (112.94, 35.09), '扶风郡': (108.84, 34.53), '北地郡'
          '天水郡': (105.72, 34.58), '广汉郡': (105.4, 30.9), '汶山郡': (103.85, 31.68), '东平国': (116.3, 35.95), '南安郡': (104.8, 34.9), '武都郡': (105.65, 33.75)}
 grids = {}
 ALONE = ('beisong', 'nansong')
-BYID = ('tang', 'wudai', 'beisong', 'nansong', 'yuan', 'ming', 'qing')   # 有同名的州，用编号区分
+BYID = ('tang', 'wudai', 'beisong', 'nansong', 'yuan', 'ming', 'qing', 'minguo')   # 有同名的州，用编号区分
 
 
 def grid(era, snap):
@@ -71,17 +71,17 @@ def grid(era, snap):
         cells = {s['name']: shape(R, s).buffer(.3) for s in states}; own = [u for u in units['qin']]
     else:
         land = unary_union([shape(R, s) for s in states]).buffer(.3); x0, y0, x1, y1 = land.bounds
-        own = [u for e in BORROW.get(era, [era]) for u in units[e] if not (era in ('yuan', 'ming', 'qing') and u['zhou'] == '都城') and (u['id'][:3] == 'wz-' if era == 'wudai' else bool(u.get('of')) if era in ALONE else era != 'tang' or (u.get('at') or {}).get(str(snap)))]   # 唐、五代的都城和所在的州府是同一个地方，只算州府
+        own = [u for e in BORROW.get(era, [era]) for u in units[e] if not (era in ('yuan', 'ming', 'qing', 'minguo') and u['zhou'] == '都城') and (u['id'][:3] == 'wz-' if era == 'wudai' else bool(u.get('of')) if era in ALONE else era != 'tang' or (u.get('at') or {}).get(str(snap)))]   # 唐、五代的都城和所在的州府是同一个地方，只算州府
         if era == 'xihan':   # 会稽郡管到今福建，那里汉初是闽越：另放一点，用秦闽中郡的治所
             own = own + [u for u in units['qin'] if u['name'] == '闽中郡']
         rough = {**ROUGH.get(era, {}), **(XIJIN if 'xijin' in BORROW.get(era, [era]) else {})}; have = {u['name'] for u in own}; zhou = {n: z for n, z, _ in data['names']['xijin']}
         own = own + [{'id': n, 'name': n, 'lon': p[0], 'lat': p[1], 'zhou': zhou.get(n) or ''} for n, p in rough.items() if n not in have]
         own = [u for u in own if x0 - 70 < at(u).x < x1 + 70 and y0 - 70 < at(u).y < y1 + 70]
-        if era in ALONE or era in ('yuan', 'ming', 'qing'):   # 每一国（元：每一省）只用自己的府州来分，国界两边不会互相伸过去
+        if era in ALONE or era in ('yuan', 'ming', 'qing', 'minguo'):   # 每一国（元：每一省）只用自己的府州来分，国界两边不会互相伸过去
             cells = {}
             for s in states:
                 g = shape(R, s).buffer(.3); mine = [(at(u), u['id']) for u in own if (u['zhou'] == s['name'] if any(v['zhou'] == s['name'] for v in own) else g.contains(at(u))) and g.distance(at(u)) < 40]   # 名单里没有府州的国（唃厮啰）：用落在它里面的那几州
-                for n, c in (split(g, mine, sys.argv[1]) if len({n for _, n in mine}) > 1 else {}).items():
+                for n, c in (split(g, mine, sys.argv[1]) if len({n for _, n in mine}) > 1 else {mine[0][1]: g} if era == 'minguo' and mine else {}).items():   # 民国一省只收省会一处，整省是一块
                     cells[n] = c.intersection(g)
         else:
             cells = {n: c.intersection(land) for n, c in split(land, [(at(u), u['id'] if era in BYID else u['name']) for u in own], sys.argv[1]).items()}
@@ -90,6 +90,8 @@ def grid(era, snap):
                 cells[n] = unary_union([make_valid(Polygon(np.cumsum(np.array(r).reshape(-1, 2), 0) / 10)) for r in rs]).buffer(3).difference(land.buffer(-1) if n[0] == '外' else Point(0, 9e4))
         if era == 'qing':   # 1912 年的省不含已经割给俄国的地方
             lost = unary_union([cells['内黑龙江北'], cells['内乌苏里东']]).buffer(1); cells = {n: c if n[0] == '内' else c.difference(lost) for n, c in cells.items()}
+        if era == 'minguo':   # 单独圈出来的块从省里扣掉，省和块不重叠
+            inner = unary_union([c for n, c in cells.items() if n[0] == '内']); cells = {n: c if n[0] == '内' else c.difference(inner) for n, c in cells.items()}
         for s in R['states']:
             if s['name'] == '西域':
                 cells['西域'] = shape(R, s)
@@ -126,7 +128,7 @@ def part(era, snap, js, inn):
 
 ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
 path = os.path.join(HERE, 'map/realm/gains.js')
-SPLIT = ('tang', 'beisong', 'nansong', 'yuan', 'ming', 'qing')   # 点开才载入的时期（index.html 里的 HEAVY）各存一份，别叫每个访客都下载
+SPLIT = ('tang', 'beisong', 'nansong', 'yuan', 'ming', 'qing', 'minguo')   # 点开才载入的时期（index.html 里的 HEAVY）各存一份，别叫每个访客都下载
 part_path = lambda era: os.path.join(HERE, 'map/realm/gains', era + '.js')
 clash = []; out = json.loads(re.search(r'const GAINS = (\{.*\});', open(path, encoding='utf8').read(), re.S)[1])
 for era in SPLIT:

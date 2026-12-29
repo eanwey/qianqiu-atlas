@@ -125,6 +125,7 @@ const SOURCES = {
   wXudu: { by: '今人', title: '维基百科“汉魏许都故城”', site: WP, rev: 93685867 },
   wLuoyang: { by: '今人', title: '维基百科“汉魏洛阳故城”', site: WP, rev: 94070069 },
   wDynasty: { by: '今人', title: '维基百科“中国朝代”', site: WP, rev: 95361746 },
+  w95490509: { by: '今人', title: '维基百科“中華民國大陸時期”', site: WP, rev: 95490509 },   // 民国的起止年
   wNianhao: { by: '今人', title: '维基百科“中国年号列表”', site: WP, rev: 96211448 },
   wJunzhu: { by: '今人', title: '维基百科“中国君主列表”', site: WP, rev: 96081150 },
   wShiba: { by: '今人', title: '维基百科“项羽十八诸侯列表”', site: WP, rev: 85045378 },
@@ -173,6 +174,7 @@ const PERIODS = [
   { name: '元', from: 1271, to: 1368, era: 'yuan', ev: '公元1271年，至元八年……公元1368年，至正二十八年' },
   { name: '明', from: 1368, to: 1644, era: 'ming', ev: '明朝，朱，漢，公元1368年，洪武元年，公元1644年' },
   { name: '清', from: 1644, to: 1912, era: 'qing', ev: '公元1644年，順治元年……公元1912年，宣統三年' },
+  { name: '民国', from: 1912, to: 1949, era: 'minguo', src: 'w95490509', ev: '1912年—1949年' },
 ];
 
 // 东汉全国的几条说明
