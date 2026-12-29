@@ -12,6 +12,11 @@ const errors = [];
 const need = (ok, msg) => { if (!ok) errors.push(msg); };
 const GRADES = ['有载', '推定', '异说', '不详'];
 
+// 页面的脚本写错一个括号，整页就是白的，而上面只读了数据：src、map、data 里每个脚本都编译一遍（不运行）
+for (const dir of ['src', 'map', 'data']) for (const f of fs.readdirSync(path.join(__dirname, dir), { recursive: true }).filter(f => f.endsWith('.js'))) {
+  try { new (require('vm').Script)(fs.readFileSync(path.join(__dirname, dir, f), 'utf8')); } catch (e) { need(false, `${dir}/${f} 写错了，页面会打不开：${e.message}`); }
+}
+
 function toNumber(han) {
   const digit = '零一二三四五六七八九', unit = { 十: 10, 百: 100, 千: 1000 };
   let total = 0, section = 0, last = 0;
