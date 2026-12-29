@@ -6,7 +6,7 @@ const strip=t=>t.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g,'')
 const W0={},SKIP=['膠州直隸州','連山直隸廳','石砫直隸廳','疏勒府'],WD={璦琿直隸廳:'爱辉区',宣化府:'宣化区'};
 for(const [k,[w,t,q,p]] of Object.entries(A))if(!P[k]&&!['邠州直隸州','思恩府','臺灣府','安順府','雅州府','臺北府'].includes(k))W0[k]=[t,q,p];for(const [k,v] of Object.entries(P))if(!SKIP.includes(k))W0[k]=[v[0],v[1],WD[k]||v[2]];
 Object.assign(W0,{固原直隸州:P['固原直隸州'],興京府:['赫图阿拉城','城址位于今辽宁省抚顺市新宾满族自治县永陵镇东3公里','赫图阿拉城'],遵化直隸州:['遵化直隶州','治所在今河北省遵化市','遵化市'],嫩江府:[A['嫩江府'][1],A['嫩江府'][2],'嫩江市'],洮南府:[A['洮南府'][1],A['洮南府'][2],'洮南市'],賓州府:P['賓州府'],康定府:[A['康定府'][1],A['康定府'][2],'康定市'],理番直隸廳:[A['理番直隸廳'][1],A['理番直隸廳'][2],'理县'],疏勒府:0});
-const USE={永順府:'永顺军民宣慰使司',永北直隸廳:'北胜州',酉陽直隸州:0,石砫直隸廳:'石砫宣慰司',宣化府:0,雅州府:'雅州',安順府:'安顺军民府',膠州直隸州:0,思恩府:0};
+const USE={寧遠府:'建昌卫军民指挥使司',永順府:'永顺军民宣慰使司',永北直隸廳:'北胜州',酉陽直隸州:0,石砫直隸廳:'石砫宣慰司',宣化府:0,雅州府:'雅州',安順府:'安顺军民府',膠州直隸州:0,思恩府:0};
 const place=v=>({臺中市:'台中市',臺南市:'台南市',臺東市:'台东市',永春縣:'永春县'}[v]||v);
 let W={};try{W=J1('wd.json')}catch{}const need=[...new Set(Object.values(W0).filter(Boolean).map(w=>place(w[2])))].filter(p=>!W[p]);
 for(let i=0;i<need.length;i+=45)for(let k=0;k<6;k++){const r=await fetch('https://www.wikidata.org/w/api.php?format=json&'+new URLSearchParams({action:'wbgetentities',sites:'zhwiki',titles:need.slice(i,i+45).join('|'),props:'claims|sitelinks'}),{headers:{'User-Agent':'atlas-check/0.1'}});if(!r.ok){await new Promise(d=>setTimeout(d,6000));continue}const j=await r.json();for(const x of Object.values(j.entities)){const v=x.claims?.P625?.[0]?.mainsnak.datavalue?.value,t=x.sitelinks?.zhwiki?.title;if(v&&t)W[t]=[+v.longitude.toFixed(5),+v.latitude.toFixed(5),x.id]}break}

@@ -197,13 +197,13 @@ let tale = false;
 const cultureOn = name => !!(typeof HOLDS === 'undefined' ? null : HOLDS.yuangu)?.some(h => h.who === name && h.y[0] <= year && year < h.y[1]);   // 这一年有没有这个考古文化
 const plain = () => (!!era?.plain || scattered()) && !(zhou && !picked);
 // 统一的朝代四分五裂的年份（汉末、唐末）：都城在别家手里，或四成以上的州郡归了别家。这时不写州名，只写各家；剩下没写谁占着的，写朝代的名字
-let scat = ['', false, []];
+let scat = ['', false, [], 1];   // [哪一年，是不是四分五裂，还在手里的郡，占几成]
 function scattered() {
   if (!era?.one || tale) return false;
   const key = era.id + year + (snapNow?.at || '');
   if (scat[0] !== key) {
     const f = notYet().filter(g => g.who && g.color && g.who !== era.one.name), held = p => f.some(g => probe.isPointInPath(g.path, ...p, 'evenodd')), all = f.length ? units.filter(u => u.main && u.zhou && !u.cap && !u.shut) : [], free = all.filter(u => !held(u.main.p));
-    scat = [key, !!f.length && (free.length < all.length * .6 || [...capsNow(), ...units.filter(capNow).map(u => u.main)].some(c => c?.p && held(c.p))), free];
+    scat = [key, !!f.length && (free.length < all.length * .6 || [...capsNow(), ...units.filter(u => capNow(u) && !u.whose).map(u => u.main)].some(c => c?.p && held(c.p))), free, all.length ? free.length / all.length : 1];
   }
   return scat[1];
 }
@@ -425,7 +425,7 @@ function drawMarks() {
     if (renamed && all.some(t => t.r > s0.r && heirOf(t.name, year) === heir)) continue;
     const s = whole ? { ...s0, name: oneName() } : renamed ? { ...s0, name: heir } : s0;
     const gap = s.name.startsWith('未归');   // 不是史书上的名字，是本站资料的缺口：字小，不和真的镇名争
-    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, whole && scattered() ? 22 : seen().states.length > 1 || inn ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
+    const room = s.r * k / z * .55, px = gap ? 13 : Math.min(zoned ? 22 : 99, whole && scattered() ? scat[3] > .2 ? 34 : 22 : seen().states.length > 1 || inn ? 34 : 76, Math.max(12, room)), [x0, y0] = at(s.at);
     const p = whole ? inn ? { id: noteId(era.one.name), name: s.name, note: 1 } : { id: era.id, name: s.name, enter: 1 } : zhouOf(s.name) || units.find(u => u.name === s.name) || (noteOf(s.name) && { id: noteId(s.name), name: s.name, note: 1 }) || (renamed && (id => id && { id, name: s.name, note: 1 })(Object.keys(ERAS).find(id => ERAS[id].one?.name === s.name))), w = px * (s.name.length + .5), h = px * 1.35;
     // 正中被资料栏、图例挡住，或压着都城的圆点（战国、春秋）：在疆域里挪一挪
     const open = room < 6 ? [] : SPOTS.map(([a, b]) => [x0 + a * s.r * k / z, y0 + b * s.r * k / z]).map(([x, y]) => [x, y, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]]).filter(c => free(c[2]));
@@ -434,7 +434,7 @@ function drawMarks() {
     if (future.length && s0.name === era.one?.name && scattered() && !scat[2].length) continue;   // 四分五裂，地方都有主了：不写朝代的名字
     if (s0.name === era.one?.name && scattered()) for (const u of scat[2]) { const [x, y] = at(u.main.p); for (const d of [0, -26, 26]) { const c = [x, y + d, [x - w / 2, y + d - h / 2, x + w / 2, y + d + h / 2]]; if (free(c[2])) open.push(c); } }   // 剩下的地方零散：在那几个郡旁边找
     if (future.length) { const mine = ([x, y]) => { const q = [(x * z - W * z / 2) / k + view.x, (y * z - H * z / 2) / k + view.y]; return probe.isPointInPath(s0.path, ...q, 'evenodd') && !future.some(g => probe.isPointInPath(g.path, ...q, 'evenodd')); }; for (let i = open.length; i--;) if (!mine(open[i])) open.splice(i, 1); const clear = open.filter(({ 2: b }) => [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(mine)); if (clear.length) open.splice(0, open.length, ...clear); }   // 别家占着的地方不写它的名字，挪到自己还有的地方；整个名字都在自己地方里的优先
-    const press = b => dots.filter(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]).length, off = c => Math.hypot(c[0] - x0, c[1] - y0) / Math.max(1, s.r * k / z) + press(c[2]) * .3;
+    const press = b => dots.filter(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]).length, [mx, my] = s0.name === era.one?.name && scattered() && scat[2].length ? at(['0', '1'].map(i => scat[2].map(u => u.main.p[i]).sort((a, b) => a - b)[scat[2].length >> 1])) : [x0, y0], off = c => Math.hypot(c[0] - mx, c[1] - my) / Math.max(1, s.r * k / z) + press(c[2]) * .3;
     const spot = open.filter(c => !hits(c[2], caps)).sort((a, b) => off(a) - off(b))[0];   // 离正中越近越好，压着一个圆点等于挪开三成   // 先找不压圆点的地方；压着都城就不写，国名写在都城旁边
     if (!spot) continue;
     const [x, y] = spot;
