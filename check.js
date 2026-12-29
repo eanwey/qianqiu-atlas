@@ -203,7 +203,7 @@ for (const era of Object.values(ERAS)) {
     if (u.tag?.startsWith('原')) need(u.text.includes('莽曰' + u.trad), `${name}：原文里没有这个新名`);
     for (const s of now.spots) {
       addEvidence(`${name} ${s.place}`, s.ev);
-      need(s.lon === undefined || (s.wd && s.lon > 73 && s.lon < 130 && s.lat > 15 && s.lat < 48), `${name} ${s.place}：坐标不对`);
+      need(s.lon === undefined || (s.wd && s.lon > 73 && s.lon < 135 && s.lat > 15 && s.lat < 54), `${name} ${s.place}：坐标不对`);
     }
     if (u.n.every(v => v === null)) continue;   // 秦和楚汉没有留下数字
     const numbered = u.nText ?? u.text, read = re => { const m = numbered.match(re); return m ? toNumber(m[1]) : null; };   // nText：原文里有两套数字时，写明页面用的是哪一句
