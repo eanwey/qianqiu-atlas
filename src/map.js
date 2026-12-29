@@ -223,7 +223,7 @@ const seen = () => ((!inside() || plain()) && (snapNow?.whole || era?.mass)) || 
 const isIslet = u => !!(era?.islets && realm && u.main && !realm.states.some(s => s.name === u.name) && !gone(u.name, year));   // 没有自己那片颜色的小国
 // y 年这片地是谁的：国还在就是它自己；亡了的、还没立的，照存亡表（MORE.fates）的 won、was、held 找下去；没有写的返回 null
 function heirOf(name, y, n = 0) {
-  const g = gone(name, y), f = g && fate(name), next = f && (g.word === '一度被灭' ? f.held : g.word === '还没有' ? f.was : f.won);
+  const g = gone(name, y), f = g && fate(name), next = f && (g.word === '一度被灭' ? f.held : g.word === '还没建国' ? f.was : f.won);
   return !g || next === name ? name : next && n < 6 ? heirOf(next, y, n + 1) : null;
 }
 // 这一年还没得到的地方

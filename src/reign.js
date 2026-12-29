@@ -14,7 +14,7 @@ function reigning(y) {
   for (const r of [...REGIMES, ...more]) {
     const pick = list => list.filter(x => x[1] <= y && y <= x[2]).map(x => ({ x, src: r.src, all: list })), rulers = pick(r.rulers), eras = pick(r.eras);
     if (!rulers.length && !eras.length) continue;
-    if (gone(r.name, y)?.word === '还没有') continue;   // 名单把称王以前的年份也算进去（例如 923 年以前的后唐）：图上还没有的国不列
+    if (gone(r.name, y)?.word === '还没建国') continue;   // 名单把称王以前的年份也算进去（例如 923 年以前的后唐）：图上还没有的国不列
     const last = out[out.length - 1];
     // 西汉的君主出自两份名单（武帝以前、以后），并成一段
     if (last?.name === r.name) { last.rulers.push(...rulers); last.eras.push(...eras); } else out.push({ name: r.name, rulers, eras, late: more.indexOf(r) > 0 });
@@ -124,9 +124,9 @@ function setYear(y) {
 }
 // 点时间轴上的一个时期：总是先看整片，不管原来放大到多少（拖时间轴、按早一年晚一年时照旧不动画面，方便盯着一个地方看）
 const jump = i => {
-  const id = PERIODS[i].era;
+  const id = SLOTS[i].era;
   roamed = false; viewBefore = null;
-  if (!ERAS[id]) { setYear(PERIODS[i].from); if (wait) wait = () => jump(i); return; }   // 没有资料的，或还没载入的：到了再来
+  if (!ERAS[id]) { setYear(SLOTS[i].from); if (wait) wait = () => jump(i); return; }   // 没有资料的，或还没载入的：到了再来
   wait = null; setEra(id); mark(ERAS[id].at);   // 不能只换年份：280 年既在三国里也在西晋里，会留在原来的时期
   address(home0()); showPanel(); $('body').scrollTop = 0; go(target());
 };

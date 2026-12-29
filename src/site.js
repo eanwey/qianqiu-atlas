@@ -37,7 +37,7 @@
     if (index && size === sized) return index;
     sized = size; index = [];
     const add = (era, name, sub, to, more = '', y) => index.push({ era, name, sub, to, y, key: plainOf(name), all: plainOf(`${name} ${more}`) });
-    for (const p of PERIODS) if (p.era) add('', p.name, `时期，${said(p.from)}到${said(p.to)}`, p.era, `${p.name}朝 ${p.name}代`);
+    for (const p of SLOTS) if (p.era) add('', p.name, `时期，${said(p.from)}到${said(endOf(p))}`, p.era, `${p.name}朝 ${p.name}代`);
     for (const [id, e] of Object.entries(ERAS)) {
       for (const g of new Map([...e.groups, ...(e.snaps || []).flatMap(s => s.groups || [])].map(g => [g.id, g])).values()) if (!g.du) add(id, g.name, `${e.name}`, g.id);
       for (const u of e.units) add(id, u.king ? `${u.name} ${u.king}` : u.name, `${e.name}，${u.now.say}`, u.id, words0(u));

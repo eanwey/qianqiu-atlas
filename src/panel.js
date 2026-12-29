@@ -52,7 +52,7 @@ const holdNow = name => notYet().find(g => g.who === name && g.color)?.color;   
 const ownState = u => holdNow(u.name) || realm?.states.some(s => s.name === u.name);   // 战国、春秋的大国：疆域图上有自己的一块
 const colorOf = p => holdNow(p.name) || (realm && realm.states.find(s => s.name === p.name)?.color) || 'var(--main)';
 function listView() {
-  if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${PERIODS.filter(p => p.era).map(p => `<li><a href="#${p.era}"><i></i><b>${named(p.name)}</b><span>${ERAS[p.era]?.intro || ''}</span></a></li>`).join('')}</ul>`;
+  if (!era) return `<p class="why">这一段还没有资料，地图上只有今天的山川。</p><p class="why">已经做好的时期：</p><ul class="rows zhou">${SLOTS.filter(p => p.era).map(p => `<li><a href="#${p.era}"><i></i><b>${named(p.name)}</b><span>${ERAS[p.era]?.intro || ''}</span></a></li>`).join('')}</ul>`;
   if (matches) return rows(units.filter(u => matches.has(u.id))) + (found.length ? `<h3>大事</h3>${eventRows(found)}` : '');
   const happened = eventsOf(era.id).length ? `<p><button type="button" class="evall" data-events="${era.id}">大事 ${eventsOf(era.id).length} 件，排成一页看</button></p>` : '';
   const dyn = ERAS[era.id].notes?.find(n => n.dyn), intro = dyn ? `<p class="lead"><a href="#${noteId(dyn.names[0])}">${dyn.title}简介：起止、都城、制度、君主</a></p>` : '';
@@ -70,7 +70,7 @@ const fate = name => typeof MORE === 'undefined' || !era ? null : MORE.fates.row
 function gone(name, y) {
   const f = fate(name), gap = f?.gaps?.find(g => y >= g[0] && y <= g[1]);
   if (!f) return null;
-  if (f.from && y < f.from[0]) return { word: f.kind ? '还没迁来' : '还没有', say: `${said(f.from[0])}${f.from[1]}`, ev: f.from[2], grade: f.from[3] };
+  if (f.from && y < f.from[0]) return { word: f.kind ? '还没迁来' : '还没建国', say: `${said(f.from[0])}${f.from[1]}`, ev: f.from[2], grade: f.from[3] };
   if (f.to && y > f.to[0]) return { word: f.kind ? '已迁走' : '已亡', say: `${said(f.to[0])}${f.to[1]}`, ev: f.to[2], grade: f.to[3] };
   return gap ? { word: '一度被灭', say: gap[2], ev: gap[3], grade: gap[4], why: gap[5] } : null;
 }

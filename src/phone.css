@@ -52,7 +52,7 @@
   #happen a { line-height: 28px; }
   .ages { margin: 0 calc(-1 * var(--g3)); padding-left: var(--g3); padding-right: var(--g3); scrollbar-width: none; touch-action: pan-x; }
   .ages::-webkit-scrollbar { display: none; }
-  .ages::before { left: var(--g3); width: 1224px; right: auto; }   /* 25 格，每格 48，中间隔 1 */
+  .ages::before { left: var(--g3); width: 1175px; right: auto; }   /* 24 格，每格 48，中间隔 1 */
   .ages button { flex: 0 0 auto; width: 48px; }
   #knob { width: 48px; height: 40px; margin-left: -24px; top: 0; touch-action: none; background: none; }
   #knob::before { left: 13px; top: 7px; width: 22px; height: 22px; }
@@ -164,5 +164,5 @@
   .keyed #keyOpen { background: #ece6da; }
   .x { width: 44px; height: 44px; }
   .ages button { min-width: 44px; }
-  .ages::before { right: auto; width: max(100% - 26px, 1124px); }   /* 25 格，每格 44，中间隔 1 */
+  .ages::before { right: auto; width: max(100% - 26px, 1079px); }   /* 24 格，每格 44，中间隔 1 */
 }

@@ -1,5 +1,5 @@
 /* ---------- 大事 ---------- */
-const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e => e.era === id || e.also === id).sort((a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1]);   // also：年份在前一个时期，这个时期的名单里也列出来
+const eventsOf = id => typeof EVENTS === 'undefined' ? [] : EVENTS.rows.filter(e => slotEras(id).some(x => e.era === x || e.also === x)).sort((a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1]);   // also：年份在前一个时期，这个时期的名单里也列出来
 const eventNow = () => evented && EVENTS.rows.find(e => e.id === evented);
 const yr = y => y < 0 ? `前 ${-y}` : y, years = e => e.y[0] === e.y[1] ? `${yr(e.y[0])} 年` : `${yr(e.y[0])}—${yr(e.y[1])} 年`;   // 公元前的年份写“前 206”
 // 大事的地点：州府的编号，或自带今地和坐标。返回 { p 图上的位置, name 名字, id 州府的编号 }；今地不详的州没有位置
@@ -42,15 +42,15 @@ function showPanel() {
   const placeText = e => typeof e.at === 'object' && e.at ? `今${e.at.place}` : ERAS[e.era]?.units.find(u => u.id === e.at)?.name || '';
   function list() {
     const words = plainOf(find.value.trim()).split(/\s+/).filter(Boolean), rows = EVENTS.rows.filter(e => words.every(w => text(e).includes(w)));
-    const parts = PERIODS.map(p => [p, rows.filter(e => e.era === p.era).sort((a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1])]).filter(([, l]) => l.length);
+    const parts = SLOTS.map(p => [p, rows.filter(e => slotEras(p.era).includes(e.era)).sort((a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1])]).filter(([, l]) => l.length);
     write('evsCount', words.length ? rows.length ? `找到 ${rows.length} 件` : '没有找到，换个字试试' : `一共 ${rows.length} 件`);
-    write('evsNav', parts.map(([p, l]) => `<button type="button" data-to="${p.era}"${p.era === era?.id ? ' class="on"' : ''}>${p.name}<small>${l.length}</small></button>`).join(''));
-    write('evsList', parts.map(([p, l]) => `<section data-era="${p.era}" style="--c:${AGE[p.name]}"><h3>${p.name}<small>${said(p.from)}—${said(p.to)}</small></h3><ol>${l.map(e => `<li><a href="#${e.id}"><time>${years(e)}</time><span><b>${e.name}</b>${e.steps || e.routes ? `<i>${e.routes ? '有路线' : '有经过'}</i>` : ''}<em>${placeText(e)}</em><span>${e.what}</span></span></a></li>`).join('')}</ol></section>`).join(''));
+    write('evsNav', parts.map(([p, l]) => `<button type="button" data-to="${p.era}"${era && slotEras(era.id)[0] === p.era ? ' class="on"' : ''}>${p.name}<small>${l.length}</small></button>`).join(''));
+    write('evsList', parts.map(([p, l]) => `<section data-era="${p.era}" style="--c:${AGE[p.name]}"><h3>${p.name}<small>${said(p.from)}—${said(endOf(p))}</small></h3><ol>${l.map(e => `<li><a href="#${e.id}"><time>${years(e)}</time><span><b>${e.name}</b>${e.steps || e.routes ? `<i>${e.routes ? '有路线' : '有经过'}</i>` : ''}<em>${placeText(e)}</em><span>${e.what}</span></span></a></li>`).join('')}</ol></section>`).join(''));
   }
   const to = id => { const s = $('evsList').querySelector(`[data-era="${id}"]`); if (s) $('evsList').scrollTop = s.offsetTop; };
   function openEvents(id) {
     if (typeof EVENTS === 'undefined') return;   // 资料还没到
-    find.value = ''; list(); if (!box.open) box.showModal(); to(id || era?.id); $('evsList').focus({ preventScroll: true });
+    find.value = ''; list(); if (!box.open) box.showModal(); to(slotEras(id || era?.id || 'yuangu')[0]); $('evsList').focus({ preventScroll: true });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-events]'); if (b) openEvents(b.dataset.events); });
   find.oninput = () => { list(); $('evsList').scrollTop = 0; };

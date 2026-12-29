@@ -148,6 +148,7 @@ const SOURCES = {
 // 对照用的今人图集：只用文字说明它支持哪一说，不从图上读坐标，不收图像。
 const atlasOf = (title, pages, scale = '1∶12,500,000') => `${title}${pages}，比例 ${scale}。很可能出自程光裕、徐圣谟主编《中國歷史地圖》上册（台湾，1980），文件里没有书名页，待确认。`;
 
+// same：和前一条是同一个朝代，时间轴上合成一格；other 是时间轴说明里通到另一张图的话，和指着它时说的原因。
 // 时间轴。era 是已经做好的时期，没有 era 的还没做；ev 是出处里的那一行（不写 src 就是 wDynasty），起止年要和它一致。
 const PERIODS = [
   { name: '远古', from: -7000, to: -2071, era: 'yuangu', src: 'w89087959', ev: '前7000年－前5000年', open: true },   // open：引文只写了从哪年起；止于夏朝的前一年
@@ -158,8 +159,8 @@ const PERIODS = [
   { name: '战国', from: -475, to: -221, era: 'zhanguo', src: 'wZhanguo', ev: '戰國時期，前475年……前221年' },
   { name: '秦', from: -221, to: -207, era: 'qin', ev: '秦朝……公元前221年，公元前207年' },
   { name: '楚汉', from: -206, to: -202, era: 'chuhan', src: 'wXichu', ev: '西楚（前206年，前202年）為秦朝滅亡至漢朝建立之前的政權' },
-  { name: '汉初', from: -202, to: -107, era: 'hanchu', src: 'wXhqh', ev: '高帝五年 || 前202年', open: true },   // 前 106 年设十三州部，以后换成“西汉”那张图
-  { name: '西汉', from: -106, to: 9, era: 'xihan', src: 'w95600158', ev: '自元封五年（公元前106年）始在郡之上又設了13行部', open: true },
+  { name: '西汉', from: -202, to: -107, era: 'hanchu', src: 'wXhqh', ev: '高帝五年 || 前202年', open: true, other: ['前 106 年起换图', '前 106 年设了十三州部，从那年起换成按州分的图'] },   // 西汉有两套名册，各算一个时期
+  { name: '西汉', from: -106, to: 9, era: 'xihan', src: 'w95600158', ev: '自元封五年（公元前106年）始在郡之上又設了13行部', open: true, same: true, other: ['前 107 年以前另有一图', '前 106 年才设十三州部，以前是郡和诸侯王国并行，画在另一张图上'] },
   { name: '新', from: 9, to: 23, era: 'xin', ev: '新朝，王，漢，公元9年，始建國元年，公元23年' },
   { name: '东汉', from: 25, to: 220, era: 'donghan', ev: '東漢，漢，劉，漢，公元25年，建武元年，公元220年' },
   { name: '三国', from: 220, to: 280, era: 'sanguo', ev: '三國，公元220年，公元280年' },

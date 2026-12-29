@@ -22,7 +22,7 @@ function cityView(name) {
   ${here.length ? `<ul class="rows">${here.map(u => line(era, u)).join('')}</ul>` : `<p class="gloss">${nat ? `离它 ${nat.near}` : '这座城市 25'} 公里以内，没有本站查到今地的${era.unit}。${best ? `最近的是 <a href="#${best.id}">${best.name}</a>，约 ${Math.round(far(best.main) / 10) * 10} 公里。` : ''}</p>`}
   ${nat ? '' : st ? `<p class="gloss">在图上，这里画在${st.name === era.one?.name || !groups.some(g => g.name === st.name) ? '' : era.name}${st.name}的范围里。</p>` : realm && !realm.rough ? `<p class="gloss">在图上，这里不在${era.name}的范围里。</p>` : ''}
   <h3>别的时期</h3>
-  ${others.map(([e, list]) => `<h4>${e.name}</h4><ul class="rows">${list.map(u => line(e, u)).join('')}</ul>`).join('') || '<p class="gloss">别的时期里没有找到。</p>'}
+  ${others.map(([e, list]) => `<h4>${e.name}${slotEras(e.id)[1] ? `（${e.when}）` : ''}</h4><ul class="rows">${list.map(u => line(e, u)).join('')}</ul>`).join('') || '<p class="gloss">别的时期里没有找到。</p>'}
   ${waiting.length ? `<p class="note">${waiting.map(id => PERIODS.find(p => p.era === id).name).join('、')}的资料正在载入。</p>` : ''}
   <p class="note">${nat ? `这一页是按距离找的：治所离${nat.pts.length > 1 ? '图上这条河的大致走向' : '图上写这个名字的地方'} ${nat.near} 公里以内的都列出来。${nat.old ? '' : '山川是今天的样子，古时河道、湖岸有变。'}今地没有查到的不在里面，所以不全。` : '这一页是按距离找的：治所在这座城市 25 公里以内，或今地写着这座城市的，都列出来。今地没有查到的不在里面，所以不全；同一座城在各时期叫什么，以各条的出处为准。'}</p>`;
 }
