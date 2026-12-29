@@ -32,7 +32,10 @@ const yearNote = y => typeof MORE === 'undefined' ? null : MORE.years.find(n => 
 // 政权名字的底色：用它在图上的颜色，一眼对得上
 const ON_MAP = { 西汉: '汉', 曹魏: '魏', 蜀汉: '蜀', 孙吴: '吴', 新朝: '新', 武周: '唐', 前赵: '汉赵', 刘宋: '宋', 南齐: '齐' };
 const tagTint = name => { const n = [name, name.replace(/朝$/, ''), ON_MAP[name]], c = powersNow().find(p => n.includes(p[0]))?.[1] || (era?.one && (n.includes(era.one.name) || n.includes(oneName())) ? oneColor() : ''); return c ? ` style="background:${shade(c)}"` : ''; };
+// 民国没有君主，也没有年号，用“民国某年”纪年
+const mingYear = y => era?.id === 'minguo' && y >= 1912 ? `民国${nth(y - 1911)}年` : '';
 function reignLine(y) {
+  if (mingYear(y)) return `<b${tagTint('中华民国')}>中华民国</b> ${mingYear(y)}`;
   const all = reigning(y);
   if (!all.length && yearNote(y)) return yearNote(y).short;
   if (periodOf(y).name === '远古') return '这时还没有文字，没有君主和年号的记载';
@@ -63,7 +66,7 @@ function yearBox(y) {
     ${y < FIRST_ERA_YEAR ? '' : `<p>${r.eras.map(e => `<strong>${eraYear(e, y, named)}</strong><small>${e.x[4]}</small>`).join('') || '<small>出处没有列这一年的年号</small>'}</p>`}
     ${emblemsOf(r.name, y).map(([, file]) => `<img class="glyph" src="media/emblems/${file}" alt="${r.name}用本国文字写的国号或旗帜" loading="lazy">`).join('')}</section>`; }).join('')}</div>
   ${xia ? `<h3>夏</h3><p class="why">出处只列了 17 位君主的先后：${XIA_KINGS.names.join('、')}。没有各人在位的公历年份，不能说这一年是谁。</p>${evidence('', [[XIA_KINGS.src, XIA_KINGS.ev]])}` : ''}
-  ${periodOf(y).name === '远古' ? '<p class="why">这时还没有文字，没有君主和年号的记载。五帝的传说没有可靠的年份，不能对到哪一年。</p>' : !all.length && !xia ? yearNote(y) ? `<p class="why">${yearNote(y).say}${badge(yearNote(y).grade)}</p>${evidence('', yearNote(y).ev)}` : '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
+  ${periodOf(y).name === '远古' ? '<p class="why">这时还没有文字，没有君主和年号的记载。五帝的传说没有可靠的年份，不能对到哪一年。</p>' : mingYear(y) ? `<p><strong>${mingYear(y)}</strong></p><p class="why">民国用“民国某年”纪年，1912 年是元年，没有君主。</p>${evidence('', [['w95943540', '中華民國政府於民國38年（1949年）底遷臺後']])}` : !all.length && !xia ? yearNote(y) ? `<p class="why">${yearNote(y).say}${badge(yearNote(y).grade)}</p>${evidence('', yearNote(y).ev)}` : '<p class="why">两份名单都没有列这一年的君主和年号。</p>' : ''}
   ${y < FIRST_ERA_YEAR && periodOf(y).name !== '远古' ? `<p class="why">这时还没有年号，只数某王某年。${badge('有载')}</p>${evidence('', [[FIRST_ERA.src, FIRST_ERA.ev]])}` : ''}
   ${lostAt(y).length && era.id === periodOf(y).era ? `<h3>${lostAt(y).some(x => fate(x[0]).kind) ? '这一年的都城' : '这一年的各国'}</h3>${lostAt(y).map(([n, g]) => `<p class="why"><b>${named(n)}</b> ${g.word}：${g.say}。${g.why || ''}${g.grade ? badge(g.grade) : ''}</p>${evidence('', g.ev)}`).join('')}<p class="note">${MORE.fates.say}</p>` : ''}
   <details><summary>说明</summary>
