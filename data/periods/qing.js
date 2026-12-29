@@ -46,12 +46,13 @@ Object.assign(SOURCES, {
   ];
   const code = Object.fromEntries(SHENG.map(s => [s[1], s[0]])); code.tw = '福建';
   const MOVED = { 洮南府: '内蒙古', 陶林直隶厅: '内蒙古', 五原直隶厅: '内蒙古', 东胜直隶厅: '内蒙古' };   // 清末在蒙古地方新设的，落在 1820 年图上的内蒙古
+  const ABOUT = { 郑州直隶州: '《清史稿》只说“光緒末，鄭復直隸”，1904 年是大概。', 新城府: '《清史稿》在这一年只写了改隶，没有写哪一年升府。', 双城府: '《清史稿》在这一年只写了改隶，没有写哪一年升府。' };   // 年份原文没有写死的
   const kindOf = n => /府$/.test(n) ? '府' : /州$/.test(n) ? '直隶州' : '直隶厅';
   const YL = QING_ZHOU.rows.map(([id, s, name, trad, v, xian, ling, past, y, at]) => {
     const src = 'qs' + v, zhou = MOVED[name] || code[s], has = ling && /縣[一二三四五六七八九十]/.test(ling);
     return {
       id, zhou, name, trad, open: y ? [[y, 1912]] : undefined, src, text: has ? ling : past[0] || trad, nText: has ? ling : undefined, n: [null, has ? xian : null, null, null],
-      origin: `${s === 'tw' ? '台湾' : code[s]}的${kindOf(name)}。${y ? `${y} 年才设，或才有这个名目。` : ''}${MOVED[name] ? '设在原来的蒙古牧地上，所以落在图上内蒙古那一区。' : ''}`,
+      origin: `${s === 'tw' ? '台湾' : code[s]}的${kindOf(name)}。${y ? `${y} 年才设，或才有这个名目。${ABOUT[name] || ''}` : ''}${MOVED[name] ? '设在原来的蒙古牧地上，所以落在图上内蒙古那一区。' : ''}`,
       founded: past.length ? { grade: '有载', say: '沿革《清史稿》是这样写的。', ev: past.map(q => [src, q]) } : undefined,
       seat: { name, trad, ev: [[src, trad]] },
       now: at ? { grade: '推定', say: `约在今${at[2]}一带`, why: `${at[6] ? `和本站${at[7]}的${at[6]}是同一处，今地沿用那一条；中间有没有挪过，本站没有另外核对。` : '今地照维基百科的词条（原话见出处）。'}圆点画在今${at[2]}的坐标上（照维基数据），不是古城的确切位置。`, atlas: ATLAS, spots: [{ place: at[2], lon: at[3], lat: at[4], wd: at[5], ev: [[at[0], at[1]]] }] }
