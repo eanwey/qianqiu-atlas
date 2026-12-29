@@ -164,5 +164,5 @@
   .keyed #keyOpen { background: #ece6da; }
   .x { width: 44px; height: 44px; }
   .ages button { min-width: 44px; }
-  .ages::before { right: auto; width: max(100%, 1124px); }   /* 25 格，每格 44，中间隔 1 */
+  .ages::before { right: auto; width: max(100% - 26px, 1124px); }   /* 25 格，每格 44，中间隔 1 */
 }

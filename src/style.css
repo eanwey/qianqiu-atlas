@@ -197,7 +197,7 @@ button:active { filter: brightness(.9); }
 .face figcaption { font-size: 13px; color: var(--soft); }
 .emblem img { width: auto; max-width: 120px; max-height: 96px; padding: 4px; background: #fff; }
 .emblem .ev { margin-top: 0; }
-.ages { position: relative; display: flex; gap: 1px; margin-top: var(--g1); padding-top: 28px; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ages { position: relative; display: flex; gap: 1px; margin: var(--g1) -13px 0; padding: 28px 13px 0; overflow-x: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
 .ages button { flex: 1 0 auto; min-width: 34px; padding: var(--g1) 1px; border: 0; border-radius: var(--r1); background: #f3f0ea; color: #8a8378; font-size: 13px; line-height: 1.35; white-space: nowrap; }
 .ages .has { background: #e2dccf; color: var(--main); font-weight: 700; }
 .ages button:hover { filter: brightness(.96); }
@@ -214,7 +214,7 @@ button:active { filter: brightness(.9); }
 /* 滑块：在朝代名上面走，不盖住字 */
 #knob { position: absolute; top: 9px; height: 26px; width: 26px; margin-left: -13px; cursor: ew-resize; background: linear-gradient(var(--amber), var(--amber)) center 12px / 2px 12px no-repeat; }
 /* 圆头走的轨道 */
-.ages::before { content: ""; position: absolute; top: 16px; left: 0; right: 0; height: 4px; border-radius: 2px; background: #ddd6c8; }
+.ages::before { content: ""; position: absolute; top: 16px; left: 13px; right: 13px; height: 4px; border-radius: 2px; background: #ddd6c8; }
 #knob::before { content: ""; position: absolute; top: 0; left: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 #knob:focus-visible { outline: 0; }
 #knob:focus-visible::before { box-shadow: 0 0 0 3px #f0a92e; }
