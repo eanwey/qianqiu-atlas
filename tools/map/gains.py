@@ -18,7 +18,7 @@ from split import HERE, pts, split
 DUMP = """const fs=require('fs');const files=[...fs.readFileSync('index.html','utf8').matchAll(/"data\\/([^"?]+)[^"]*"/g)].map(m=>m[1]);
 const {ERAS,HOLDS}=new Function(files.map(f=>fs.readFileSync('data/'+f,'utf8')).join('\\n')+'\\nreturn {ERAS,HOLDS}')();
 const units={};for(const id in ERAS)units[id]=ERAS[id].units.filter(u=>u.now.spots?.[0]?.lon!==undefined).map(u=>{const s=u.now.spots.find(s=>s.atlas)||u.now.spots[0];return {id:u.id,name:u.name,lon:s.lon,lat:s.lat,zhou:u.zhou,at:u.at,of:u.of,sub:u.sub}});
-console.log(JSON.stringify({units,holds:HOLDS,names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>[u.name,u.zhou,u.id])]))}))"""
+console.log(JSON.stringify({units,holds:HOLDS,ones:Object.keys(ERAS).filter(id=>ERAS[id].one),names:Object.fromEntries(Object.keys(ERAS).map(id=>[id,ERAS[id].units.map(u=>[u.name,u.zhou,u.id])]))}))"""
 data = json.loads(subprocess.run(['node', '-e', DUMP], cwd=HERE, capture_output=True, text=True, encoding='utf8', check=True).stdout)
 units, HOLDS = data['units'], data['holds']
 at = lambda u: Point(*map(float, fwd(u['lon'], u['lat'])))
@@ -126,6 +126,49 @@ def part(era, snap, js, inn):
     return g.difference(unary_union([shape(R, s) for s in R['states']]).buffer(1)) if out else g.intersection(state(era, inn, snap).buffer(.3))
 
 
+polys = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon']
+
+
+def scraps(B, u, seats, rest, neck):
+    """B 国换了人的地方（u）去掉以后，剩下的没有治所的小碎块：和本国断开的，或者夹在中间不到 30 公里宽的一条（另一侧是别国 rest）。郡界是推的，和图上的国界对不齐，才会剩下"""
+    left = B.difference(u).buffer(-neck).buffer(neck); whole = [p for p in polys(left) if p.area > 12000 or any(p.contains(q) for q in seats)]; old = polys(B)
+    out = [p for p in polys(left) if p not in whole and p.area > 1 and not any(o.area < p.area * 1.3 for o in old if o.intersects(p.representative_point()))]
+    for w in whole:
+        if w.area > 12000:
+            out += [p for p in polys(w.difference(w.buffer(-15).buffer(16))) if p.area > 25 and not any(p.contains(q) for q in seats) and p.boundary.intersection(rest.buffer(1)).length > .25 * p.length and p.boundary.intersection(unary_union([u, rest]).buffer(1)).length > .7 * p.length]
+    return out
+
+
+def tidy(era, items, neck):
+    """把碎块补给挨着它最多的那一家；neck：连着的地方细过两倍这个数的，当作断开"""
+    for snap in {i.get('snap') for i in items}:
+        its = [i for i in items if i.get('snap') == snap]; R = realm(era, snap); base = {s['name']: shape(R, s) for s in R['states']}
+        base = {'': unary_union([b.buffer(.3) for b in base.values()])} if era in data['ones'] else base; seats = [at(u) for u in grid(era, snap)[1]]; add = {}
+        since = lambda i: i.get('from', -9999)
+        for t in sorted({v for i in its for v in (since(i), i['y'])}):
+            on = [i for i in its if since(i) <= t < i['y']]
+            if not on:
+                continue
+            u = unary_union([i['g'].buffer(.3) for i in on])
+            for n, B in base.items():
+                for p in scraps(B, u, seats, unary_union([Polygon(), *[b for m, b in base.items() if m != n]]), neck) if B.intersects(u) else []:
+                    q = p.buffer(1.5); i = max(on, key=lambda i: i['g'].boundary.intersection(q).length)
+                    if i['g'].boundary.intersection(q).length > 3:
+                        add.setdefault(id(i), {}).setdefault(t, []).append(p)
+        ts = sorted({v for i in its for v in (since(i), i['y'])})
+        for i in its:
+            runs = []   # [从哪年起，补哪些]：碎块有变的年份分成两段
+            for t in ts:
+                if since(i) <= t < i['y']:
+                    h = unary_union(add.get(id(i), {}).get(t, [Polygon()]))
+                    if runs and runs[-1][1].symmetric_difference(h).area < 3:
+                        runs[-1][1] = runs[-1][1].intersection(h)
+                    else:
+                        runs.append([t, h])
+            ends = [t for t, _ in runs[1:]] + [i['y']]; k = next(n for n, x in enumerate(items) if x is i); old = dict(i)
+            items[k:k + 1] = [{**old, 'y': y, **({'from': t} if t > -9999 else {}), 'g': unary_union([old['g'], *[p.buffer(1) for p in polys(h)]]).buffer(0)} for (t, h), y in zip(runs, ends)]
+
+
 ring = lambda r: (lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(r.simplify(.4).coords)[:-1] * 10).astype(int))
 path = os.path.join(HERE, 'map/realm/gains.js')
 SPLIT = ('tang', 'beisong', 'nansong', 'yuan', 'ming', 'qing', 'minguo')   # 点开才载入的时期（index.html 里的 HEAVY）各存一份，别叫每个访客都下载
@@ -164,6 +207,8 @@ for era, rows in HOLDS.items():
             g = unary_union([part(era, snap, js, inn) for js, inn in now]).buffer(0)
             if any(j[0] == '外' for j in jun):   # 图外的几块和图里的接上，中间几公里的细缝合掉
                 g = g.buffer(7).buffer(-7).union(g)
+            if home is not None and era != 'hanchu':   # 伸进自己那一片里的不要，那里照图上本来的样子画（汉初的郡界是描的，不会伸过去）
+                g = g.difference(home.buffer(-6))
             if home is not None and not g.is_empty:   # 和它自己那一片接上：压过中间的界线一点
                 g = unary_union([g, g.buffer(6, quad_segs=1).intersection(home).buffer(.3, quad_segs=1)] if era == 'hanchu' else [g, g.buffer(6).intersection(home)]).buffer(0)
             solid = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 60]
@@ -171,11 +216,15 @@ for era, rows in HOLDS.items():
                 print(era, h['who'], a, b, '不在图上那片里'); last = None; continue
             big = max(solid, key=lambda p: p.area); c = big.centroid if big.buffer(-15).contains(big.centroid) else big.representative_point()
             item = {'y': b, **({'from': a} if a > -9999 else {}), **({'snap': snap} if snap else {}), 'who': h['who'], **({'color': h['color']} if h.get('color') else {}),
-                    **({'early': jun} if h.get('early') else {}), 'at': [round(c.x), round(c.y)], 'r': round((big.area / 3.14) ** .5), 'rings': [ring(r) for p in solid for r in [p.exterior, *p.interiors]]}
-            if home is not None:   # 只有和别家之间才画界线
-                rim = unary_union([p.boundary for p in solid]).difference(home.buffer(7)); rim = linemerge(rim) if rim.geom_type == 'MultiLineString' else rim
-                item['edge'] = [(lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(l.simplify(.4).coords) * 10).astype(int)) for l in getattr(rim, 'geoms', [rim]) if l.length > 3]
+                    **({'early': jun} if h.get('early') else {}), 'at': [round(c.x), round(c.y)], 'r': round((big.area / 3.14) ** .5), 'g': unary_union(solid), 'home': home}
             out[era].append(item); last = {'key': (sorted(jun), [i for _, i in now]), 'item': item}
+    if era != 'hanchu':
+        tidy(era, out[era], 1.5); tidy(era, out[era], 0)   # 第二遍收掉削尖角剩下的细点
+    for item in out[era]:
+        solid, home = polys(item.pop('g')), item.pop('home'); item['rings'] = [ring(r) for p in solid for r in [p.exterior, *p.interiors]]
+        if home is not None:   # 只有和别家之间才画界线
+            rim = unary_union([p.boundary for p in solid]).difference(home.buffer(7)); rim = linemerge(rim) if rim.geom_type == 'MultiLineString' else rim
+            item['edge'] = [(lambda q: [int(v) for v in np.vstack([q[:1], np.diff(q, axis=0)]).ravel()])(np.round(np.array(l.simplify(.4).coords) * 10).astype(int)) for l in getattr(rim, 'geoms', [rim]) if l.length > 3]
     print(era, len(out[era]), '块')
 assert not clash, '\n'.join(clash)   # 一个郡同一年只能归一家
 text = ('// 这一年还不归它管的地方，示意。由 tools/map/gains.py 照 data/holds/ 生成：from 到 y 以前归 who，y 那一年换人，snap 是用在哪一张图上，early 是那时还没有的郡。\n'

@@ -242,6 +242,7 @@ function clouds(list, k) {
   }
 }
 const NUDGE = [0, -.25, .25, -.5, .5, -.75, .75, -1, 1].flatMap(i => [0, -.5, .5, -1, 1, -1.5, 1.5, -2, 2, -3, 3].map(j => [i, j])).sort((a, b) => Math.hypot(a[0] * 2, a[1]) - Math.hypot(b[0] * 2, b[1]));   // 名字从正中往外挪的次序，单位是字块的宽和高
+const TONE = ['rgba(255,255,255,.3)', '', 'rgba(255,255,255,.15)', 'rgba(0,0,0,.08)'];   // 一国里相邻的州分深浅
 function drawRealm(k, realm = seen()) {
   const strong = Math.min(1, Math.max(.35, 1.35 - k * .6)), later = notYet();
   ctx.save();
@@ -267,14 +268,18 @@ function drawRealm(k, realm = seen()) {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .16 * strong; ctx.fill(s.path, 'evenodd');
   }
   // 各国里面分州：同一国的颜色分深浅
-  if (realm.parts && year >= (era.partsFrom ?? -9999)) for (const p of realm.parts) { const t = ['rgba(255,255,255,.3)', '', 'rgba(255,255,255,.15)', 'rgba(0,0,0,.08)'][p.tone % 4]; if (t) { ctx.globalAlpha = pale() ? 1 : .5; ctx.fillStyle = t; ctx.fill(p.path, 'evenodd'); } }
+  if (realm.parts && year >= (era.partsFrom ?? -9999)) for (const p of realm.parts) { const t = TONE[p.tone % 4]; if (t) { ctx.globalAlpha = pale() ? 1 : .5; ctx.fillStyle = t; ctx.fill(p.path, 'evenodd'); } }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // 落在别国颜色里的小国：不画范围，只在 drawMarks 里标都城、写国名
   ctx.globalAlpha = 1;
   // 没得到的地方和已有的地方之间：补一条当时的边界。趁“没得到的地方不画”还管用时画，只露出靠已有这一侧的半条
   const edge = () => { if (later.length) { const all = new Path2D(); for (const s of realm.states) all.addPath(s.path); ctx.clip(all); ctx.strokeStyle = pale() ? 'rgba(90,50,50,.55)' : '#7b1f3a'; ctx.lineWidth = 3 / k; if (!realm.rough) for (const g of later) if (!g.edge) ctx.stroke(g.path); } ctx.restore();
     if (era.relics) return clouds(later, k);
-    for (const g of later) if (g.color) { ctx.save(); ctx.globalCompositeOperation = pale() ? 'multiply' : 'source-over'; ctx.globalAlpha = pale() ? .5 + .32 * strong : .4; ctx.fillStyle = g.color; ctx.fill(g.path, 'evenodd'); ctx.restore(); ctx.strokeStyle = pale() ? 'rgba(255,255,255,.75)' : '#7b1f3a'; ctx.lineWidth = 1.5 / k; ctx.stroke(g.edge || g.path); } };
+    for (const g of later) if (g.color) { ctx.save(); ctx.globalCompositeOperation = pale() ? 'multiply' : 'source-over'; ctx.globalAlpha = pale() ? .5 + .32 * strong : .4; ctx.fillStyle = g.color; ctx.fill(g.path, 'evenodd'); ctx.restore();
+      // 和它自己那一片接着的：深浅照最近的一州，不留下一块颜色不同的补丁
+      const near = g.edge && year >= (era.partsFrom ?? -9999) && realm.parts?.filter(p => p.of === g.who).sort((a, b) => Math.hypot(a.at[0] - g.at[0], a.at[1] - g.at[1]) - Math.hypot(b.at[0] - g.at[0], b.at[1] - g.at[1]))[0], tone = near && TONE[near.tone % 4];
+      if (tone) { ctx.save(); ctx.globalAlpha = pale() ? 1 : .5; ctx.fillStyle = tone; ctx.fill(g.path, 'evenodd'); ctx.restore(); }
+      ctx.strokeStyle = pale() ? 'rgba(255,255,255,.75)' : '#7b1f3a'; ctx.lineWidth = 1.5 / k; ctx.stroke(g.edge || g.path); } };
   const line = (kind, color, width, dash = []) => { if (!realm.kinds[kind]) return; ctx.strokeStyle = color; ctx.lineWidth = width / k; ctx.setLineDash(dash.map(d => d / k)); ctx.stroke(realm.kinds[kind]); };
   // 有的地方这一年还没得到：界线只画靠里的半边，免得外面留下一圈细线
   const half = !realm.rough && later.some(g => !g.color) ? 2 : 1;

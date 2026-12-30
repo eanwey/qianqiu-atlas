@@ -6,9 +6,9 @@
 <title>千秋舆图</title>
 <meta name="description" content="千秋舆图：网页版中国历史地图，从远古到民国。拖动时间轴看各时期的疆域、都城和大事，每一处都能点开看出处。">
 <link rel="icon" href="media/brand/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="src/style.css?v=6d9cc2c4">
-<link rel="stylesheet" href="src/site.css?v=6d9cc2c4">
-<link rel="stylesheet" href="src/phone.css?v=6d9cc2c4">
+<link rel="stylesheet" href="src/style.css?v=ec4d1d13">
+<link rel="stylesheet" href="src/site.css?v=ec4d1d13">
+<link rel="stylesheet" href="src/phone.css?v=ec4d1d13">
 <!-- 第一幅图的底图，和脚本一起下载 -->
 <link rel="preload" as="image" href="media/terrain/flat/china.webp">
 </head>
@@ -122,45 +122,45 @@
   <p class="note" id="fbNote">提交要有 GitHub 账号，而且是公开的，请不要写个人信息。没有账号，可以复制文字，发给告诉你这个网站的人。</p>
 </form></dialog>
 
-<script src="data/text/fanti.js?v=6d9cc2c4"></script>
-<script src="data/shared/common.js?v=6d9cc2c4"></script>
-<script src="data/text/pinyin.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/sili.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/yuzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/jizhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/yanzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/xuzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/qingzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/jingzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/yangzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/yizhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/liangzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/bingzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/youzhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/donghan/jiaozhou.js?v=6d9cc2c4"></script>
-<script src="data/periods/sanguo.js?v=6d9cc2c4"></script>
-<script src="map/basemap.js?v=6d9cc2c4"></script>
-<script src="map/realm/donghan.js?v=6d9cc2c4"></script>
-<script src="map/realm/sanguo.js?v=6d9cc2c4"></script>
+<script src="data/text/fanti.js?v=ec4d1d13"></script>
+<script src="data/shared/common.js?v=ec4d1d13"></script>
+<script src="data/text/pinyin.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/sili.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/yuzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/jizhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/yanzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/xuzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/qingzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/jingzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/yangzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/yizhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/liangzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/bingzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/youzhou.js?v=ec4d1d13"></script>
+<script src="data/periods/donghan/jiaozhou.js?v=ec4d1d13"></script>
+<script src="data/periods/sanguo.js?v=ec4d1d13"></script>
+<script src="map/basemap.js?v=ec4d1d13"></script>
+<script src="map/realm/donghan.js?v=ec4d1d13"></script>
+<script src="map/realm/sanguo.js?v=ec4d1d13"></script>
 <!-- 画出第一幅图以后再载入的：年号、其他时期、近看才画的小河。次序不能乱 -->
-<script>const VER = "?v=6d9cc2c4";   // 版本号，由 tools/stamp.cjs 写</script>
+<script>const VER = "?v=ec4d1d13";   // 版本号，由 tools/stamp.cjs 写</script>
 <script>const LATER = ["data/shared/nianhao.js", "data/shared/benji.js", "data/text/pinyin-names.js", "data/shared/portraits.js", "data/shared/emblems.js", "data/shared/more.js", "data/holds/qinhan.js", "data/holds/hanchu.js", "data/holds/hanmo.js", "data/holds/weijin.js", "data/holds/suitang.js", "data/holds/nanbei.js", "data/holds/tangmo.js", "data/holds/tangwai.js", "data/holds/xianqin.js", "data/holds/wudai.js", "data/holds/yuangu.js", "data/shared/events.js", "data/periods/xihan.js", "data/periods/xin.js", "data/periods/qin.js", "data/periods/hanchu.js", "data/periods/chuhan.js", "data/periods/zhanguo.js", "data/periods/chunqiu.js", "data/periods/xizhou.js", "data/periods/shang.js", "data/periods/xia.js", "data/periods/yuangu.js", "data/periods/xijin.js", "data/periods/sanguojun.js", "data/periods/dongjin.js", "data/periods/songjun.js", "data/periods/qiweijun.js", "data/periods/nanbeichao.js", "data/periods/suijun.js", "data/periods/sui.js", "data/periods/wudaizhou.js", "data/periods/wudai.js", "data/shared/moves.js", "data/shared/notes.js", "map/basemap-near.js", "map/coast.js", "map/realm/parts.js", "map/realm/gains.js", "map/realm/hanchu.js", "map/realm/xihan.js", "map/realm/xijin.js", "map/realm/dongjin.js", "map/realm/nanbeichao.js", "map/realm/sui.js", "map/realm/wudai.js", "map/realm/qin.js", "map/realm/zhanguo.js", "map/realm/chunqiu.js", "map/realm/chuhan.js", "map/realm/early.js"];</script>
 <!-- 资料多的时期：点开那个时期才载入。次序不能乱 -->
 <script>const WENYAN_ERAS = ["donghan", "sanguo", "sui", "qin", "hanchu", "xihan", "xin", "xijin", "xia", "shangchao", "xizhou", "chunqiu", "zhanguo", "chuhan", "tang", "dongjin", "nanbeichao", "wudai", "beisong", "nansong", "yuan", "ming", "qing", "minguo"];</script>
 <script>const HEAVY_NEEDS = { nansong: "beisong" };   // 用到另一个时期的资料，要先载入那个</script>
 <script>const HEAVY_IDS = { minguo: /^(minguo|mg)$/, qing: /^(qing|q)$/, ming: /^(ming|m)$/, yuan: /^(yuan|y)$/, nansong: /^(nansong|ns|nbz|jz|nxx|ndl)$/, beisong: /^(beisong|bs|bz|lz|xx|dl)$/, tang: /^tang$/ };   // 那个时期的编号开头</script>
 <script>const HEAVY = { minguo: ["data/holds/minguo.js", "map/realm/gains/minguo.js", "map/realm/minguo.js", "data/periods/minguo.js"], qing: ["data/holds/qing.js", "map/realm/gains/qing.js", "map/realm/qing.js", "data/periods/qingzhou.js", "data/periods/qing.js"], ming: ["data/holds/ming.js", "map/realm/gains/ming.js", "map/realm/ming.js", "data/periods/mingzhou.js", "data/periods/ming.js"], yuan: ["data/holds/yuan.js", "map/realm/gains/yuan.js", "map/realm/yuan.js", "data/periods/yuanzhou.js", "data/periods/yuan.js"], beisong: ["data/holds/beisong.js", "map/realm/gains/beisong.js", "map/realm/beisong.js", "data/periods/songzhou.js", "data/periods/beisong.js"], nansong: ["data/holds/nansong.js", "map/realm/gains/nansong.js", "map/realm/nansong.js", "data/periods/jinzhou.js", "data/periods/nansong.js"], tang: ["map/realm/gains/tang.js", "map/realm/tang.js", "data/periods/tangzhou.js", "data/periods/tang.js"] };   // 写着 addEra 的那一份排最后：它一到，这个时期就算到齐，可以画了</script>
-<script src="src/helpers.js?v=6d9cc2c4"></script>
-<script src="src/panel.js?v=6d9cc2c4"></script>
-<script src="src/city.js?v=6d9cc2c4"></script>
-<script src="src/music.js?v=6d9cc2c4"></script>
-<script src="src/events.js?v=6d9cc2c4"></script>
-<script src="src/map.js?v=6d9cc2c4"></script>
-<script src="src/timeline.js?v=6d9cc2c4"></script>
-<script src="src/reign.js?v=6d9cc2c4"></script>
-<script src="src/search.js?v=6d9cc2c4"></script>
-<script src="src/start.js?v=6d9cc2c4"></script>
-<script src="src/site.js?v=6d9cc2c4"></script>
-<script src="src/phone.js?v=6d9cc2c4"></script>
+<script src="src/helpers.js?v=ec4d1d13"></script>
+<script src="src/panel.js?v=ec4d1d13"></script>
+<script src="src/city.js?v=ec4d1d13"></script>
+<script src="src/music.js?v=ec4d1d13"></script>
+<script src="src/events.js?v=ec4d1d13"></script>
+<script src="src/map.js?v=ec4d1d13"></script>
+<script src="src/timeline.js?v=ec4d1d13"></script>
+<script src="src/reign.js?v=ec4d1d13"></script>
+<script src="src/search.js?v=ec4d1d13"></script>
+<script src="src/start.js?v=ec4d1d13"></script>
+<script src="src/site.js?v=ec4d1d13"></script>
+<script src="src/phone.js?v=ec4d1d13"></script>
 </body>
 </html>

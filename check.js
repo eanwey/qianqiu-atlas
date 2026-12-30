@@ -108,7 +108,9 @@ for (const [id, e] of Object.entries(ERAS)) if (e.extent) {
       if (id === 'yuangu') need(h.where && h.y?.[0] < h.y?.[1] && (h.areas[0][0] ?? h.y[0]) === h.y[0] && (h.areas[0][1] === h.y[1] || h.areas[0][1] === 9999 && h.y[1] > p.to), `${name}：起止年或地区不对`);
       need(!h.who || list.filter(x => x.who === h.who).length === 1, `${name}：同一家写了两遍`);
     }
-    need(GAINS[id]?.every(g => list.some(h => h.who === g.who && (h.areas || h.maps[g.snap]).some(([a, b]) => a === g.y || b === g.y))), `占地 ${id}：map/realm/gains.js 和资料对不上，请重跑 tools/map/gains.py`);
+    // 一段可以再分成几段（碎块补给谁会变），但不能超出资料里的年份；资料里每家最后一年，图上也要有
+    const spans = (h, g) => h.areas || h.maps[g.snap] || [];
+    need(GAINS[id]?.every(g => list.some(h => h.who === g.who && spans(h, g).some(([a, b]) => (a ?? -9999) <= (g.from ?? -9999) && g.y <= b || a === g.y || b === g.y) && GAINS[id].some(x => x.who === g.who && x.snap === g.snap && x.y === Math.max(...spans(h, g).map(s => s[1]))))), `占地 ${id}：map/realm/gains.js 和资料对不上，请重跑 tools/map/gains.py`);
   }
   for (const [key, { parts }] of Object.entries(PARTS)) { const e = ERAS[key.replace(/\d+$/, '')], known = new Set(e.units.flatMap(u => [u.name, u.sub])); for (const p of parts) need(known.has(p.name) && p.rings.length, `分州 ${key} ${p.name}：名单里没有这个州`); }
 }
